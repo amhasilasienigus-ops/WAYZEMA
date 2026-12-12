@@ -385,9 +385,6 @@ async function refreshData(){
  roundList.data.forEach(x=>{const tr=document.createElement('tr');[x.courses?.name||'—',x.name,formatDualDate(x.starts_on),formatDualDate(x.ends_on),x.status==='open'?'ክፍት':x.status==='closed'?'ዝግ':'ተቀምጧል'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});$('roundsBody').appendChild(tr)});
  cachedCourses=courseList.data||[]; cachedRounds=roundList.data||[]; cachedStudents=s.data||[];
  renderCourseRubrics(); populateGradeSelectors(); updateSelectedRoundSummary(); await loadResults();
- $('studentsBody').innerHTML='';
- if(!s.data.length){$('studentsBody').innerHTML='<tr><td colspan="5">ገና ተማሪ አልተመዘገበም።</td></tr>';}
- s.data.forEach((v,i)=>{const tr=document.createElement('tr');[String(i+1),v.full_name||'—',v.student_number||'—',v.phone||'—',v.service|| (v.active?'ንቁ':'የቦዘነ')].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});$('studentsBody').appendChild(tr)});
  message('dataMsg','የተማሪዎች ዝርዝር ተጭኗል።','success');
 }
 $('loginForm').addEventListener('submit',async e=>{
@@ -467,7 +464,7 @@ $('passwordForm').addEventListener('submit',async e=>{
  btn.disabled=false;
 });
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin();});
-$('refreshBtn').addEventListener('click',refreshData);
+
 (async()=>{try{await loadDashboard(null);}catch(e){message('loginMsg',e.message||'ዳሽቦርዱን መክፈት አልተቻለም።','error');}})();
 </script>
 </body></html>

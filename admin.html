@@ -219,7 +219,7 @@ function renderRoster(){
  pageRows.forEach((e,i)=>{
   const s=e.student,a=e.assessment,tr=document.createElement('tr');
   const values=[rosterPage*pageSize+i+1,s.full_name||'—',s.christian_name||'—',s.student_number||'—',s.gender||'—',s.phone||'—',s.title||'—',s.service||'—',s.notes||'—'];
-  values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+  values.forEach((v,idx)=>{const td=document.createElement('td');if(idx===1){const nameBtn=document.createElement('button');nameBtn.type='button';nameBtn.textContent=v;nameBtn.style.background='transparent';nameBtn.style.color='var(--blue)';nameBtn.style.padding='4px 2px';nameBtn.style.textDecoration='underline';nameBtn.addEventListener('click',()=>{const open=detailTr.classList.contains('hidden');detailTr.classList.toggle('hidden',!open);nameBtn.setAttribute('aria-expanded',String(open));});td.appendChild(nameBtn);}else td.textContent=v;tr.appendChild(td)});
   const activeTd=document.createElement('td');activeTd.textContent=s.active?'አዎ':'አይ';tr.appendChild(activeTd);
   const statusTd=document.createElement('td'),sel=document.createElement('select');sel.className='status-select';
   ['ተመዝግቧል','ንቁ','ተቋርጧል','ተመርቋል'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});sel.value=e.status||'ተመዝግቧል';
@@ -230,6 +230,21 @@ function renderRoster(){
   const edit=document.createElement('button');edit.type='button';edit.textContent='መረጃ አስተካክል';edit.addEventListener('click',()=>openStudentEdit(s));
   const grade=document.createElement('button');grade.type='button';grade.textContent=a?'ውጤት አስተካክል':'ውጤት መዝግብ';grade.addEventListener('click',()=>{switchView('gradingPanel');$('gradeRound').value=$('rosterRound').value;$('gradeStudent').value=s.id;loadExistingAssessment();});
   wrap.append(edit,grade);action.appendChild(wrap);tr.appendChild(action);body.appendChild(tr);
+  const detailTr=document.createElement('tr');detailTr.className='hidden';const detailTd=document.createElement('td');detailTd.colSpan=14;detailTd.style.background='var(--surface, #f7f9fc)';detailTd.style.padding='14px';
+  const round=cachedRounds.find(x=>x.id===$('rosterRound').value),course=cachedCourses.find(x=>x.id===round?.course_id),rubric=course?.rubric||[];
+  const heading=document.createElement('h3');heading.textContent='የዘርፍ መመዘኛዎችና የሠልጣኙ ውጤት';heading.style.margin='0 0 10px';detailTd.appendChild(heading);
+  const courseLabel=document.createElement('p');courseLabel.textContent='ዘርፍ፡ '+(course?.name||'—')+' | ዙር፡ '+formatRoundName(round?.name||'');detailTd.appendChild(courseLabel);
+  if(rubric.length){
+   const table=document.createElement('table');table.style.width='100%';const thead=document.createElement('thead');const headRow=document.createElement('tr');
+   ['ተ.ቁ','የመመዘኛ ዘርፍ','ክብደት','የሠልጣኙ ውጤት /100','የተገኘ ነጥብ'].forEach(v=>{const th=document.createElement('th');th.textContent=v;headRow.appendChild(th)});thead.appendChild(headRow);table.appendChild(thead);
+   const tbody=document.createElement('tbody');let weightedTotal=0;
+   rubric.forEach((item,idx)=>{const weight=Number(item.weight)||0,raw=a?.scores?.[item.name],hasScore=raw!==undefined&&raw!==null&&raw!=='';const weighted=hasScore?(Number(raw)/100)*weight:0;if(hasScore)weightedTotal+=weighted;const row=document.createElement('tr');[idx+1,item.name,weight+'%',hasScore?Number(raw).toFixed(2):'አልተመዘገበም',hasScore?weighted.toFixed(2):'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;row.appendChild(td)});tbody.appendChild(row);});
+   table.appendChild(tbody);detailTd.appendChild(table);
+   const totalLine=document.createElement('p');totalLine.style.fontWeight='bold';totalLine.textContent='ጠቅላላ ውጤት፡ '+(a?Number(a.total).toFixed(2):'ገና አልተመዘገበም')+' / 100';detailTd.appendChild(totalLine);
+  }else{const empty=document.createElement('p');empty.textContent='ለዚህ ዘርፍ የመመዘኛ ዝርዝር አልተገኘም።';detailTd.appendChild(empty);}
+  if(a?.remarks){const remarks=document.createElement('p');remarks.textContent='አስተያየት፡ '+a.remarks;detailTd.appendChild(remarks);}
+  if(!a){const pending=document.createElement('p');pending.textContent='ለዚህ ሠልጣኝ ገና ውጤት አልተመዘገበም።';detailTd.appendChild(pending);}
+  detailTr.appendChild(detailTd);body.appendChild(detailTr);
  });
  $('rosterPageInfo').textContent='ገጽ '+(rosterPage+1)+' / '+pageCount+' — '+rows.length+' ሠልጣኞች (በአንድ ገጽ 50)';$('rosterPrevBtn').disabled=rosterPage===0;$('rosterNextBtn').disabled=rosterPage>=pageCount-1;message('rosterMsg',rows.length+' ሠልጣኞች ተገኝተዋል።','success');
 }

@@ -18,6 +18,7 @@ button:disabled{opacity:.6;cursor:wait}.muted{color:#667085;font-size:.9rem}.err
 .stat{background:var(--blue);color:#fff;border-radius:10px;padding:17px}.stat strong{display:block;font-size:1.7rem;color:var(--gold)}
 table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:start}th{color:var(--blue);background:#f4f6f8}
 .top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}
+.student-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.student-form .wide{grid-column:1/-1}.student-form label{margin:4px 0}.student-form button{justify-self:start}.student-form textarea{width:100%;min-height:76px;padding:12px;border:1px solid #ccd3dc;border-radius:8px;font:inherit}
 @media(max-width:600px){.panel{padding:16px}table{font-size:.8rem}th,td{padding:7px}}
 </style>
 </head>
@@ -40,6 +41,21 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <div class="stat">ጠቅላላ ተማሪዎች<strong id="studentCount">—</strong></div>
 <div class="stat">ንቁ ዙሮች<strong id="roundCount">—</strong></div>
 <div class="stat">የሥልጠና ዘርፎች<strong id="courseCount">—</strong></div>
+</div>
+<div class="panel">
+<h2>አዲስ ተማሪ መመዝገቢያ</h2>
+<form id="studentForm" class="student-form">
+<div><label for="studentNumber">የተማሪ ቁጥር (ካለ)</label><input id="studentNumber" maxlength="40"></div>
+<div><label for="studentName">ሙሉ ስም *</label><input id="studentName" required maxlength="160"></div>
+<div><label for="christianName">ክርስትና ስም</label><input id="christianName" maxlength="160"></div>
+<div><label for="studentPhone">ስልክ</label><input id="studentPhone" type="tel" maxlength="40"></div>
+<div><label for="studentGender">ጾታ</label><select id="studentGender"><option value="">አልተመረጠም</option><option value="ወንድ">ወንድ</option><option value="ሴት">ሴት</option></select></div>
+<div><label for="studentTitle">መጠሪያ/ማዕረግ</label><input id="studentTitle" maxlength="80"></div>
+<div><label for="studentService">የሥልጠና ዘርፍ</label><select id="studentService"><option value="">ይምረጡ</option><option>በገና</option><option>ሥነ ሥዕል</option><option>መሰንቆ</option><option>ክራር</option><option>ግዕዝ ቋንቋ</option></select></div>
+<div class="wide"><label for="studentNotes">ማስታወሻ</label><textarea id="studentNotes" maxlength="1000"></textarea></div>
+<div class="wide"><button id="saveStudentBtn" type="submit">ተማሪውን መዝግብ</button></div>
+</form>
+<p id="studentMsg" role="status" aria-live="polite"></p>
 </div>
 <div class="panel"><div class="top"><h2>የተመዘገቡ ተማሪዎች</h2><button id="refreshBtn">አድስ</button></div>
 <div style="overflow-x:auto"><table><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>የተማሪ ቁጥር</th><th>ስልክ</th><th>ዘርፍ/ሁኔታ</th></tr></thead><tbody id="studentsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
@@ -88,6 +104,31 @@ $('loginForm').addEventListener('submit',async e=>{
  finally{$('loginBtn').disabled=false;}
 });
 $('resetBtn').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){message('loginMsg','ኢሜይል ያስገቡ።','error');return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message('loginMsg',error?error.message:'የይለፍ ቃል መቀየሪያ መመሪያ ከተሳካ ወደ ኢሜይልዎ ይላካል።',error?'error':'success');});
+$('studentForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const btn=$('saveStudentBtn');btn.disabled=true;message('studentMsg','በመመዝገብ ላይ...');
+ const value=id=>$(id).value.trim();
+ const record={
+  center_id:CENTER_ID,
+  student_number:value('studentNumber')||null,
+  full_name:value('studentName'),
+  christian_name:value('christianName')||null,
+  phone:value('studentPhone')||null,
+  gender:value('studentGender')||null,
+  title:value('studentTitle')||null,
+  service:value('studentService')||null,
+  notes:value('studentNotes')||null,
+  active:true
+ };
+ try{
+  const {error}=await db.from('students').insert(record);
+  if(error) throw error;
+  $('studentForm').reset();
+  message('studentMsg','ተማሪው በተሳካ ሁኔታ ተመዝግቧል።','success');
+  await refreshData();
+ }catch(err){message('studentMsg',err.message||'ምዝገባው አልተሳካም።','error');}
+ finally{btn.disabled=false;}
+});
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin();});
 $('refreshBtn').addEventListener('click',refreshData);
 (async()=>{const {data}=await db.auth.getSession();if(data.session){try{await loadDashboard(data.session.user)}catch(e){message('loginMsg',e.message,'error')}}})();

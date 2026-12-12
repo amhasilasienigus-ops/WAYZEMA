@@ -31,7 +31,8 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <form id="loginForm">
 <label for="email">ኢሜይል</label><input id="email" type="email" autocomplete="username" value="amhasilasienigus@gmail.com" required>
 <label for="password">የይለፍ ቃል</label><input id="password" type="password" autocomplete="current-password" required>
-<div class="actions"><button id="loginBtn" type="submit">ግባ</button><button id="resetBtn" type="button">የይለፍ ቃል ለመቀየር</button></div>
+<div class="actions"><button id="loginBtn" type="submit">በይለፍ ቃል ግባ</button><button id="magicLinkBtn" type="button">ያለ ይለፍ ቃል በኢሜይል ሊንክ ግባ</button><button id="resetBtn" type="button">የይለፍ ቃል ለመቀየር</button></div>
+<p class="muted">የኢሜይል ሊንኩን በመጫን ያለ ይለፍ ቃል መግባት ይችላሉ። የአድሚን ኢሜይል ብቻ ይፈቀዳል።</p>
 <p id="loginMsg" role="status" aria-live="polite"></p>
 </form>
 </section>
@@ -399,6 +400,17 @@ $('loginForm').addEventListener('submit',async e=>{
  catch(err){message('loginMsg',err.message||'መግባት አልተቻለም።','error');}
  finally{$('loginBtn').disabled=false;}
 });
+$('magicLinkBtn').addEventListener('click',async()=>{
+  const email=$('email').value.trim().toLowerCase();
+  if(email!==ADMIN_EMAIL){message('loginMsg','የWAIZEMA አድሚን ኢሜይል ብቻ ይፈቀዳል።','error');return;}
+  const btn=$('magicLinkBtn');btn.disabled=true;message('loginMsg','የደህንነት የመግቢያ ሊንክ በኢሜይል እየተላከ ነው...');
+  try{
+   const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:'https://waizema-center-portal.vercel.app/admin.html',shouldCreateUser:false}});
+   if(error)throw error;
+   message('loginMsg','የመግቢያ ሊንኩ ከተላከ በኋላ ኢሜይልዎን ይክፈቱና ሊንኩን ይጫኑ። ከገቡ በኋላ ክፍለ-ጊዜዎ በዚህ መሣሪያ ይጠበቃል።','success');
+  }catch(err){message('loginMsg',err.message||'የመግቢያ ሊንኩን መላክ አልተቻለም።','error');}
+  finally{btn.disabled=false;}
+ });
 $('resetBtn').addEventListener('click',async()=>{
  const email=$('email').value.trim();
  if(!email){message('loginMsg','ኢሜይል ያስገቡ።','error');return;}

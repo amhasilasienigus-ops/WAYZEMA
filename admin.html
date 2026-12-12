@@ -19,7 +19,7 @@ button:disabled{opacity:.6;cursor:wait}.muted{color:#667085;font-size:.9rem}.err
 table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:start}th{color:var(--blue);background:#f4f6f8}
 .top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}
 .student-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.student-form .wide{grid-column:1/-1}.student-form label{margin:4px 0}.student-form button{justify-self:start}.student-form textarea{width:100%;min-height:76px;padding:12px;border:1px solid #ccd3dc;border-radius:8px;font:inherit}
-@media(max-width:600px){.panel{padding:16px}table{font-size:.8rem}th,td{padding:7px}}
+.main-nav{display:flex;gap:8px;overflow-x:auto;padding:10px;margin:0 0 16px;background:#fff;border-radius:12px;position:sticky;top:0;z-index:5;box-shadow:0 3px 14px #12243a10}.main-nav button{white-space:nowrap;background:#eef2f7;color:var(--blue);padding:10px 14px}.main-nav button.active{background:var(--blue);color:#fff}.view-panel{scroll-margin-top:85px}.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.score-item{border:1px solid #e5e7eb;border-radius:10px;padding:12px}.score-item label{margin:0 0 7px}.score-item small{display:block;color:#667085;margin-bottom:7px}.score-total{font-size:1.25rem;font-weight:700;color:var(--blue)}.table-wrap{overflow-x:auto}@media(max-width:600px){.panel{padding:16px}table{font-size:.8rem}th,td{padding:7px}.main-nav{top:0}}
 </style>
 </head>
 <body>
@@ -46,12 +46,13 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 </section>
 <section id="dashboard" class="hidden">
 <div class="panel top"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div id="welcome" class="muted"></div></div><button id="logoutBtn">ውጣ</button></div>
-<div class="stats">
+<nav class="main-nav" aria-label="ዋና ምናሌ"><button type="button" class="active" data-view="homePanel">ዳሽቦርድ</button><button type="button" data-view="studentsPanel">ሠልጣኞች</button><button type="button" data-view="coursesPanel">ዘርፎችና መመዘኛ</button><button type="button" data-view="roundsPanel">ዙሮች</button><button type="button" data-view="gradingPanel">ውጤት መመዝገብ</button><button type="button" data-view="resultsPanel">የውጤት ሠንጠረዥ</button></nav>
+<div id="homePanel" class="view-panel"><div class="stats">
 <div class="stat">ጠቅላላ ተማሪዎች<strong id="studentCount">—</strong></div>
 <div class="stat">ንቁ ዙሮች<strong id="roundCount">—</strong></div>
 <div class="stat">የሥልጠና ዘርፎች<strong id="courseCount">—</strong></div>
-</div>
-<div class="panel">
+</div></div>
+<div id="studentsPanel" class="view-panel panel">
 <h2>አዲስ ተማሪ መመዝገቢያ</h2>
 <form id="studentForm" class="student-form">
 <div><label for="studentNumber">የተማሪ ቁጥር (ካለ)</label><input id="studentNumber" maxlength="40"></div>
@@ -66,7 +67,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 </form>
 <p id="studentMsg" role="status" aria-live="polite"></p>
 </div>
-<div class="panel">
+<div id="roundsPanel" class="view-panel panel">
 <h2>አዲስ ዙር መክፈቻ</h2>
 <form id="roundForm" class="student-form">
 <div><label for="roundCourse">የሥልጠና ዘርፍ *</label><select id="roundCourse" required><option value="">ዘርፍ ይምረጡ</option></select></div>
@@ -78,9 +79,37 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <h2 style="margin-top:20px">የተከፈቱ ዙሮች</h2>
 <div style="overflow-x:auto"><table><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th></tr></thead><tbody id="roundsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
 </div>
-<div class="panel"><div class="top"><h2>የተመዘገቡ ተማሪዎች</h2><button id="refreshBtn">አድስ</button></div>
+<div class="panel"><div class="top"><h2>የተመዘገቡ ሠልጣኞች</h2><button id="refreshBtn">አድስ</button></div>
 <div style="overflow-x:auto"><table><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>የተማሪ ቁጥር</th><th>ስልክ</th><th>ዘርፍ/ሁኔታ</th></tr></thead><tbody id="studentsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
 <p id="dataMsg" class="muted"></p></div>
+
+<div id="coursesPanel" class="view-panel panel hidden">
+<h2>የሥልጠና ዘርፎችና የውጤት መመዘኛዎች</h2>
+<p class="muted">እያንዳንዱ ዘርፍ የራሱ መመዘኛና የመቶኛ ክብደት አለው። ውጤት ሲመዘገብ እነዚህ መመዘኛዎች በራስ-ሰር ይጫናሉ።</p>
+<div id="courseRubrics" class="score-grid"><p class="muted">በመጫን ላይ...</p></div>
+</div>
+<div id="gradingPanel" class="view-panel panel hidden">
+<h2>የሠልጣኝ ውጤት መመዝገቢያ</h2>
+<form id="gradeForm">
+<div class="student-form">
+<div><label for="gradeRound">ዙር *</label><select id="gradeRound" required><option value="">ዙር ይምረጡ</option></select></div>
+<div><label for="gradeStudent">ሠልጣኝ *</label><select id="gradeStudent" required><option value="">ሠልጣኝ ይምረጡ</option></select></div>
+</div>
+<div id="rubricInputs" class="score-grid" style="margin-top:14px"><p class="muted">መጀመሪያ ዙርና ሠልጣኝ ይምረጡ።</p></div>
+<div class="student-form" style="margin-top:14px">
+<div><label for="gradeStatus">የውጤት ሁኔታ</label><select id="gradeStatus"><option value="ተመዝግቧል">ተመዝግቧል</option><option value="አልፏል">አልፏል</option><option value="አላለፈም">አላለፈም</option><option value="በመጠባበቅ ላይ">በመጠባበቅ ላይ</option></select></div>
+<div class="wide"><label for="gradeRemarks">አስተያየት</label><textarea id="gradeRemarks" maxlength="2000" style="width:100%;min-height:76px;padding:12px;border:1px solid #ccd3dc;border-radius:8px;font:inherit"></textarea></div>
+</div>
+<p class="score-total">ጠቅላላ ውጤት፦ <span id="gradeTotal">0.00</span> / 100</p>
+<div class="actions"><button id="saveGradeBtn" type="submit">ውጤቱን አስቀምጥ</button></div>
+<p id="gradeMsg" role="status" aria-live="polite"></p>
+</form>
+</div>
+<div id="resultsPanel" class="view-panel panel hidden">
+<div class="top"><h2>የሠልጣኞች ውጤት ሠንጠረዥ</h2><button id="refreshResultsBtn" type="button">አድስ</button></div>
+<div class="table-wrap"><table><thead><tr><th>ተ.ቁ</th><th>ሠልጣኝ</th><th>የሥልጠና ዘርፍ</th><th>ዙር</th><th>ጠቅላላ /100</th><th>ሁኔታ</th><th>ቀን</th></tr></thead><tbody id="resultsBody"><tr><td colspan="7">በመጫን ላይ...</td></tr></tbody></table></div>
+<p id="resultsMsg" class="muted"></p>
+</div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -90,12 +119,111 @@ const SUPABASE_KEY='sb_publishable_9ZtW_bsBOGvOw2izzB7mCA_ajVy_GXb';
 const CENTER_ID='2a0411cf-e48c-4183-af32-d01937f1b064';
 const ADMIN_EMAIL='amhasilasienigus@gmail.com';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentAdmin=null, cachedCourses=[], cachedRounds=[], cachedStudents=[];
 const $=id=>document.getElementById(id);
 function message(id,text,kind=''){ $(id).textContent=text; $(id).className=kind; }
 function showLogin(){ $('login').classList.remove('hidden'); $('passwordRecovery').classList.add('hidden'); $('dashboard').classList.add('hidden'); }
 function showPasswordRecovery(){ $('login').classList.add('hidden'); $('dashboard').classList.add('hidden'); $('passwordRecovery').classList.remove('hidden'); }
 function showDashboard(){ $('login').classList.add('hidden'); $('dashboard').classList.remove('hidden'); }
+
+function switchView(id){
+ document.querySelectorAll('.view-panel').forEach(el=>el.classList.toggle('hidden',el.id!==id));
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+function renderCourseRubrics(){
+ const host=$('courseRubrics');host.innerHTML='';
+ cachedCourses.forEach(course=>{
+  const card=document.createElement('div');card.className='score-item';
+  const title=document.createElement('h3');title.textContent=course.name;title.style.color='var(--blue)';card.appendChild(title);
+  const list=document.createElement('table');list.innerHTML='<thead><tr><th>መመዘኛ</th><th>ክብደት</th></tr></thead>';
+  const body=document.createElement('tbody');let sum=0;
+  (course.rubric||[]).forEach(item=>{sum+=Number(item.weight)||0;const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=item.name;const b=document.createElement('td');b.textContent=(Number(item.weight)||0)+'%';tr.append(a,b);body.appendChild(tr);});
+  list.appendChild(body);card.appendChild(list);
+  const foot=document.createElement('p');foot.className='muted';foot.textContent='መመዘኛ ጠቅላላ፦ '+sum+'%';card.appendChild(foot);host.appendChild(card);
+ });
+ if(!cachedCourses.length)host.textContent='የሥልጠና ዘርፍ መረጃ አልተገኘም።';
+}
+function populateGradeSelectors(){
+ const rs=$('gradeRound'),ss=$('gradeStudent');const oldR=rs.value,oldS=ss.value;
+ rs.innerHTML='<option value="">ዙር ይምረጡ</option>';
+ cachedRounds.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=(x.courses?.name||'ዘርፍ')+' — '+x.name;rs.appendChild(o);});
+ ss.innerHTML='<option value="">ሠልጣኝ ይምረጡ</option>';
+ cachedStudents.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.full_name+(x.student_number?' ('+x.student_number+')':'');ss.appendChild(o);});
+ if(oldR)rs.value=oldR;if(oldS)ss.value=oldS;
+}
+function selectedRound(){return cachedRounds.find(x=>x.id===$('gradeRound').value);}
+function renderGradeInputs(existing={}){
+ const round=selectedRound(),course=cachedCourses.find(x=>x.id===round?.course_id),host=$('rubricInputs');host.innerHTML='';
+ if(!round||!course){host.textContent='ዙር ይምረጡ።';$('gradeTotal').textContent='0.00';return;}
+ const rubric=course.rubric||[];
+ rubric.forEach((item,i)=>{
+  const wrap=document.createElement('div');wrap.className='score-item';
+  const label=document.createElement('label');label.htmlFor='rubric_'+i;label.textContent=item.name+' ('+item.weight+'%)';
+  const hint=document.createElement('small');hint.textContent='ከ 100 ውስጥ ያስገቡ';
+  const input=document.createElement('input');input.type='number';input.min='0';input.max='100';input.step='0.01';input.id='rubric_'+i;input.dataset.rubricName=item.name;input.dataset.weight=item.weight;input.value=existing[item.name]??'';input.placeholder='0 – 100';input.required=true;
+  input.addEventListener('input',calculateGradeTotal);
+  wrap.append(label,hint,input);host.appendChild(wrap);
+ });
+ calculateGradeTotal();
+}
+function calculateGradeTotal(){
+ let total=0,weight=0;
+ document.querySelectorAll('#rubricInputs input').forEach(input=>{
+  const v=Number(input.value);const w=Number(input.dataset.weight)||0;
+  if(input.value!==''&&Number.isFinite(v)&&v>=0&&v<=100)total+=(v/100)*w;
+  weight+=w;
+ });
+ $('gradeTotal').textContent=total.toFixed(2);
+}
+async function loadExistingAssessment(){
+ const roundId=$('gradeRound').value,studentId=$('gradeStudent').value;
+ const round=selectedRound(),course=cachedCourses.find(x=>x.id===round?.course_id);
+ if(!round||!studentId){renderGradeInputs();return;}
+ const {data,error}=await db.from('assessments').select('scores,total,status,remarks').eq('round_id',roundId).eq('student_id',studentId).maybeSingle();
+ if(error){message('gradeMsg',error.message,'error');renderGradeInputs();return;}
+ renderGradeInputs(data?.scores||{});
+ $('gradeStatus').value=data?.status||'ተመዝግቧል';$('gradeRemarks').value=data?.remarks||'';
+ $('gradeMsg').textContent=data?'የቀድሞ ውጤት ተጭኗል፤ ማሻሻል ይችላሉ。':'አዲስ ውጤት እየተመዘገበ ነው።';
+}
+async function loadResults(){
+ const body=$('resultsBody');if(!body)return;body.innerHTML='<tr><td colspan="7">በመጫን ላይ...</td></tr>';
+ const {data,error}=await db.from('assessments').select('id,total,status,created_at,students(full_name,student_number),rounds(name,courses(name))').eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(500);
+ if(error){body.innerHTML='<tr><td colspan="7">ውጤቶችን ማምጣት አልተቻለም።</td></tr>';message('resultsMsg',error.message,'error');return;}
+ body.innerHTML='';
+ if(!data?.length){body.innerHTML='<tr><td colspan="7">ገና ውጤት አልተመዘገበም።</td></tr>';message('resultsMsg','0 ውጤት');return;}
+ data.forEach((x,i)=>{
+  const tr=document.createElement('tr');
+  const date=x.created_at?new Date(x.created_at).toLocaleDateString('am-ET'):'—';
+  const vals=[i+1,x.students?.full_name||'—',x.rounds?.courses?.name||'—',x.rounds?.name||'—',Number(x.total||0).toFixed(2),x.status||'—',date];
+  vals.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);
+ });
+ message('resultsMsg',data.length+' የውጤት መዝገቦች ታይተዋል።','success');
+}
+$('gradeRound').addEventListener('change',loadExistingAssessment);
+$('gradeStudent').addEventListener('change',loadExistingAssessment);
+$('gradeForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('saveGradeBtn');btn.disabled=true;message('gradeMsg','ውጤቱን በማስቀመጥ ላይ...');
+ try{
+  const round=selectedRound(),studentId=$('gradeStudent').value;
+  if(!round||!studentId)throw new Error('ዙርና ሠልጣኝ ይምረጡ።');
+  const scores={};let total=0;
+  document.querySelectorAll('#rubricInputs input').forEach(input=>{
+   const v=Number(input.value),w=Number(input.dataset.weight);
+   if(input.value===''||!Number.isFinite(v)||v<0||v>100)throw new Error(input.dataset.rubricName+' ከ 0 እስከ 100 ያስገቡ።');
+   scores[input.dataset.rubricName]=v;total+=(v/100)*w;
+  });
+  const record={center_id:CENTER_ID,student_id:studentId,round_id:round.id,scores,total:Number(total.toFixed(2)),status:$('gradeStatus').value,remarks:$('gradeRemarks').value.trim()||null,assessed_by:currentAdmin?.id||null};
+  const {error}=await db.from('assessments').upsert(record,{onConflict:'student_id,round_id'});
+  if(error)throw error;
+  message('gradeMsg','ውጤቱ በተሳካ ሁኔታ ተቀምጧል።','success');await loadResults();
+ }catch(err){message('gradeMsg',err.message||'ውጤቱን ማስቀመጥ አልተቻለም።','error');}
+ finally{btn.disabled=false;}
+});
+$('refreshResultsBtn').addEventListener('click',loadResults);
+
 async function loadDashboard(user){
+ currentAdmin=user;
  if((user.email||'').toLowerCase()!==ADMIN_EMAIL){await db.auth.signOut();showLogin();throw new Error('ይህ ኢሜይል የWAIZEMA አድሚን አይደለም።');}
  const {data:membership,error:memberError}=await db.from('center_members').select('role').eq('center_id',CENTER_ID).eq('user_id',user.id).maybeSingle();
  if(memberError) throw memberError;
@@ -106,10 +234,10 @@ async function loadDashboard(user){
 async function refreshData(){
  message('dataMsg','መረጃዎችን በማውጣት ላይ...');
  const [s,r,c,courseList,roundList]=await Promise.all([
-  db.from('students').select('id,student_number,full_name,phone,active',{count:'exact'}).eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(100),
+  db.from('students').select('id,student_number,full_name,phone,service,active',{count:'exact'}).eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(100),
   db.from('rounds').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('status','open'),
   db.from('courses').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('active',true),
-  db.from('courses').select('id,name').eq('center_id',CENTER_ID).eq('active',true).order('name'),
+  db.from('courses').select('id,name,rubric').eq('center_id',CENTER_ID).eq('active',true).order('name'),
   db.from('rounds').select('id,name,starts_on,ends_on,status,course_id,courses(name)').eq('center_id',CENTER_ID).order('created_at',{ascending:false})
  ]);
  if(s.error||r.error||c.error||courseList.error||roundList.error){message('dataMsg',(s.error||r.error||c.error||courseList.error||roundList.error).message,'error');return;}
@@ -120,6 +248,8 @@ async function refreshData(){
  courseList.data.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;courseSelect.appendChild(o)}); if(oldCourse) courseSelect.value=oldCourse;
  $('roundsBody').innerHTML=''; if(!roundList.data.length){$('roundsBody').innerHTML='<tr><td colspan="5">ገና ዙር አልተከፈተም።</td></tr>';}
  roundList.data.forEach(x=>{const tr=document.createElement('tr');[x.courses?.name||'—',x.name,x.starts_on||'—',x.ends_on||'—',x.status==='open'?'ክፍት':x.status==='closed'?'ዝግ':'ተቀምጧል'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});$('roundsBody').appendChild(tr)});
+ cachedCourses=courseList.data||[]; cachedRounds=roundList.data||[]; cachedStudents=s.data||[];
+ renderCourseRubrics(); populateGradeSelectors(); await loadResults();
  $('studentsBody').innerHTML='';
  if(!s.data.length){$('studentsBody').innerHTML='<tr><td colspan="5">ገና ተማሪ አልተመዘገበም።</td></tr>';}
  s.data.forEach((v,i)=>{const tr=document.createElement('tr');[String(i+1),v.full_name||'—',v.student_number||'—',v.phone||'—',v.service|| (v.active?'ንቁ':'የቦዘነ')].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});$('studentsBody').appendChild(tr)});

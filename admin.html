@@ -155,7 +155,7 @@ const SUPABASE_URL='https://vugnqnfixbyuzzypvzfj.supabase.co';
 const SUPABASE_KEY='sb_publishable_9ZtW_bsBOGvOw2izzB7mCA_ajVy_GXb';
 const CENTER_ID='2a0411cf-e48c-4183-af32-d01937f1b064';
 const ADMIN_EMAIL='amhasilasienigus@gmail.com';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 let currentAdmin=null, cachedCourses=[], cachedRounds=[], cachedStudents=[], rosterRows=[], rosterPage=0;
 const $=id=>document.getElementById(id);
 function message(id,text,kind=''){ $(id).textContent=text; $(id).className=kind; }
@@ -472,6 +472,6 @@ $('passwordForm').addEventListener('submit',async e=>{
 });
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin();});
 $('refreshBtn').addEventListener('click',refreshData);
-(async()=>{const {data}=await db.auth.getSession();if(data.session){try{await loadDashboard(data.session.user)}catch(e){message('loginMsg',e.message,'error')}}})();
+(async()=>{try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session){await loadDashboard(data.session.user)}else if(location.hash.includes('error_description=')||location.search.includes('error_description=')){const p=new URLSearchParams(location.hash.slice(1)||location.search);message('loginMsg',p.get('error_description')||'የመግቢያ ማረጋገጫው አልተሳካም።','error');}}catch(e){message('loginMsg',e.message||'የመግቢያ ክፍለ-ጊዜውን ማረጋገጥ አልተቻለም።','error');}})();
 </script>
 </body></html>

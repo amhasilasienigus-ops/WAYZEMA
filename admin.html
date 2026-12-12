@@ -100,7 +100,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
  <p id="rosterMsg" class="muted" role="status"></p>
  <div class="stats" style="margin:12px 0"><div class="stat">በዙሩ የተመዘገቡ<strong id="rosterCount">0</strong></div><div class="stat">ውጤት ያላቸው<strong id="rosterGraded">0</strong></div><div class="stat">ውጤት ያልተመዘገበ<strong id="rosterPending">0</strong></div></div>
  <div class="table-wrap"><table><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>ክርስትና ስም</th><th>ተማሪ ቁጥር</th><th>ጾታ</th><th>ስልክ</th><th>ማዕረግ</th><th>ሌላ አገልግሎት</th><th>የምዝገባ ሁኔታ</th><th>ውጤት /100</th><th>የውጤት ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="rosterBody"><tr><td colspan="12">ዙር ይምረጡ።</td></tr></tbody></table></div>
- <p class="muted">በአንድ ገጽ 50 ሠልጣኞች ይታያሉ፤ ፍለጋው በዝርዝሩ ላይ ይሠራል።</p>
+ <div class="top" style="margin-top:12px"><p id="rosterPageInfo" class="muted">በአንድ ገጽ 50 ሠልጣኞች</p><div class="actions"><button id="rosterPrevBtn" type="button">ቀዳሚ</button><button id="rosterNextBtn" type="button">ቀጣይ</button></div></div>
 </div>
 <div id="studentEditPanel" class="view-panel panel hidden">
  <h2>የሠልጣኝ መረጃ ማስተካከያ</h2>
@@ -121,7 +121,8 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
   <p id="studentEditMsg" role="status"></p>
  </form>
 </div>
-\n<div id="gradingPanel" class="view-panel panel hidden">
+
+<div id="gradingPanel" class="view-panel panel hidden">
 <h2>የሠልጣኝ ውጤት መመዝገቢያ</h2>
 <form id="gradeForm">
 <div class="student-form">
@@ -152,7 +153,7 @@ const SUPABASE_KEY='sb_publishable_9ZtW_bsBOGvOw2izzB7mCA_ajVy_GXb';
 const CENTER_ID='2a0411cf-e48c-4183-af32-d01937f1b064';
 const ADMIN_EMAIL='amhasilasienigus@gmail.com';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentAdmin=null, cachedCourses=[], cachedRounds=[], cachedStudents=[], rosterRows=[];
+let currentAdmin=null, cachedCourses=[], cachedRounds=[], cachedStudents=[], rosterRows=[], rosterPage=0;
 const $=id=>document.getElementById(id);
 function message(id,text,kind=''){ $(id).textContent=text; $(id).className=kind; }
 function showLogin(){ $('login').classList.remove('hidden'); $('passwordRecovery').classList.add('hidden'); $('dashboard').classList.add('hidden'); }
@@ -185,9 +186,9 @@ function renderRoster(){
  $('rosterPending').textContent=rosterRows.filter(e=>!e.assessment).length;
  body.innerHTML='';
  if(!rows.length){body.innerHTML='<tr><td colspan="12">የተመዘገበ ሠልጣኝ አልተገኘም።</td></tr>';return;}
- rows.slice(0,50).forEach((e,i)=>{
+ const pageSize=50,pageCount=Math.max(1,Math.ceil(rows.length/pageSize));rosterPage=Math.min(rosterPage,pageCount-1);const pageRows=rows.slice(rosterPage*pageSize,(rosterPage+1)*pageSize);\n pageRows.forEach((e,i)=>{
   const s=e.student,a=e.assessment,tr=document.createElement('tr');
-  const values=[i+1,s.full_name||'—',s.christian_name||'—',s.student_number||'—',s.gender||'—',s.phone||'—',s.title||'—',s.service||'—'];
+  const values=[rosterPage*pageSize+i+1,s.full_name||'—',s.christian_name||'—',s.student_number||'—',s.gender||'—',s.phone||'—',s.title||'—',s.service||'—'];
   values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
   const statusTd=document.createElement('td'),sel=document.createElement('select');sel.className='status-select';
   ['ተመዝግቧል','ንቁ','ተቋርጧል','ተመርቋል'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});sel.value=e.status||'ተመዝግቧል';
@@ -199,7 +200,7 @@ function renderRoster(){
   const grade=document.createElement('button');grade.type='button';grade.textContent=a?'ውጤት አስተካክል':'ውጤት መዝግብ';grade.addEventListener('click',()=>{switchView('gradingPanel');$('gradeRound').value=$('rosterRound').value;$('gradeStudent').value=s.id;loadExistingAssessment();});
   wrap.append(edit,grade);action.appendChild(wrap);tr.appendChild(action);body.appendChild(tr);
  });
- message('rosterMsg',rows.length+' ሠልጣኞች ተገኝተዋል። በአንድ ገጽ እስከ 50 ይታያሉ።','success');
+ $('rosterPageInfo').textContent='ገጽ '+(rosterPage+1)+' / '+pageCount+' — '+rows.length+' ሠልጣኞች (በአንድ ገጽ 50)';$('rosterPrevBtn').disabled=rosterPage===0;$('rosterNextBtn').disabled=rosterPage>=pageCount-1;message('rosterMsg',rows.length+' ሠልጣኞች ተገኝተዋል።','success');
 }
 async function updateEnrollment(id,status){
  const {error}=await db.from('round_enrollments').update({status,updated_at:new Date().toISOString()}).eq('id',id);
@@ -212,7 +213,7 @@ function openStudentEdit(s){
  switchView('studentEditPanel');
 }
 $('rosterRound').addEventListener('change',loadRoster);
-$('rosterSearch').addEventListener('input',renderRoster);
+$('rosterSearch').addEventListener('input',()=>{rosterPage=0;renderRoster();});\n$('rosterPrevBtn').addEventListener('click',()=>{rosterPage=Math.max(0,rosterPage-1);renderRoster();});$('rosterNextBtn').addEventListener('click',()=>{rosterPage++;renderRoster();});
 $('refreshRosterBtn').addEventListener('click',loadRoster);
 $('enrollStudentBtn').addEventListener('click',async()=>{
  const roundId=$('rosterRound').value,studentId=$('enrollStudent').value;
@@ -230,7 +231,8 @@ $('studentEditForm').addEventListener('submit',async e=>{
  message('studentEditMsg','የሠልጣኙ መረጃ ተሻሽሏል።','success');btn.disabled=false;await refreshData();await loadRoster();switchView('rosterPanel');
 });
 $('cancelStudentEditBtn').addEventListener('click',()=>switchView('rosterPanel'));
-\nfunction renderCourseRubrics(){
+
+function renderCourseRubrics(){
  const host=$('courseRubrics');host.innerHTML='';
  cachedCourses.forEach(course=>{
   const card=document.createElement('div');card.className='score-item';
@@ -249,7 +251,8 @@ function populateGradeSelectors(){
  cachedRounds.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=(x.courses?.name||'ዘርፍ')+' — '+x.name;rs.appendChild(o);});
  ss.innerHTML='<option value="">ሠልጣኝ ይምረጡ</option>';
  cachedStudents.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.full_name+(x.student_number?' ('+x.student_number+')':'');ss.appendChild(o);});
- if(oldR)rs.value=oldR;if(oldS)ss.value=oldS;\n const rr=$('rosterRound'),es=$('enrollStudent');if(rr){const keep=rr.value;rr.innerHTML='<option value="">ዙር ይምረጡ</option>';cachedRounds.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=(x.courses?.name||'ዘርፍ')+' — '+x.name;rr.appendChild(o)});if(keep)rr.value=keep;}if(es){es.innerHTML='<option value="">ሠልጣኝ ይምረጡ</option>';cachedStudents.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.full_name+(x.student_number?' ('+x.student_number+')':'');es.appendChild(o)});}
+ if(oldR)rs.value=oldR;if(oldS)ss.value=oldS;
+ const rr=$('rosterRound'),es=$('enrollStudent');if(rr){const keep=rr.value;rr.innerHTML='<option value="">ዙር ይምረጡ</option>';cachedRounds.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=(x.courses?.name||'ዘርፍ')+' — '+x.name;rr.appendChild(o)});if(keep)rr.value=keep;}if(es){es.innerHTML='<option value="">ሠልጣኝ ይምረጡ</option>';cachedStudents.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.full_name+(x.student_number?' ('+x.student_number+')':'');es.appendChild(o)});}
 }
 function selectedRound(){return cachedRounds.find(x=>x.id===$('gradeRound').value);}
 function renderGradeInputs(existing={}){
@@ -333,7 +336,7 @@ async function loadDashboard(user){
 async function refreshData(){
  message('dataMsg','መረጃዎችን በማውጣት ላይ...');
  const [s,r,c,courseList,roundList]=await Promise.all([
-  db.from('students').select('id,student_number,full_name,phone,service,active',{count:'exact'}).eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(100),
+  db.from('students').select('id,student_number,full_name,phone,service,active',{count:'exact'}).eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(1000),
   db.from('rounds').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('status','open'),
   db.from('courses').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('active',true),
   db.from('courses').select('id,name,rubric').eq('center_id',CENTER_ID).eq('active',true).order('name'),
@@ -352,7 +355,7 @@ async function refreshData(){
  $('studentsBody').innerHTML='';
  if(!s.data.length){$('studentsBody').innerHTML='<tr><td colspan="5">ገና ተማሪ አልተመዘገበም።</td></tr>';}
  s.data.forEach((v,i)=>{const tr=document.createElement('tr');[String(i+1),v.full_name||'—',v.student_number||'—',v.phone||'—',v.service|| (v.active?'ንቁ':'የቦዘነ')].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});$('studentsBody').appendChild(tr)});
- message('dataMsg','የመጨረሻ 100 ተማሪዎች ታይተዋል።','success');
+ message('dataMsg','የተማሪዎች ዝርዝር ተጭኗል።','success');
 }
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();$('loginBtn').disabled=true;message('loginMsg','በመግባት ላይ...');

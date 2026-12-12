@@ -66,6 +66,18 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 </form>
 <p id="studentMsg" role="status" aria-live="polite"></p>
 </div>
+<div class="panel">
+<h2>አዲስ ዙር መክፈቻ</h2>
+<form id="roundForm" class="student-form">
+<div><label for="roundCourse">የሥልጠና ዘርፍ *</label><select id="roundCourse" required><option value="">ዘርፍ ይምረጡ</option></select></div>
+<div><label for="roundName">የዙሩ ስም *</label><input id="roundName" required maxlength="120" placeholder="ለምሳሌ 1ኛ ዙር"></div>
+<div><label for="roundStart">የመጀመሪያ ቀን</label><input id="roundStart" type="date"></div>
+<div><label for="roundEnd">የመጨረሻ ቀን</label><input id="roundEnd" type="date"></div>
+<div class="wide"><button id="saveRoundBtn" type="submit">ዙሩን ክፈት</button></div>
+</form><p id="roundMsg" role="status" aria-live="polite"></p>
+<h2 style="margin-top:20px">የተከፈቱ ዙሮች</h2>
+<div style="overflow-x:auto"><table><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th></tr></thead><tbody id="roundsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
+</div>
 <div class="panel"><div class="top"><h2>የተመዘገቡ ተማሪዎች</h2><button id="refreshBtn">አድስ</button></div>
 <div style="overflow-x:auto"><table><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>የተማሪ ቁጥር</th><th>ስልክ</th><th>ዘርፍ/ሁኔታ</th></tr></thead><tbody id="studentsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
 <p id="dataMsg" class="muted"></p></div>
@@ -93,18 +105,24 @@ async function loadDashboard(user){
 }
 async function refreshData(){
  message('dataMsg','መረጃዎችን በማውጣት ላይ...');
- const [s,r,c]=await Promise.all([
+ const [s,r,c,courseList,roundList]=await Promise.all([
   db.from('students').select('id,student_number,full_name,phone,active',{count:'exact'}).eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(100),
   db.from('rounds').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('status','open'),
-  db.from('courses').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('active',true)
+  db.from('courses').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('active',true),
+  db.from('courses').select('id,name').eq('center_id',CENTER_ID).eq('active',true).order('name'),
+  db.from('rounds').select('id,name,starts_on,ends_on,status,course_id,courses(name)').eq('center_id',CENTER_ID).order('created_at',{ascending:false})
  ]);
- if(s.error||r.error||c.error){message('dataMsg',(s.error||r.error||c.error).message,'error');return;}
+ if(s.error||r.error||c.error||courseList.error||roundList.error){message('dataMsg',(s.error||r.error||c.error||courseList.error||roundList.error).message,'error');return;}
  $('studentCount').textContent=s.count??s.data.length;
  $('roundCount').textContent=r.count??0;
  $('courseCount').textContent=c.count??0;
+ const courseSelect=$('roundCourse'); const oldCourse=courseSelect.value; courseSelect.innerHTML='<option value="">ዘርፍ ይምረጡ</option>';
+ courseList.data.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;courseSelect.appendChild(o)}); if(oldCourse) courseSelect.value=oldCourse;
+ $('roundsBody').innerHTML=''; if(!roundList.data.length){$('roundsBody').innerHTML='<tr><td colspan="5">ገና ዙር አልተከፈተም።</td></tr>';}
+ roundList.data.forEach(x=>{const tr=document.createElement('tr');[x.courses?.name||'—',x.name,x.starts_on||'—',x.ends_on||'—',x.status==='open'?'ክፍት':x.status==='closed'?'ዝግ':'ተቀምጧል'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});$('roundsBody').appendChild(tr)});
  $('studentsBody').innerHTML='';
  if(!s.data.length){$('studentsBody').innerHTML='<tr><td colspan="5">ገና ተማሪ አልተመዘገበም።</td></tr>';}
- s.data.forEach((v,i)=>{const tr=document.createElement('tr');[String(i+1),v.full_name||'—',v.student_number||'—',v.phone||'—',v.active?'ንቁ':'የቦዘነ'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});$('studentsBody').appendChild(tr)});
+ s.data.forEach((v,i)=>{const tr=document.createElement('tr');[String(i+1),v.full_name||'—',v.student_number||'—',v.phone||'—',v.service|| (v.active?'ንቁ':'የቦዘነ')].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});$('studentsBody').appendChild(tr)});
  message('dataMsg','የመጨረሻ 100 ተማሪዎች ታይተዋል።','success');
 }
 $('loginForm').addEventListener('submit',async e=>{
@@ -120,6 +138,14 @@ $('resetBtn').addEventListener('click',async()=>{
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://waizema-center-portal.vercel.app/admin.html'});
  message('loginMsg',error?error.message:'የይለፍ ቃል መቀየሪያ ሊንክ ወደ ኢሜይልዎ ተልኳል።',error?'error':'success');
  $('resetBtn').disabled=false;
+});
+$('roundForm').addEventListener('submit',async e=>{
+ e.preventDefault(); const btn=$('saveRoundBtn');btn.disabled=true;message('roundMsg','ዙሩን በመክፈት ላይ...');
+ const start=$('roundStart').value||null,end=$('roundEnd').value||null;
+ if(start&&end&&end<start){message('roundMsg','የመጨረሻ ቀን ከመጀመሪያ ቀን በፊት መሆን አይችልም።','error');btn.disabled=false;return;}
+ try{const {error}=await db.from('rounds').insert({center_id:CENTER_ID,course_id:$('roundCourse').value,name:$('roundName').value.trim(),starts_on:start,ends_on:end,status:'open'});if(error)throw error;$('roundForm').reset();message('roundMsg','ዙሩ በተሳካ ሁኔታ ተከፍቷል።','success');await refreshData();}
+ catch(err){message('roundMsg',err.message||'ዙሩን መክፈት አልተቻለም።','error');}
+ finally{btn.disabled=false;}
 });
 $('studentForm').addEventListener('submit',async e=>{
  e.preventDefault();

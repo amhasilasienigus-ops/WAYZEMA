@@ -191,7 +191,8 @@ function renderRoster(){
   const s=e.student,a=e.assessment,tr=document.createElement('tr');
   const values=[rosterPage*pageSize+i+1,s.full_name||'—',s.christian_name||'—',s.student_number||'—',s.gender||'—',s.phone||'—',s.title||'—',s.service||'—'];
   values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
-  const activeTd=document.createElement('td');activeTd.textContent=s.active?'ንቁ':'የቦዘነ';tr.appendChild(activeTd);\n  const statusTd=document.createElement('td'),sel=document.createElement('select');sel.className='status-select';
+  const activeTd=document.createElement('td');activeTd.textContent=s.active?'ንቁ':'የቦዘነ';tr.appendChild(activeTd);
+  const statusTd=document.createElement('td'),sel=document.createElement('select');sel.className='status-select';
   ['ተመዝግቧል','ንቁ','ተቋርጧል','ተመርቋል'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});sel.value=e.status||'ተመዝግቧል';
   sel.addEventListener('change',()=>updateEnrollment(e.id,sel.value));statusTd.appendChild(sel);tr.appendChild(statusTd);
   const total=document.createElement('td');total.textContent=a?Number(a.total).toFixed(2):'—';tr.appendChild(total);

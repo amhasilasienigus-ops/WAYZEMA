@@ -35,6 +35,15 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <p id="loginMsg" role="status" aria-live="polite"></p>
 </form>
 </section>
+<section id="passwordRecovery" class="panel hidden">
+<h2>አዲስ የይለፍ ቃል ያስቀምጡ</h2>
+<form id="passwordForm">
+<label for="newPassword">አዲስ የይለፍ ቃል</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required>
+<label for="confirmPassword">የይለፍ ቃሉን ድገም</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required>
+<div class="actions"><button id="savePasswordBtn" type="submit">የይለፍ ቃሉን አድስ</button></div>
+<p id="passwordMsg" role="status" aria-live="polite"></p>
+</form>
+</section>
 <section id="dashboard" class="hidden">
 <div class="panel top"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div id="welcome" class="muted"></div></div><button id="logoutBtn">ውጣ</button></div>
 <div class="stats">
@@ -71,7 +80,8 @@ const ADMIN_EMAIL='amhasilasienigus@gmail.com';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 function message(id,text,kind=''){ $(id).textContent=text; $(id).className=kind; }
-function showLogin(){ $('login').classList.remove('hidden'); $('dashboard').classList.add('hidden'); }
+function showLogin(){ $('login').classList.remove('hidden'); $('passwordRecovery').classList.add('hidden'); $('dashboard').classList.add('hidden'); }
+function showPasswordRecovery(){ $('login').classList.add('hidden'); $('dashboard').classList.add('hidden'); $('passwordRecovery').classList.remove('hidden'); }
 function showDashboard(){ $('login').classList.add('hidden'); $('dashboard').classList.remove('hidden'); }
 async function loadDashboard(user){
  if((user.email||'').toLowerCase()!==ADMIN_EMAIL){await db.auth.signOut();showLogin();throw new Error('ይህ ኢሜይል የWAIZEMA አድሚን አይደለም።');}
@@ -103,7 +113,14 @@ $('loginForm').addEventListener('submit',async e=>{
  catch(err){message('loginMsg',err.message||'መግባት አልተቻለም።','error');}
  finally{$('loginBtn').disabled=false;}
 });
-$('resetBtn').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){message('loginMsg','ኢሜይል ያስገቡ።','error');return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message('loginMsg',error?error.message:'የይለፍ ቃል መቀየሪያ መመሪያ ከተሳካ ወደ ኢሜይልዎ ይላካል።',error?'error':'success');});
+$('resetBtn').addEventListener('click',async()=>{
+ const email=$('email').value.trim();
+ if(!email){message('loginMsg','ኢሜይል ያስገቡ።','error');return;}
+ $('resetBtn').disabled=true;
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://waizema-center-portal.vercel.app/admin.html'});
+ message('loginMsg',error?error.message:'የይለፍ ቃል መቀየሪያ ሊንክ ወደ ኢሜይልዎ ተልኳል።',error?'error':'success');
+ $('resetBtn').disabled=false;
+});
 $('studentForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const btn=$('saveStudentBtn');btn.disabled=true;message('studentMsg','በመመዝገብ ላይ...');
@@ -128,6 +145,21 @@ $('studentForm').addEventListener('submit',async e=>{
   await refreshData();
  }catch(err){message('studentMsg',err.message||'ምዝገባው አልተሳካም።','error');}
  finally{btn.disabled=false;}
+});
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();}
+});
+$('passwordForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const p=$('newPassword').value, c=$('confirmPassword').value;
+ if(p!==c){message('passwordMsg','የይለፍ ቃሎቹ አይመሳሰሉም።','error');return;}
+ const btn=$('savePasswordBtn');btn.disabled=true;message('passwordMsg','በማዘመን ላይ...');
+ const {error}=await db.auth.updateUser({password:p});
+ if(error){message('passwordMsg',error.message,'error');btn.disabled=false;return;}
+ await db.auth.signOut();
+ $('passwordForm').reset();showLogin();
+ message('loginMsg','የይለፍ ቃልዎ ተቀይሯል። አሁን በአዲሱ ይለፍ ቃል ይግቡ።','success');
+ btn.disabled=false;
 });
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin();});
 $('refreshBtn').addEventListener('click',refreshData);

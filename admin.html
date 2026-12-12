@@ -154,7 +154,7 @@ const SUPABASE_URL='https://vugnqnfixbyuzzypvzfj.supabase.co';
 const SUPABASE_KEY='sb_publishable_9ZtW_bsBOGvOw2izzB7mCA_ajVy_GXb';
 const CENTER_ID='2a0411cf-e48c-4183-af32-d01937f1b064';
 const ADMIN_EMAIL='amhasilasienigus@gmail.com';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
 let currentAdmin=null, cachedCourses=[], cachedRounds=[], cachedStudents=[], rosterRows=[], rosterPage=0;
 const $=id=>document.getElementById(id);
 function message(id,text,kind=''){ $(id).textContent=text; $(id).className=kind; }
@@ -448,11 +448,14 @@ $('passwordForm').addEventListener('submit',async e=>{
  const p=$('newPassword').value, c=$('confirmPassword').value;
  if(p!==c){message('passwordMsg','የይለፍ ቃሎቹ አይመሳሰሉም።','error');return;}
  const btn=$('savePasswordBtn');btn.disabled=true;message('passwordMsg','በማዘመን ላይ...');
- const {error}=await db.auth.updateUser({password:p});
+ const {data,error}=await db.auth.updateUser({password:p});
  if(error){message('passwordMsg',error.message,'error');btn.disabled=false;return;}
- await db.auth.signOut();
- $('passwordForm').reset();showLogin();
- message('loginMsg','የይለፍ ቃልዎ ተቀይሯል። አሁን በአዲሱ ይለፍ ቃል ይግቡ።','success');
+ $('passwordForm').reset();
+ message('passwordMsg','የይለፍ ቃልዎ ተቀይሯል። ክፍለ-ጊዜዎ እንደተጠበቀ ወደ አድሚን ገጽ እየገቡ ነው።','success');
+ try{
+  if(data?.user) await loadDashboard(data.user);
+  else { const {data:sessionData}=await db.auth.getSession(); if(sessionData.session) await loadDashboard(sessionData.session.user); else throw new Error('የመግቢያ ክፍለ-ጊዜው አልተገኘም። እባክዎ አንድ ጊዜ ይግቡ።'); }
+ }catch(err){message('passwordMsg',err.message||'የአድሚን ገጹን መክፈት አልተቻለም።','error');}
  btn.disabled=false;
 });
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin();});

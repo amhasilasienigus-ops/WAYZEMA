@@ -94,7 +94,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <div class="wide"><button id="saveRoundBtn" type="submit">ዙሩን ክፈት</button></div>
 </form><p id="roundMsg" role="status" aria-live="polite"></p>
 <h2 style="margin-top:20px">የተከፈቱ ዙሮች</h2>
-<div style="overflow-x:auto"><table><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th><th>ሠልጣኞች</th></tr></thead><tbody id="roundsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
+<div style="overflow-x:auto"><table><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th><th>ሠልጣኞች</th></tr></thead><tbody id="roundsBody"><tr><td colspan="6">በመጫን ላይ...</td></tr></tbody></table></div>
 <div id="rosterPanel" class="panel" style="margin-top:22px">
  <div class="top"><h2>የዙር ሠልጣኞች</h2><button id="refreshRosterBtn" type="button">መረጃ አድስ</button></div>
  <p class="muted">የተመረጠው ዙር መረጃና የሠልጣኞቹ ዝርዝር።</p>
@@ -402,7 +402,7 @@ async function refreshData(){
  $('courseCount').textContent=c.count??0;
  const courseSelect=$('roundCourse'); const oldCourse=courseSelect.value; courseSelect.innerHTML='<option value="">ዘርፍ ይምረጡ</option>';
  courseList.data.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;courseSelect.appendChild(o)}); if(oldCourse) courseSelect.value=oldCourse;
- $('roundsBody').innerHTML=''; if(!roundList.data.length){$('roundsBody').innerHTML='<tr><td colspan="5">ገና ዙር አልተከፈተም።</td></tr>';}
+ $('roundsBody').innerHTML=''; if(!roundList.data.length){$('roundsBody').innerHTML='<tr><td colspan="6">ገና ዙር አልተከፈተም።</td></tr>';}
  roundList.data.forEach(x=>{const tr=document.createElement('tr');[x.courses?.name||'—',x.name,formatDualDate(x.starts_on),formatDualDate(x.ends_on),x.status==='open'?'ክፍት':x.status==='closed'?'ዝግ':'ተቀምጧል'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});const td=document.createElement('td'),b=document.createElement('button');b.type='button';b.textContent='ሠልጣኞችን አሳይ';b.addEventListener('click',()=>{const rr=$('rosterRound');rr.value=x.id;updateSelectedRoundSummary();loadRoster();$('rosterPanel').scrollIntoView({behavior:'smooth',block:'start'});});td.appendChild(b);tr.appendChild(td);$('roundsBody').appendChild(tr)});
  cachedCourses=courseList.data||[]; cachedRounds=roundList.data||[]; cachedStudents=s.data||[];
  renderCourseRubrics(); populateGradeSelectors(); updateSelectedRoundSummary(); await loadRoster(); await loadResults();

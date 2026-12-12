@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <body>
 <header><h1>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</h1><div>የአስተዳዳሪ መቆጣጠሪያ</div></header>
 <main>
-<section id="login" class="panel">
+<section id="login" class="panel hidden">
 <h2>የአድሚን መግቢያ</h2>
 <p class="muted">በተመዘገበው የአድሚን ኢሜይልና የይለፍ ቃል ይግቡ።</p>
 <form id="loginForm">
@@ -45,7 +45,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <p id="passwordMsg" role="status" aria-live="polite"></p>
 </form>
 </section>
-<section id="dashboard" class="hidden">
+<section id="dashboard">
 <div class="panel top"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div id="welcome" class="muted"></div></div><button id="logoutBtn">ውጣ</button></div>
 <nav class="main-nav" aria-label="ዋና ምናሌ"><button type="button" class="active" data-view="homePanel">ዳሽቦርድ</button><button type="button" data-view="studentsPanel">ሠልጣኞች</button><button type="button" data-view="coursesPanel">ዘርፎችና መመዘኛ</button><button type="button" data-view="roundsPanel">ዙሮችና የዙር ሠልጣኞች</button><button type="button" data-view="gradingPanel">ውጤት መመዝገብ</button><button type="button" data-view="resultsPanel">የውጤት ሠንጠረዥ</button></nav>
 <div id="homePanel" class="view-panel"><div class="stats">
@@ -158,7 +158,7 @@ const ADMIN_EMAIL='amhasilasienigus@gmail.com';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 let currentAdmin=null, cachedCourses=[], cachedRounds=[], cachedStudents=[], rosterRows=[], rosterPage=0;
 const $=id=>document.getElementById(id);
-function message(id,text,kind=''){ $(id).textContent=text; $(id).className=kind; }
+function message(id,text,kind=''){ const el=$(id); if(el){el.textContent=text;el.className=kind;} }
 function showLogin(){ $('login').classList.remove('hidden'); $('passwordRecovery').classList.add('hidden'); $('dashboard').classList.add('hidden'); }
 function showPasswordRecovery(){ $('login').classList.add('hidden'); $('dashboard').classList.add('hidden'); $('passwordRecovery').classList.remove('hidden'); }
 function showDashboard(){ $('login').classList.add('hidden'); $('dashboard').classList.remove('hidden'); }
@@ -361,13 +361,9 @@ $('gradeForm').addEventListener('submit',async e=>{
 });
 $('refreshResultsBtn').addEventListener('click',loadResults);
 
-async function loadDashboard(user){
- currentAdmin=user;
- if((user.email||'').toLowerCase()!==ADMIN_EMAIL){await db.auth.signOut();showLogin();throw new Error('ይህ ኢሜይል የWAIZEMA አድሚን አይደለም።');}
- const {data:membership,error:memberError}=await db.from('center_members').select('role').eq('center_id',CENTER_ID).eq('user_id',user.id).maybeSingle();
- if(memberError) throw memberError;
- if(!membership || !['owner','admin'].includes(membership.role)){await db.auth.signOut();showLogin();throw new Error('የአድሚን ፈቃድ አልተገኘም።');}
- $('welcome').textContent=user.email+' · '+(membership.role==='owner'?'የማዕከሉ ባለቤት':'አስተዳዳሪ');
+async function loadDashboard(user=null){
+ currentAdmin=user||null;
+ $('welcome').textContent='የማዕከሉ አስተዳደር · ያለ ይለፍ ቃል ክፍት መግቢያ';
  showDashboard(); await refreshData();
 }
 async function refreshData(){
@@ -472,6 +468,6 @@ $('passwordForm').addEventListener('submit',async e=>{
 });
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin();});
 $('refreshBtn').addEventListener('click',refreshData);
-(async()=>{try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session){await loadDashboard(data.session.user)}else if(location.hash.includes('error_description=')||location.search.includes('error_description=')){const p=new URLSearchParams(location.hash.slice(1)||location.search);message('loginMsg',p.get('error_description')||'የመግቢያ ማረጋገጫው አልተሳካም።','error');}}catch(e){message('loginMsg',e.message||'የመግቢያ ክፍለ-ጊዜውን ማረጋገጥ አልተቻለም።','error');}})();
+(async()=>{try{await loadDashboard(null);}catch(e){message('loginMsg',e.message||'ዳሽቦርዱን መክፈት አልተቻለም።','error');}})();
 </script>
 </body></html>

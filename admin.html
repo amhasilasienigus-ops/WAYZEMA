@@ -183,8 +183,13 @@ function initEthDate(prefix){const y=$(prefix+'EthYear'),m=$(prefix+'EthMonth'),
 function formatDualDate(iso){if(!iso)return '—';const e=gregorianToEthiopian(iso);return e?iso+' / '+e.day+' '+ETH_MONTHS[e.month-1]+' '+e.year+' ዓ.ም':iso;}
 initEthDate('roundStart');initEthDate('roundEnd');
 function switchView(id){
-  if(id==='rosterPanel') id='roundsPanel';
- document.querySelectorAll('.view-panel').forEach(el=>el.classList.toggle('hidden',el.id!==id && !(id==='studentsPanel'&&el.id==='studentListPanel') && !(id==='roundsPanel'&&el.id==='rosterPanel')));
+ const showRoster=id==='rosterPanel';
+ if(showRoster) id='roundsPanel';
+ document.querySelectorAll('.view-panel').forEach(el=>el.classList.toggle('hidden',el.id!==id));
+ if(id==='roundsPanel'){
+  $('roundsListView').classList.toggle('hidden',showRoster);
+  $('rosterPanel').classList.toggle('hidden',!showRoster);
+ }
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));

@@ -1,50 +1,95 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="am">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ዋይዜማ - የአስተዳዳሪ ክፍል</title>
-    <style>
-        body { font-family: sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
-        .dashboard-container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #D4AF37; padding-bottom: 10px; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 20px 0; }
-        .stat-card { background: #003366; color: white; padding: 20px; border-radius: 8px; text-align: center; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
-        th { background-color: #f8f9fa; color: #003366; }
-        .btn-live { background: #D4AF37; color: #003366; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ዋይዜማ | የአስተዳዳሪ መግቢያ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#073763;--gold:#d4af37;--paper:#fbf7ed;--ink:#243447}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans Ethiopic',sans-serif}
+header{background:var(--blue);color:#fff;padding:22px 16px;text-align:center;border-bottom:5px solid var(--gold)}
+main{max-width:1050px;margin:28px auto;padding:0 14px}.panel{background:#fff;border-radius:14px;padding:22px;box-shadow:0 5px 22px #12243a12;margin-bottom:18px}
+h1,h2{margin:0 0 12px}h1{font-size:1.35rem}h2{font-size:1.15rem;color:var(--blue)}
+label{display:block;margin:14px 0 6px;font-weight:700}input{width:100%;padding:13px;border:1px solid #ccd3dc;border-radius:8px;font:inherit}
+button,.btn{border:0;border-radius:8px;padding:12px 18px;background:var(--gold);color:var(--blue);font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.muted{color:#667085;font-size:.9rem}.error{color:#b42318}.success{color:#067647}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--blue);color:#fff;border-radius:10px;padding:17px}.stat strong{display:block;font-size:1.7rem;color:var(--gold)}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:start}th{color:var(--blue);background:#f4f6f8}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}
+@media(max-width:600px){.panel{padding:16px}table{font-size:.8rem}th,td{padding:7px}}
+</style>
 </head>
 <body>
-    <div class="dashboard-container">
-        <div class="header">
-            <h2>የዋይዜማ አስተዳዳሪ ዳሽቦርድ</h2>
-            <a href="https://formspree.io/forms/mqegpkpe/submissions" target="_blank" class="btn-live">የተመዘገቡ ተማሪዎችን ዝርዝር እዚህ ተመልከት</a>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-card"><h3>ጠቅላላ ተማሪዎች</h3><p style="font-size: 24px;">--</p></div>
-            <div class="stat-card"><h3>አዲስ ምዝገባ</h3><p style="font-size: 24px;">--</p></div>
-            <div class="stat-card"><h3>ንቁ ክፍለ ጊዜያት</h3><p style="font-size: 24px;">6</p></div>
-        </div>
-
-        <h3>የቅርብ ጊዜ እንቅስቃሴዎች</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>ስም</th>
-                    <th>ስልክ</th>
-                    <th>የሰለጠነበት ዘርፍ</th>
-                    <th>ቀን</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td colspan="4" style="text-align: center;">አዳዲስ መረጃዎችን ለማየት ከላይ ያለውን ቢጫ ቁልፍ ይጫኑ</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</body>
-</html>
+<header><h1>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</h1><div>የአስተዳዳሪ መቆጣጠሪያ</div></header>
+<main>
+<section id="login" class="panel">
+<h2>የአድሚን መግቢያ</h2>
+<p class="muted">በተመዘገበው የአድሚን ኢሜይልና የይለፍ ቃል ይግቡ።</p>
+<form id="loginForm">
+<label for="email">ኢሜይል</label><input id="email" type="email" autocomplete="username" value="amhasilasienigus@gmail.com" required>
+<label for="password">የይለፍ ቃል</label><input id="password" type="password" autocomplete="current-password" required>
+<div class="actions"><button id="loginBtn" type="submit">ግባ</button><button id="resetBtn" type="button">የይለፍ ቃል ለመቀየር</button></div>
+<p id="loginMsg" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel top"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div id="welcome" class="muted"></div></div><button id="logoutBtn">ውጣ</button></div>
+<div class="stats">
+<div class="stat">ጠቅላላ ተማሪዎች<strong id="studentCount">—</strong></div>
+<div class="stat">ንቁ ዙሮች<strong id="roundCount">—</strong></div>
+<div class="stat">የሥልጠና ዘርፎች<strong id="courseCount">—</strong></div>
+</div>
+<div class="panel"><div class="top"><h2>የተመዘገቡ ተማሪዎች</h2><button id="refreshBtn">አድስ</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>የተማሪ ቁጥር</th><th>ስልክ</th><th>ዘርፍ/ሁኔታ</th></tr></thead><tbody id="studentsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
+<p id="dataMsg" class="muted"></p></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://vugnqnfixbyuzzypvzfj.supabase.co';
+const SUPABASE_KEY='sb_publishable_9ZtW_bsBOGvOw2izzB7mCA_ajVy_GXb';
+const CENTER_ID='2a0411cf-e48c-4183-af32-d01937f1b064';
+const ADMIN_EMAIL='amhasilasienigus@gmail.com';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+function message(id,text,kind=''){ $(id).textContent=text; $(id).className=kind; }
+function showLogin(){ $('login').classList.remove('hidden'); $('dashboard').classList.add('hidden'); }
+function showDashboard(){ $('login').classList.add('hidden'); $('dashboard').classList.remove('hidden'); }
+async function loadDashboard(user){
+ if((user.email||'').toLowerCase()!==ADMIN_EMAIL){await db.auth.signOut();showLogin();throw new Error('ይህ ኢሜይል የWAIZEMA አድሚን አይደለም።');}
+ const {data:membership,error:memberError}=await db.from('center_members').select('role').eq('center_id',CENTER_ID).eq('user_id',user.id).maybeSingle();
+ if(memberError) throw memberError;
+ if(!membership || !['owner','admin'].includes(membership.role)){await db.auth.signOut();showLogin();throw new Error('የአድሚን ፈቃድ አልተገኘም።');}
+ $('welcome').textContent=user.email+' · '+(membership.role==='owner'?'የማዕከሉ ባለቤት':'አስተዳዳሪ');
+ showDashboard(); await refreshData();
+}
+async function refreshData(){
+ message('dataMsg','መረጃዎችን በማውጣት ላይ...');
+ const [s,r,c]=await Promise.all([
+  db.from('students').select('id,student_number,full_name,phone,active',{count:'exact'}).eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(100),
+  db.from('rounds').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('status','open'),
+  db.from('courses').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('active',true)
+ ]);
+ if(s.error||r.error||c.error){message('dataMsg',(s.error||r.error||c.error).message,'error');return;}
+ $('studentCount').textContent=s.count??s.data.length;
+ $('roundCount').textContent=r.count??0;
+ $('courseCount').textContent=c.count??0;
+ $('studentsBody').innerHTML='';
+ if(!s.data.length){$('studentsBody').innerHTML='<tr><td colspan="5">ገና ተማሪ አልተመዘገበም።</td></tr>';}
+ s.data.forEach((v,i)=>{const tr=document.createElement('tr');[String(i+1),v.full_name||'—',v.student_number||'—',v.phone||'—',v.active?'ንቁ':'የቦዘነ'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});$('studentsBody').appendChild(tr)});
+ message('dataMsg','የመጨረሻ 100 ተማሪዎች ታይተዋል።','success');
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('loginBtn').disabled=true;message('loginMsg','በመግባት ላይ...');
+ try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await loadDashboard(data.user);message('loginMsg','');}
+ catch(err){message('loginMsg',err.message||'መግባት አልተቻለም።','error');}
+ finally{$('loginBtn').disabled=false;}
+});
+$('resetBtn').addEventListener('click',async()=>{const email=$('email').value.trim();if(!email){message('loginMsg','ኢሜይል ያስገቡ።','error');return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message('loginMsg',error?error.message:'የይለፍ ቃል መቀየሪያ መመሪያ ከተሳካ ወደ ኢሜይልዎ ይላካል።',error?'error':'success');});
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin();});
+$('refreshBtn').addEventListener('click',refreshData);
+(async()=>{const {data}=await db.auth.getSession();if(data.session){try{await loadDashboard(data.session.user)}catch(e){message('loginMsg',e.message,'error')}}})();
+</script>
+</body></html>

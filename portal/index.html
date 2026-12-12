@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b4e">
+<title>ዋይዜማ | የተማሪ ውጤት</title>
+<style>
+:root{--navy:#102b4e;--blue:#1e4773;--gold:#c6a45b;--paper:#f5f7fa;--ink:#182536}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,"Noto Sans Ethiopic",sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:28px 18px;text-align:center;border-bottom:4px solid var(--gold)}
+header h1{font-size:22px;margin:0 0 7px}header p{margin:0;color:#e7edf5;font-size:14px}
+main{max-width:760px;margin:24px auto;padding:0 14px}.panel{background:#fff;border:1px solid #e0e6ed;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px #102b4e0b}
+h2{font-size:18px;margin:0 0 14px;color:var(--navy)}label{display:block;font-size:14px;margin:12px 0 6px}
+input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:16px}
+button{border:0;border-radius:10px;padding:12px 18px;background:var(--navy);color:#fff;font:inherit;font-weight:650;cursor:pointer}
+button.secondary{background:#e9eef4;color:var(--navy)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.note{font-size:13px;color:#5b6777;line-height:1.6}.error{color:#a32323;margin-top:12px}.success{color:#17633d}
+#results{display:none}.student-name{font-size:18px;font-weight:700;color:var(--navy)}.sub{font-size:13px;color:#5b6777;margin-top:4px}
+.result{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0}
+.result h3{margin:0 0 8px;font-size:16px;color:var(--navy)}.total{font-size:25px;font-weight:800;color:#9a762e}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}td,th{border-bottom:1px solid #e7ebf0;padding:8px;text-align:left}th{color:#5b6777}
+footer{text-align:center;color:#667085;font-size:12px;padding:22px}
+@media print{body{background:#fff}header{background:#fff;color:#111;border-bottom:2px solid #333}header p{color:#333}main{max-width:none;margin:0;padding:0}.no-print,#loginPanel,footer{display:none!important}.panel,.result{box-shadow:none;border:1px solid #aaa;break-inside:avoid}#results{display:block!important}}
+</style>
+</head>
+<body>
+<header><h1>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</h1><p>የተማሪ የውጤት መመልከቻ</p></header>
+<main>
+<section class="panel" id="loginPanel">
+<h2>ወደ የተማሪ መለያዎ ይግቡ</h2>
+<label for="phone">የተመዘገበ ስልክ ቁጥር</label><input id="phone" type="tel" autocomplete="username" placeholder="09xxxxxxxx ወይም +2519xxxxxxxx">
+<label for="pin">የግል PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="8–12 አሃዝ">
+<div class="actions"><button id="loginBtn">ግባ</button></div>
+<p class="note">የመግቢያ PIN በማዕከሉ አስተዳዳሪ ይሰጥዎታል። የPIN ችግር ካጋጠመዎት ማዕከሉን ያነጋግሩ።</p>
+<div id="loginMessage" role="status"></div>
+</section>
+<section class="panel" id="results">
+<div class="no-print actions" style="justify-content:space-between;margin:0 0 14px"><button class="secondary" id="logoutBtn">ውጣ</button><button id="printBtn">ውጤት አትም / PDF</button></div>
+<div class="student-name" id="studentName"></div><div class="sub" id="studentMeta"></div>
+<h2 style="margin-top:20px">የፈተና ውጤቶች</h2>
+<div id="resultList"></div>
+</section>
+</main>
+<footer>© ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</footer>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm";
+const SUPABASE_URL = "https://vugnqnfixbyuzzypvzfj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_9ZtW_bsBOGvOw2izzB7mCA_ajVy_GXb";
+const supabase = createClient(SUPABASE_URL,SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const loginPanel=$("loginPanel"),resultsPanel=$("results");
+function message(text,isError=true){$("loginMessage").textContent=text;$("loginMessage").className=isError?"error":"success"}
+async function loadResults(){
+ const {data:students,error:studentError}=await supabase.from("students").select("id,full_name,student_number,christian_name").limit(1);
+ if(studentError||!students?.length){throw new Error("የተማሪ መረጃ አልተገኘም። ማዕከሉን ያነጋግሩ።")}
+ const student=students[0];
+ $("studentName").textContent=student.full_name||"";
+ $("studentMeta").textContent=[student.student_number?"ቁጥር፦ "+student.student_number:"",student.christian_name?"ክርስቲያናዊ ስም፦ "+student.christian_name:""].filter(Boolean).join(" · ");
+ const {data:rows,error}=await supabase.from("assessments").select("id,total,status,remarks,scores,created_at,rounds(name,courses(name))").order("created_at",{ascending:false});
+ if(error) throw error;
+ const list=$("resultList");list.replaceChildren();
+ if(!rows?.length){list.textContent="እስካሁን የተመዘገበ ውጤት የለም።";}
+ for(const row of rows){
+  const card=document.createElement("article");card.className="result";
+  const round=row.rounds?.name||"የፈተና ዙር";
+  const course=row.rounds?.courses?.name||"";
+  const title=document.createElement("h3");title.textContent=[course,round].filter(Boolean).join(" — ");
+  const total=document.createElement("div");total.className="total";total.textContent=Number(row.total||0).toFixed(2)+"%";
+  const status=document.createElement("div");status.className="sub";status.textContent="ሁኔታ፦ "+(row.status||"—");
+  card.append(title,total,status);
+  if(row.remarks){const remark=document.createElement("p");remark.textContent="ማስታወሻ፦ "+row.remarks;card.append(remark)}
+  if(row.scores&&Object.keys(row.scores).length){
+   const table=document.createElement("table");const tbody=document.createElement("tbody");
+   for(const [key,value] of Object.entries(row.scores)){const tr=document.createElement("tr");const a=document.createElement("td");a.textContent=key;const b=document.createElement("td");b.textContent=String(value);tr.append(a,b);tbody.append(tr)}
+   table.append(tbody);card.append(table);
+  }
+  list.append(card);
+ }
+ loginPanel.style.display="none";resultsPanel.style.display="block";
+}
+async function restore(){const {data}=await supabase.auth.getSession();if(data.session){try{await loadResults()}catch(e){await supabase.auth.signOut();loginPanel.style.display="block";resultsPanel.style.display="none"}}}
+$("loginBtn").addEventListener("click",async()=>{
+ const phone=$("phone").value.trim(),pin=$("pin").value.trim();$("loginBtn").disabled=true;message("በመግባት ላይ…",false);
+ try{
+  const response=await fetch(SUPABASE_URL+"/functions/v1/student-portal-auth",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"login",phone,pin})});
+  const payload=await response.json();if(!response.ok)throw new Error(payload.error||"መግባት አልተሳካም።");
+  const {error}=await supabase.auth.setSession({access_token:payload.session.access_token,refresh_token:payload.session.refresh_token});if(error)throw error;
+  await loadResults();
+ }catch(e){message(e.message||"መግባት አልተሳካም።")}
+ finally{$("loginBtn").disabled=false}
+});
+$("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();resultsPanel.style.display="none";loginPanel.style.display="block";$("pin").value="";message("ከመለያዎ ወጥተዋል።",false)});
+$("printBtn").addEventListener("click",()=>window.print());
+await restore();
+</script>
+</body></html>

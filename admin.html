@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 #welcomeIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;background:radial-gradient(circle at center,#174d79 0%,#073763 58%,#031d35 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .8s ease,visibility .8s ease}
 #welcomeIntro.dismiss{opacity:0;visibility:hidden;pointer-events:none}
 .welcome-inner{max-width:760px;animation:welcomeRise 1.1s ease both}
-.welcome-mark{font-size:clamp(2.8rem,9vw,5rem);color:#e5c45b;margin-bottom:18px;animation:welcomeGlow 2s ease-in-out infinite alternate}
+.welcome-mark{width:clamp(112px,27vw,160px);height:clamp(112px,27vw,160px);margin:0 auto 18px;animation:welcomeGlow 2s ease-in-out infinite alternate}.welcome-mark svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 14px #e5c45b66)}
 .welcome-title{font-size:clamp(1.45rem,5vw,2.65rem);line-height:1.9;margin:0 auto;color:#fff;text-shadow:0 3px 18px #0008;animation:welcomeText 1.5s ease both}
 .welcome-rule{width:min(220px,55vw);height:3px;margin:22px auto;background:linear-gradient(90deg,transparent,#e5c45b,transparent);animation:welcomeRule 1.6s ease both}
 .welcome-sub{color:#f4df9a;letter-spacing:.08em;font-size:.9rem;opacity:0;animation:welcomeText 1.3s ease .5s forwards}
@@ -38,7 +38,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 </head>
 <body>
 <header><h1>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</h1><div>የአስተዳዳሪ መቆጣጠሪያ</div></header>
-<div id="welcomeIntro" role="status" aria-live="polite"><div class="welcome-inner"><div class="welcome-mark" aria-hidden="true">♛</div><h1 class="welcome-title">እንኳን ወደ ዋይዜማ የመንፈሳዊ ጥበብ ማዕከል በደኅና መጡ</h1><div class="welcome-rule"></div><div class="welcome-sub">ዋይዜማ · የበገናና መንፈሳዊ ጥበባት</div></div></div>
+<div id="welcomeIntro" role="status" aria-live="polite"><div class="welcome-inner"><div class="welcome-mark" aria-hidden="true"><svg viewBox="0 0 160 160" role="img" aria-label="ዋይዜማ ምልክት"><circle cx="80" cy="80" r="70" fill="none" stroke="#e5c45b" stroke-width="4"/><circle cx="80" cy="80" r="59" fill="none" stroke="#e5c45b" stroke-width="1.5" opacity=".7"/><path d="M80 30v28M68 42h24M55 112c16-8 34-8 50 0M62 105V68c0-8 8-13 18-13s18 5 18 13v37M68 74h24M68 86h24M68 98h24" fill="none" stroke="#f4df9a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="137" text-anchor="middle" fill="#e5c45b" font-size="15" font-family="sans-serif">ዋይዜማ</text></svg></div><h1 class="welcome-title">እንኳን ወደ ዋይዜማ የመንፈሳዊ ጥበብ ማዕከል በደኅና መጡ</h1><div class="welcome-rule"></div><div class="welcome-sub">ዋይዜማ · የበገናና መንፈሳዊ ጥበባት</div></div></div>
 <main>
 <section id="login" class="panel hidden">
 <h2>የአድሚን መግቢያ</h2>
@@ -483,6 +483,8 @@ $('passwordForm').addEventListener('submit',async e=>{
 });
 $('logoutBtn').addEventListener('click',refreshData);
 
+const welcomeIntro=document.getElementById('welcomeIntro');
+if(welcomeIntro){setTimeout(()=>welcomeIntro.classList.add('dismiss'),3600);setTimeout(()=>welcomeIntro.remove(),4500);}
 (async()=>{try{await loadDashboard(null);}catch(e){message('loginMsg',e.message||'ዳሽቦርዱን መክፈት አልተቻለም።','error');}})();
 </script>
 </body></html>

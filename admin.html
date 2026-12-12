@@ -84,8 +84,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <p id="studentMsg" role="status" aria-live="polite"></p>
 </div>
 <div id="roundsPanel" class="view-panel panel hidden">
-<h2>ዙሮችና የዙር ሠልጣኞች አስተዳደር</h2><p class="muted">ዙር መክፈትና የዙሩን ሠልጣኞች በተለያዩ ክፍሎች ማስተዳደር ይችላሉ።</p>
-<div class="top"><h2>ዙሮች አስተዳደር</h2><button id="toggleRoundFormBtn" type="button">ዙር ጨምር</button></div>
+<div class="top"><h2>ዙሮች</h2><button id="toggleRoundFormBtn" type="button">ዙር ጨምር</button></div>
 <form id="roundForm" class="student-form hidden">
 <div><label for="roundCourse">የሥልጠና ዘርፍ *</label><select id="roundCourse" required><option value="">ዘርፍ ይምረጡ</option></select></div>
 <div><label for="roundName">የዙሩ ስም *</label><input id="roundName" required maxlength="120" placeholder="ለምሳሌ 1ኛ ዙር"></div>
@@ -96,8 +95,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <h2 style="margin-top:20px">የተከፈቱ ዙሮች</h2>
 <div style="overflow-x:auto"><table><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th><th>ሠልጣኞች</th></tr></thead><tbody id="roundsBody"><tr><td colspan="6">በመጫን ላይ...</td></tr></tbody></table></div>
 <div id="rosterPanel" class="panel" style="margin-top:22px">
- <div class="top"><h2>የዙር ሠልጣኞች</h2><button id="refreshRosterBtn" type="button">መረጃ አድስ</button></div>
- <p class="muted">የተመረጠው ዙር መረጃና የሠልጣኞቹ ዝርዝር።</p>
+ <div class="top"><h2>የዙር ሠልጣኞች</h2></div>
 <div id="selectedRoundSummary" class="stats" style="margin:14px 0">
  <div class="stat">ዘርፍ<strong id="selectedRoundCourse">—</strong></div>
  <div class="stat">ዙር<strong id="selectedRoundName">—</strong></div>
@@ -105,7 +103,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
  <div class="stat">የምረቃ ቀን<strong id="selectedRoundEnd">—</strong></div>
 </div>
  <div class="filter-row">
-  <div><label for="rosterRound">ዘርፍ / ዙር</label><select id="rosterRound"><option value="">ዙር ይምረጡ</option></select></div>
+  <div><label for="rosterRound">ዙር ቀይር</label><select id="rosterRound"><option value="">ዙር ይምረጡ</option></select></div>
   <div><label for="rosterSearch">ስም / ቁጥር / ስልክ ፈልግ</label><input id="rosterSearch" placeholder="ፈልግ..."></div>
   <div><label for="enrollStudent">ሠልጣኝ ወደ ዙር ጨምር</label><select id="enrollStudent"><option value="">ሠልጣኝ ይምረጡ</option></select></div>
   <div><button id="enrollStudentBtn" type="button">ወደ ዙር መዝግብ</button><button id="enrollCourseStudentsBtn" type="button" style="margin-top:8px">የዘርፉን ሁሉ ጨምር</button></div>

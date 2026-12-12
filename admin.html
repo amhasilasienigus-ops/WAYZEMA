@@ -95,7 +95,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <h2 style="margin-top:20px">የተከፈቱ ዙሮች</h2>
 <div style="overflow-x:auto"><table><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th><th>ሠልጣኞች</th></tr></thead><tbody id="roundsBody"><tr><td colspan="6">በመጫን ላይ...</td></tr></tbody></table></div>
 <div id="rosterPanel" class="panel" style="margin-top:22px">
- <div class="top"><h2>የዙር ሠልጣኞች</h2></div>
+ <div class="top"><h2>የዙር ሠልጣኞች</h2><button id="refreshRosterBtn" type="button">መረጃ አድስ</button></div>
 <div id="selectedRoundSummary" class="stats" style="margin:14px 0">
  <div class="stat">ዘርፍ<strong id="selectedRoundCourse">—</strong></div>
  <div class="stat">ዙር<strong id="selectedRoundName">—</strong></div>
@@ -484,8 +484,6 @@ $('passwordForm').addEventListener('submit',async e=>{
 });
 $('logoutBtn').addEventListener('click',refreshData);
 
-const welcomeIntro=document.getElementById('welcomeIntro');
-if(welcomeIntro){setTimeout(()=>welcomeIntro.classList.add('dismiss'),3600);setTimeout(()=>welcomeIntro.remove(),4500);}
-(async()=>{try{await loadDashboard(null);}catch(e){message('loginMsg',e.message||'ዳሽቦርዱን መክፈት አልተቻለም።','error');}})();
+(async()=>{try{await loadDashboard(null);}catch(e){const intro=$('welcomeIntro');if(intro){intro.classList.add('dismiss');setTimeout(()=>intro.remove(),850);}message('dataMsg',e.message||'ዳሽቦርዱን መክፈት አልተቻለም።','error');}})();
 </script>
 </body></html>

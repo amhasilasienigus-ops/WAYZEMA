@@ -68,7 +68,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <p id="studentMsg" role="status" aria-live="polite"></p>
 </div>
 <div id="roundsPanel" class="view-panel panel hidden">
-<h2>ዙሮችና የዙር ሠልጣኞች አስተዳደር</h2><p class="muted">ዙር መክፈትና የዙሩን ሠልጣኞች በአንድ ገጽ ማስተዳደር ይችላሉ።</p>
+<h2>የዙር ሠልጣኞች አስተዳደር</h2><p class="muted">ዙር መክፈት፣ ሠልጣኞችን መመዝገብና ውጤት ማስተዳደር በአንድ ገጽ።</p>
 <form id="roundForm" class="student-form">
 <div><label for="roundCourse">የሥልጠና ዘርፍ *</label><select id="roundCourse" required><option value="">ዘርፍ ይምረጡ</option></select></div>
 <div><label for="roundName">የዙሩ ስም *</label><input id="roundName" required maxlength="120" placeholder="ለምሳሌ 1ኛ ዙር"></div>
@@ -78,9 +78,16 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 </form><p id="roundMsg" role="status" aria-live="polite"></p>
 <h2 style="margin-top:20px">የተከፈቱ ዙሮች</h2>
 <div style="overflow-x:auto"><table><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th></tr></thead><tbody id="roundsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
+<div id="selectedRoundSummary" class="stats" style="margin:14px 0">
+ <div class="stat">ዘርፍ<strong id="selectedRoundCourse">—</strong></div>
+ <div class="stat">ዙር<strong id="selectedRoundName">—</strong></div>
+ <div class="stat">የጀመረበት ቀን<strong id="selectedRoundStart">—</strong></div>
+ <div class="stat">የምረቃ ቀን<strong id="selectedRoundEnd">—</strong></div>
 </div>
-<div id="studentListPanel" class="view-panel panel hidden"><div class="top"><h2>የተመዘገቡ ሠልጣኞች</h2><button id="refreshBtn">አድስ</button></div>
-<div style="overflow-x:auto"><table><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>የተማሪ ቁጥር</th><th>ስልክ</th><th>ዘርፍ/ሁኔታ</th></tr></thead><tbody id="studentsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
+<div id="rosterPanel" class="panel" style="margin-top:22px">
+ <div class="top"><h2>የዙር ሠልጣኞች አስተዳደር</h2><button id="refreshRosterBtn" type="button">አድስ</button></div>
+ <div class="filter-row">
+  <div><label for="rosterRound">ዘርፍ / ዙር</label><select id="rosterRound"><option value="">ዙር ይምረጡ</option></select></dir><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
 <p id="dataMsg" class="muted"></p></div>
 
 <div id="coursesPanel" class="view-panel panel hidden">
@@ -175,6 +182,7 @@ function switchView(id){
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
 
 async function loadRoster(){
+  updateSelectedRoundSummary();
  const roundId=$('rosterRound').value,body=$('rosterBody');if(!roundId){body.innerHTML='<tr><td colspan="12">ዙር ይምረጡ።</td></tr>';return;}
  body.innerHTML='<tr><td colspan="14">በመጫን ላይ...</td></tr>';
  const [enroll,assess]=await Promise.all([
@@ -222,7 +230,15 @@ function openStudentEdit(s){
  $('editTitle').value=s.title||'';$('editService').value=s.service||'';$('editActive').value=String(s.active!==false);$('editNotes').value=s.notes||'';
  switchView('studentEditPanel');
 }
-$('rosterRound').addEventListener('change',loadRoster);
+function updateSelectedRoundSummary(){
+ const r=cachedRounds.find(x=>x.id===$('rosterRound').value);
+ const c=cachedCourses.find(x=>x.id===r?.course_id);
+ $('selectedRoundCourse').textContent=c?.name||'—';
+ $('selectedRoundName').textContent=r?.name||'—';
+ $('selectedRoundStart').textContent=r?.starts_on?formatDualDate(r.starts_on):'—';
+ $('selectedRoundEnd').textContent=r?.ends_on?formatDualDate(r.ends_on):'—';
+}
+$('rosterRound').addEventListener('change',()=>{updateSelectedRoundSummary();loadRoster();});
 $('rosterSearch').addEventListener('input',()=>{rosterPage=0;renderRoster();});
 $('rosterPrevBtn').addEventListener('click',()=>{rosterPage=Math.max(0,rosterPage-1);renderRoster();});$('rosterNextBtn').addEventListener('click',()=>{rosterPage++;renderRoster();});
 $('refreshRosterBtn').addEventListener('click',loadRoster);

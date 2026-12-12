@@ -237,7 +237,8 @@ $('enrollCourseStudentsBtn').addEventListener('click',async()=>{
  if(error){message('rosterMsg',error.message,'error');return;}
  message('rosterMsg',matching.length+' የዘርፉ ሠልጣኞች ወደ ዙሩ ተመዝግበዋል።','success');await loadRoster();
 });
-\n$('studentEditForm').addEventListener('submit',async e=>{
+
+$('studentEditForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('saveStudentEditBtn');btn.disabled=true;
  const id=$('editStudentId').value;
  const patch={student_number:$('editStudentNumber').value.trim()||null,full_name:$('editStudentName').value.trim(),christian_name:$('editChristianName').value.trim()||null,gender:$('editGender').value||null,phone:$('editPhone').value.trim()||null,title:$('editTitle').value.trim()||null,service:$('editService').value||null,active:$('editActive').value==='true',notes:$('editNotes').value.trim()||null,updated_at:new Date().toISOString()};

@@ -99,7 +99,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
  </div>
  <p id="rosterMsg" class="muted" role="status"></p>
  <div class="stats" style="margin:12px 0"><div class="stat">በዙሩ የተመዘገቡ<strong id="rosterCount">0</strong></div><div class="stat">ውጤት ያላቸው<strong id="rosterGraded">0</strong></div><div class="stat">ውጤት ያልተመዘገበ<strong id="rosterPending">0</strong></div></div>
- <div class="table-wrap"><table><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>ክርስትና ስም</th><th>ተማሪ ቁጥር</th><th>ጾታ</th><th>ስልክ</th><th>ማዕረግ</th><th>ሌላ አገልግሎት</th><th>የምዝገባ ሁኔታ</th><th>ውጤት /100</th><th>የውጤት ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="rosterBody"><tr><td colspan="12">ዙር ይምረጡ።</td></tr></tbody></table></div>
+ <div class="table-wrap"><table><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>ክርስትና ስም</th><th>ተማሪ ቁጥር</th><th>ጾታ</th><th>ስልክ</th><th>ማዕረግ</th><th>ሌላ አገልግሎት</th><th>የሠልጣኝ ሁኔታ</th><th>የዙር ሁኔታ</th><th>ውጤት /100</th><th>የውጤት ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="rosterBody"><tr><td colspan="13">ዙር ይምረጡ።</td></tr></tbody></table></div>
  <div class="top" style="margin-top:12px"><p id="rosterPageInfo" class="muted">በአንድ ገጽ 50 ሠልጣኞች</p><div class="actions"><button id="rosterPrevBtn" type="button">ቀዳሚ</button><button id="rosterNextBtn" type="button">ቀጣይ</button></div></div>
 </div>
 <div id="studentEditPanel" class="view-panel panel hidden">
@@ -168,12 +168,12 @@ document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',(
 
 async function loadRoster(){
  const roundId=$('rosterRound').value,body=$('rosterBody');if(!roundId){body.innerHTML='<tr><td colspan="12">ዙር ይምረጡ።</td></tr>';return;}
- body.innerHTML='<tr><td colspan="12">በመጫን ላይ...</td></tr>';
+ body.innerHTML='<tr><td colspan="13">በመጫን ላይ...</td></tr>';
  const [enroll,assess]=await Promise.all([
   db.from('round_enrollments').select('id,status,notes,students(id,student_number,full_name,christian_name,gender,title,phone,service,active,notes)').eq('round_id',roundId).eq('center_id',CENTER_ID).order('created_at',{ascending:true}).limit(1000),
   db.from('assessments').select('student_id,total,status,scores,remarks').eq('round_id',roundId).eq('center_id',CENTER_ID)
  ]);
- if(enroll.error||assess.error){body.innerHTML='<tr><td colspan="12">መረጃ ማምጣት አልተቻለም።</td></tr>';message('rosterMsg',(enroll.error||assess.error).message,'error');return;}
+ if(enroll.error||assess.error){body.innerHTML='<tr><td colspan="13">መረጃ ማምጣት አልተቻለም።</td></tr>';message('rosterMsg',(enroll.error||assess.error).message,'error');return;}
  const byStudent=new Map((assess.data||[]).map(a=>[a.student_id,a]));
  rosterRows=(enroll.data||[]).map(e=>({...e,student:e.students||{},assessment:byStudent.get(e.students?.id)||null}));
  renderRoster();
@@ -185,12 +185,13 @@ function renderRoster(){
  $('rosterGraded').textContent=rosterRows.filter(e=>e.assessment).length;
  $('rosterPending').textContent=rosterRows.filter(e=>!e.assessment).length;
  body.innerHTML='';
- if(!rows.length){body.innerHTML='<tr><td colspan="12">የተመዘገበ ሠልጣኝ አልተገኘም።</td></tr>';return;}
- const pageSize=50,pageCount=Math.max(1,Math.ceil(rows.length/pageSize));rosterPage=Math.min(rosterPage,pageCount-1);const pageRows=rows.slice(rosterPage*pageSize,(rosterPage+1)*pageSize);\n pageRows.forEach((e,i)=>{
+ if(!rows.length){body.innerHTML='<tr><td colspan="13">የተመዘገበ ሠልጣኝ አልተገኘም።</td></tr>';return;}
+ const pageSize=50,pageCount=Math.max(1,Math.ceil(rows.length/pageSize));rosterPage=Math.min(rosterPage,pageCount-1);const pageRows=rows.slice(rosterPage*pageSize,(rosterPage+1)*pageSize);
+ pageRows.forEach((e,i)=>{
   const s=e.student,a=e.assessment,tr=document.createElement('tr');
   const values=[rosterPage*pageSize+i+1,s.full_name||'—',s.christian_name||'—',s.student_number||'—',s.gender||'—',s.phone||'—',s.title||'—',s.service||'—'];
   values.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
-  const statusTd=document.createElement('td'),sel=document.createElement('select');sel.className='status-select';
+  const activeTd=document.createElement('td');activeTd.textContent=s.active?'ንቁ':'የቦዘነ';tr.appendChild(activeTd);\n  const statusTd=document.createElement('td'),sel=document.createElement('select');sel.className='status-select';
   ['ተመዝግቧል','ንቁ','ተቋርጧል','ተመርቋል'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});sel.value=e.status||'ተመዝግቧል';
   sel.addEventListener('change',()=>updateEnrollment(e.id,sel.value));statusTd.appendChild(sel);tr.appendChild(statusTd);
   const total=document.createElement('td');total.textContent=a?Number(a.total).toFixed(2):'—';tr.appendChild(total);
@@ -213,7 +214,8 @@ function openStudentEdit(s){
  switchView('studentEditPanel');
 }
 $('rosterRound').addEventListener('change',loadRoster);
-$('rosterSearch').addEventListener('input',()=>{rosterPage=0;renderRoster();});\n$('rosterPrevBtn').addEventListener('click',()=>{rosterPage=Math.max(0,rosterPage-1);renderRoster();});$('rosterNextBtn').addEventListener('click',()=>{rosterPage++;renderRoster();});
+$('rosterSearch').addEventListener('input',()=>{rosterPage=0;renderRoster();});
+$('rosterPrevBtn').addEventListener('click',()=>{rosterPage=Math.max(0,rosterPage-1);renderRoster();});$('rosterNextBtn').addEventListener('click',()=>{rosterPage++;renderRoster();});
 $('refreshRosterBtn').addEventListener('click',loadRoster);
 $('enrollStudentBtn').addEventListener('click',async()=>{
  const roundId=$('rosterRound').value,studentId=$('enrollStudent').value;

@@ -46,7 +46,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 </form>
 </section>
 <section id="dashboard">
-<div class="panel top"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div id="welcome" class="muted"></div></div><button id="logoutBtn">ውጣ</button></div>
+<div class="panel top"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div id="welcome" class="muted"></div></div><button id="logoutBtn">መረጃ አድስ</button></div>
 <nav class="main-nav" aria-label="ዋና ምናሌ"><button type="button" class="active" data-view="homePanel">ዳሽቦርድ</button><button type="button" data-view="studentsPanel">ሠልጣኞች</button><button type="button" data-view="coursesPanel">ዘርፎችና መመዘኛ</button><button type="button" data-view="roundsPanel">ዙሮችና የዙር ሠልጣኞች</button><button type="button" data-view="gradingPanel">ውጤት መመዝገብ</button><button type="button" data-view="resultsPanel">የውጤት ሠንጠረዥ</button></nav>
 <div id="homePanel" class="view-panel"><div class="stats">
 <div class="stat">ጠቅላላ ተማሪዎች<strong id="studentCount">—</strong></div>
@@ -463,7 +463,7 @@ $('passwordForm').addEventListener('submit',async e=>{
  }catch(err){message('passwordMsg',err.message||'የአድሚን ገጹን መክፈት አልተቻለም።','error');}
  btn.disabled=false;
 });
-$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();showLogin();});
+$('logoutBtn').addEventListener('click',refreshData);
 
 (async()=>{try{await loadDashboard(null);}catch(e){message('loginMsg',e.message||'ዳሽቦርዱን መክፈት አልተቻለም።','error');}})();
 </script>

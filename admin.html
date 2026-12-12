@@ -20,10 +20,25 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 .top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}
 .student-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.student-form .wide{grid-column:1/-1}.student-form label{margin:4px 0}.student-form button{justify-self:start}.student-form textarea{width:100%;min-height:76px;padding:12px;border:1px solid #ccd3dc;border-radius:8px;font:inherit}
 .main-nav{display:flex;gap:8px;overflow-x:auto;padding:10px;margin:0 0 16px;background:#fff;border-radius:12px;position:sticky;top:0;z-index:5;box-shadow:0 3px 14px #12243a10}.main-nav button{white-space:nowrap;background:#eef2f7;color:var(--blue);padding:10px 14px}.main-nav button.active{background:var(--blue);color:#fff}.filter-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}.filter-row select,.filter-row input,.edit-grid input,.edit-grid select,.edit-grid textarea{width:100%;padding:11px;border:1px solid #ccd3dc;border-radius:8px;font:inherit}.date-dual{display:flex;flex-direction:column;gap:6px}.eth-date-row{display:grid;grid-template-columns:1.2fr 1.5fr .8fr;gap:5px}.eth-date-row select{min-width:0;width:100%;padding:9px 4px;border:1px solid #ccd3dc;border-radius:8px;background:#fff;font:inherit}.edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.edit-grid label{margin:4px 0}.roster-actions{display:flex;gap:6px;flex-wrap:wrap}.roster-actions button{padding:7px 10px;font-size:.82rem}.status-select{min-width:125px;padding:7px;border:1px solid #ccd3dc;border-radius:7px;font:inherit}.view-panel{scroll-margin-top:85px}.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.score-item{border:1px solid #e5e7eb;border-radius:10px;padding:12px}.score-item label{margin:0 0 7px}.score-item small{display:block;color:#667085;margin-bottom:7px}.score-total{font-size:1.25rem;font-weight:700;color:var(--blue)}.table-wrap{overflow-x:auto}@media(max-width:600px){.panel{padding:16px}table{font-size:.8rem}th,td{padding:7px}.main-nav{top:0}}
+
+/* WAIZEMA animated welcome introduction */
+#welcomeIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;background:radial-gradient(circle at center,#174d79 0%,#073763 58%,#031d35 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .8s ease,visibility .8s ease}
+#welcomeIntro.dismiss{opacity:0;visibility:hidden;pointer-events:none}
+.welcome-inner{max-width:760px;animation:welcomeRise 1.1s ease both}
+.welcome-mark{font-size:clamp(2.8rem,9vw,5rem);color:#e5c45b;margin-bottom:18px;animation:welcomeGlow 2s ease-in-out infinite alternate}
+.welcome-title{font-size:clamp(1.45rem,5vw,2.65rem);line-height:1.9;margin:0 auto;color:#fff;text-shadow:0 3px 18px #0008;animation:welcomeText 1.5s ease both}
+.welcome-rule{width:min(220px,55vw);height:3px;margin:22px auto;background:linear-gradient(90deg,transparent,#e5c45b,transparent);animation:welcomeRule 1.6s ease both}
+.welcome-sub{color:#f4df9a;letter-spacing:.08em;font-size:.9rem;opacity:0;animation:welcomeText 1.3s ease .5s forwards}
+@keyframes welcomeRise{from{transform:translateY(24px) scale(.97);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes welcomeText{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes welcomeRule{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@keyframes welcomeGlow{from{text-shadow:0 0 5px #e5c45b55;transform:scale(.96)}to{text-shadow:0 0 25px #e5c45bcc;transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){#welcomeIntro,.welcome-inner,.welcome-mark,.welcome-title,.welcome-rule,.welcome-sub{animation:none;transition:none}.welcome-sub{opacity:1}}
 </style>
 </head>
 <body>
 <header><h1>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</h1><div>የአስተዳዳሪ መቆጣጠሪያ</div></header>
+<div id="welcomeIntro" role="status" aria-live="polite"><div class="welcome-inner"><div class="welcome-mark" aria-hidden="true">♛</div><h1 class="welcome-title">እንኳን ወደ ዋይዜማ የመንፈሳዊ ጥበብ ማዕከል በደኅና መጡ</h1><div class="welcome-rule"></div><div class="welcome-sub">ዋይዜማ · የበገናና መንፈሳዊ ጥበባት</div></div></div>
 <main>
 <section id="login" class="panel hidden">
 <h2>የአድሚን መግቢያ</h2>
@@ -364,7 +379,10 @@ $('refreshResultsBtn').addEventListener('click',loadResults);
 async function loadDashboard(user=null){
  currentAdmin=user||null;
  $('welcome').textContent='የማዕከሉ አስተዳደር · ያለ ይለፍ ቃል ክፍት መግቢያ';
- showDashboard(); await refreshData();
+ showDashboard();
+ const intro=$('welcomeIntro');
+ if(intro){window.setTimeout(()=>intro.classList.add('dismiss'),3600);window.setTimeout(()=>intro.remove(),4500);}
+ await refreshData();
 }
 async function refreshData(){
  message('dataMsg','መረጃዎችን በማውጣት ላይ...');

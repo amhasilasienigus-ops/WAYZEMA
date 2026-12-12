@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="am"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b4e"><title>ዋይዜማ | የአስተዳዳሪ መቆጣጠሪያ</title>
+<style>
+:root{--n:#102b4e;--b:#1e4773;--g:#c6a45b;--bg:#f4f6f9;--ink:#172435}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Ethiopic",sans-serif}
+header{background:linear-gradient(120deg,var(--n),var(--b));color:white;padding:22px 16px;border-bottom:4px solid var(--g)}header h1{font-size:20px;margin:0}header p{margin:5px 0 0;color:#e4ebf4;font-size:13px}
+main{max-width:1000px;margin:20px auto;padding:0 12px}.panel{background:white;border:1px solid #e0e6ed;border-radius:14px;padding:17px;margin-bottom:14px}.hidden{display:none!important}
+h2{font-size:17px;color:var(--n);margin:0 0 12px}h3{font-size:15px;color:var(--n);margin:15px 0 8px}
+label{display:block;font-size:13px;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white}textarea{min-height:70px}
+button{border:0;border-radius:9px;background:var(--n);color:white;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer}button.alt{background:#e8edf3;color:var(--n)}button:disabled{opacity:.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.small{font-size:12px;color:#647184;line-height:1.5}.msg{font-size:13px;margin-top:10px}.err{color:#a32323}.ok{color:#17633d}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.tabs button{font-size:13px;padding:9px 12px}.tabs button.active{background:var(--g);color:#172435}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 7px;border-bottom:1px solid #e7ebf0;text-align:left}th{color:#5d6877}
+.tablewrap{overflow:auto}.stat{font-size:22px;font-weight:800;color:var(--n)}.pill{display:inline-block;background:#edf2f7;border-radius:99px;padding:4px 9px;font-size:12px}
+@media print{header{background:white;color:black;border-bottom:2px solid black}header p{color:#333}#authPanel,.no-print,footer{display:none!important}main{margin:0;max-width:none}.panel{border:0;box-shadow:none;padding:0}.print-only{display:block!important}}
+</style></head>
+<body><header><h1>♛ ዋይዜማ — የአስተዳዳሪ መቆጣጠሪያ</h1><p>የተማሪ · ዙር · ውጤት · የተማሪ PIN</p></header>
+<main>
+<section class="panel" id="authPanel"><h2>የአስተዳዳሪ መግቢያ</h2>
+<label>የአስተዳዳሪ ኢሜይል</label><input id="email" type="email" value="amhasilasienigus@gmail.com" autocomplete="username">
+<label>የይለፍ ቃል</label><input id="password" type="password" autocomplete="current-password">
+<div class="actions"><button id="signIn">ግባ</button><button class="alt" id="signUp">የአስተዳዳሪ መለያ ፍጠር</button></div>
+<p class="small">የአስተዳዳሪ መለያው በ amhasilasienigus@gmail.com ብቻ ይፈቀዳል። መለያው ከተፈጠረ በኋላ የኢሜይል ማረጋገጫ ሊጠይቅ ይችላል። የይለፍ ቃልዎን ለማንም አያጋሩ።</p><div id="authMsg" class="msg"></div></section>
+<section id="appPanel" class="hidden">
+<div class="panel no-print"><div class="actions" style="justify-content:space-between;margin:0"><div><span class="pill" id="centerName">ዋይዜማ</span> <span class="small" id="counts"></span></div><button class="alt" id="signOut">ውጣ</button></div></div>
+<div class="tabs no-print"><button class="active" data-tab="studentsTab">ተማሪዎች</button><button data-tab="roundsTab">የትምህርት ዙሮች</button><button data-tab="resultsTab">ውጤት መመዝገብ</button><button data-tab="printTab">የዙር ሪፖርት</button></div>
+<section class="panel tab" id="studentsTab"><h2>የተማሪ መዝገብ</h2>
+<div class="grid"><div><label>ሙሉ ስም</label><input id="studentName" placeholder="የተማሪ ሙሉ ስም"></div><div><label>የተማሪ ቁጥር</label><input id="studentNumber" placeholder="ካለ"></div><div><label>ክርስቲያናዊ ስም</label><input id="christianName" placeholder="ካለ"></div><div><label>ስልክ ቁጥር</label><input id="studentPhone" placeholder="09xxxxxxxx"></div></div>
+<div class="actions"><button id="addStudent">ተማሪ መዝግብ</button></div><div id="studentMsg" class="msg"></div>
+<h3>የተመዘገቡ ተማሪዎች</h3><div class="tablewrap"><table><thead><tr><th>ቁጥር</th><th>ስም</th><th>ስልክ</th><th>የተማሪ PIN ማዘጋጀት</th></tr></thead><tbody id="studentRows"></tbody></table></div>
+</section>
+<section class="panel tab hidden" id="roundsTab"><h2>የትምህርት ዙር መክፈት</h2><div class="grid"><div><label>ኮርስ</label><select id="courseSelect"></select></div><div><label>የዙር ስም</label><input id="roundName" placeholder="ለምሳሌ 1ኛ ዙር"></div><div><label>የመጀመሪያ ቀን</label><input id="roundStart" type="date"></div><div><label>የመጨረሻ ቀን</label><input id="roundEnd" type="date"></div></div><div class="actions"><button id="addRound">ዙር መዝግብ</button></div><div id="roundMsg" class="msg"></div><div class="tablewrap"><table><thead><tr><th>ኮርስ</th><th>ዙር</th><th>ቀን</th><th>ሁኔታ</th></tr></thead><tbody id="roundRows"></tbody></table></div></section>
+<section class="panel tab hidden" id="resultsTab"><h2>የተማሪ ውጤት መመዝገብ</h2><div class="grid"><div><label>ተማሪ</label><select id="resultStudent"></select></div><div><label>የፈተና ዙር</label><select id="resultRound"></select></div><div><label>ጠቅላላ ውጤት (%)</label><input id="resultTotal" type="number" min="0" max="100" step=".01" placeholder="0–100"></div><div><label>ሁኔታ</label><select id="resultStatus"><option value="የተጠናቀቀ">የተጠናቀቀ</option><option value="በመጠባበቅ ላይ">በመጠባበቅ ላይ</option><option value="አልተሳካም">አልተሳካም</option></select></div></div>
+<label>የውጤት ዝርዝር (አማራጭ፤ JSON)</label><textarea id="resultScores" placeholder='{"ቅኝት ድምፅ": 14, "ጽሑፍ": 9}'></textarea><label>ማስታወሻ</label><textarea id="resultRemarks"></textarea><div class="actions"><button id="saveResult">ውጤት አስቀምጥ</button></div><div id="resultMsg" class="msg"></div></section>
+<section class="panel tab hidden" id="printTab"><h2>የዙር ውጤት ሪፖርት</h2><div class="no-print"><label>ዙር ይምረጡ</label><select id="printRound"></select><div class="actions"><button id="loadReport">ሪፖርት አሳይ</button><button class="alt" id="printReport">አትም / PDF</button></div></div><div id="reportTitle"></div><div class="tablewrap"><table><thead><tr><th>ተ.ቁ</th><th>የተማሪ ቁጥር</th><th>ሙሉ ስም</th><th>ውጤት (%)</th><th>ሁኔታ</th><th>ማስታወሻ</th></tr></thead><tbody id="reportRows"></tbody></table></div></section>
+</section></main><footer class="small" style="text-align:center;padding:20px">ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</footer>
+<script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm";
+const URL="https://vugnqnfixbyuzzypvzfj.supabase.co",KEY="sb_publishable_9ZtW_bsBOGvOw2izzB7mCA_ajVy_GXb",CENTER="2a0411cf-e48c-4183-af32-d01937f1b064",ADMIN="amhasilasienigus@gmail.com";
+const db=createClient(URL,KEY),$=id=>document.getElementById(id);let courses=[],students=[],rounds=[];
+function msg(id,t,err=false){$(id).textContent=t;$(id).className="msg "+(err?"err":"ok")}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function ownerCheck(){const {data,error}=await db.from("center_members").select("role").eq("center_id",CENTER).in("role",["owner","admin"]).maybeSingle();if(error||!data)throw new Error("የአስተዳዳሪ ፈቃድ አልተገኘም። ኢሜይሉን አረጋግጠው እንደገና ይግቡ።")}
+async function load(){
+ await ownerCheck();
+ const [c,s,r]=await Promise.all([db.from("courses").select("id,name").eq("center_id",CENTER).eq("active",true).order("name"),db.from("students").select("id,student_number,full_name,phone").eq("center_id",CENTER).eq("active",true).order("full_name"),db.from("rounds").select("id,name,starts_on,ends_on,status,course_id,courses(name)").eq("center_id",CENTER).order("created_at",{ascending:false})]);
+ if(c.error||s.error||r.error)throw c.error||s.error||r.error;courses=c.data||[];students=s.data||[];rounds=r.data||[];
+ $("centerName").textContent="ዋይዜማ";$("counts").textContent="ተማሪ፦ "+students.length+" · ዙር፦ "+rounds.length;
+ $("courseSelect").innerHTML=courses.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+ $("resultStudent").innerHTML=students.map(x=>'<option value="'+x.id+'">'+esc(x.full_name)+" ("+esc(x.student_number||"—")+")</option>").join("");
+ const opts=rounds.map(x=>'<option value="'+x.id+'">'+esc(x.courses?.name||"")+" — "+esc(x.name)+'</option>').join("");
+ $("resultRound").innerHTML=opts;$("printRound").innerHTML=opts;
+ $("studentRows").innerHTML=students.map(x=>'<tr><td>'+esc(x.student_number||"—")+'</td><td>'+esc(x.full_name)+'</td><td>'+esc(x.phone||"—")+'</td><td><button class="pinBtn" data-id="'+x.id+'" data-phone="'+esc(x.phone||"")+'">PIN አዘጋጅ</button></td></tr>').join("");
+ $("roundRows").innerHTML=rounds.map(x=>'<tr><td>'+esc(x.courses?.name||"")+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.starts_on||"—")+' – '+esc(x.ends_on||"—")+'</td><td>'+esc(x.status)+'</td></tr>').join("");
+}
+$("signIn").onclick=async()=>{try{if($("email").value.trim().toLowerCase()!==ADMIN)throw Error("ይህ አስተዳዳሪ ኢሜይል ብቻ ይፈቀዳል።");const {error}=await db.auth.signInWithPassword({email:ADMIN,password:$("password").value});if(error)throw error;await showApp()}catch(e){msg("authMsg",e.message,true)}};
+$("signUp").onclick=async()=>{try{if($("email").value.trim().toLowerCase()!==ADMIN)throw Error("ይህ አስተዳዳሪ ኢሜይል ብቻ ይፈቀዳል።");if($("password").value.length<8)throw Error("የይለፍ ቃሉ ቢያንስ 8 ቁምፊ ይሁን።");const {data,error}=await db.auth.signUp({email:ADMIN,password:$("password").value});if(error)throw error;if(data.session)await showApp();else msg("authMsg","መለያው ተፈጥሯል። በኢሜይልዎ የማረጋገጫ መልዕክት ካገኙ ያረጋግጡ፤ ከዚያ ይግቡ።")}catch(e){msg("authMsg",e.message,true)}};
+async function showApp(){try{await load();$("authPanel").classList.add("hidden");$("appPanel").classList.remove("hidden")}catch(e){msg("authMsg",e.message,true);await db.auth.signOut()}}
+$("signOut").onclick=async()=>{await db.auth.signOut();$("appPanel").classList.add("hidden");$("authPanel").classList.remove("hidden")};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden");document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b))});
+$("addStudent").onclick=async()=>{try{const name=$("studentName").value.trim();if(!name)throw Error("የተማሪው ስም ያስፈልጋል።");const {error}=await db.from("students").insert({center_id:CENTER,full_name:name,student_number:$("studentNumber").value.trim()||null,christian_name:$("christianName").value.trim()||null,phone:$("studentPhone").value.trim()||null});if(error)throw error;msg("studentMsg","ተማሪው ተመዝግቧል።");["studentName","studentNumber","christianName","studentPhone"].forEach(x=>$(x).value="");await load()}catch(e){msg("studentMsg",e.message,true)}};
+$("studentRows").onclick=async e=>{const b=e.target.closest(".pinBtn");if(!b)return;const pin=prompt("ለዚህ ተማሪ 8–12 አሃዝ ያለው PIN ያስገቡ።");if(pin===null)return;if(!/^[0-9]{8,12}$/.test(pin)){alert("PIN 8–12 አሃዝ ብቻ መሆን አለበት።");return}const phone=prompt("የተማሪው ስልክ ቁጥር (+251… ወይም 09…)",b.dataset.phone);if(!phone)return;try{const {data:{session}}=await db.auth.getSession();const res=await fetch(URL+"/functions/v1/student-portal-auth",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"provision",student_id:b.dataset.id,phone,pin})});const out=await res.json();if(!res.ok)throw Error(out.error||"PIN ማዘጋጀት አልተሳካም");alert("የተማሪው መግቢያ ተዘጋጅቷል። PIN-ውን በደህና ያስረክቡት።");await load()}catch(e){alert(e.message)}};
+$("addRound").onclick=async()=>{try{const name=$("roundName").value.trim();if(!name)throw Error("የዙሩ ስም ያስፈልጋል።");const {error}=await db.from("rounds").insert({center_id:CENTER,course_id:$("courseSelect").value,name,starts_on:$("roundStart").value||null,ends_on:$("roundEnd").value||null});if(error)throw error;msg("roundMsg","ዙሩ ተመዝግቧል።");$("roundName").value="";await load()}catch(e){msg("roundMsg",e.message,true)}};
+$("saveResult").onclick=async()=>{try{const total=Number($("resultTotal").value);if(!Number.isFinite(total)||total<0||total>100)throw Error("ውጤቱ ከ0 እስከ 100 መሆን አለበት።");let scores={};if($("resultScores").value.trim())scores=JSON.parse($("resultScores").value);const {error}=await db.from("assessments").insert({center_id:CENTER,student_id:$("resultStudent").value,round_id:$("resultRound").value,total,status:$("resultStatus").value,remarks:$("resultRemarks").value.trim()||null,scores,assessed_by:(await db.auth.getUser()).data.user.id});if(error)throw error;msg("resultMsg","ውጤቱ ተመዝግቧል።");$("resultTotal").value="";$("resultScores").value="";$("resultRemarks").value=""}catch(e){msg("resultMsg",e.message,true)}};
+$("loadReport").onclick=async()=>{try{const id=$("printRound").value;if(!id)throw Error("ዙር ይምረጡ።");const round=rounds.find(x=>x.id===id);const {data,error}=await db.from("assessments").select("total,status,remarks,students(student_number,full_name)").eq("round_id",id).order("total",{ascending:false});if(error)throw error;$("reportTitle").innerHTML="<h2>"+esc(round?.courses?.name||"")+" — "+esc(round?.name||"")+"</h2><p>የውጤት ሪፖርት · የተማሪዎች ውጤት</p>";$("reportRows").innerHTML=(data||[]).map((x,i)=>"<tr><td>"+(i+1)+"</td><td>"+esc(x.students?.student_number||"—")+"</td><td>"+esc(x.students?.full_name||"")+"</td><td>"+Number(x.total||0).toFixed(2)+"</td><td>"+esc(x.status||"—")+"</td><td>"+esc(x.remarks||"")+"</td></tr>").join("")||"<tr><td colspan='6'>ለዚህ ዙር ውጤት አልተመዘገበም።</td></tr>"}catch(e){alert(e.message)}};
+$("printReport").onclick=()=>window.print();
+const {data:{session}}=await db.auth.getSession();if(session){const {data:{user}}=await db.auth.getUser();if(user?.email?.toLowerCase()===ADMIN)await showApp();else await db.auth.signOut()}
+</script></body></html>

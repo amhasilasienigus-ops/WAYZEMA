@@ -79,7 +79,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <h2 style="margin-top:20px">የተከፈቱ ዙሮች</h2>
 <div style="overflow-x:auto"><table><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th></tr></thead><tbody id="roundsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
 </div>
-<div class="panel"><div class="top"><h2>የተመዘገቡ ሠልጣኞች</h2><button id="refreshBtn">አድስ</button></div>
+<div id="studentListPanel" class="view-panel panel hidden"><div class="top"><h2>የተመዘገቡ ሠልጣኞች</h2><button id="refreshBtn">አድስ</button></div>
 <div style="overflow-x:auto"><table><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>የተማሪ ቁጥር</th><th>ስልክ</th><th>ዘርፍ/ሁኔታ</th></tr></thead><tbody id="studentsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
 <p id="dataMsg" class="muted"></p></div>
 
@@ -127,7 +127,7 @@ function showPasswordRecovery(){ $('login').classList.add('hidden'); $('dashboar
 function showDashboard(){ $('login').classList.add('hidden'); $('dashboard').classList.remove('hidden'); }
 
 function switchView(id){
- document.querySelectorAll('.view-panel').forEach(el=>el.classList.toggle('hidden',el.id!==id));
+ document.querySelectorAll('.view-panel').forEach(el=>el.classList.toggle('hidden',el.id!==id && !(id==='studentsPanel'&&el.id==='studentListPanel')));
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));

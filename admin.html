@@ -87,18 +87,6 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <div id="rosterPanel" class="panel" style="margin-top:22px">
  <div class="top"><h2>የዙር ሠልጣኞች አስተዳደር</h2><button id="refreshRosterBtn" type="button">አድስ</button></div>
  <div class="filter-row">
-  <div><label for="rosterRound">ዘርፍ / ዙር</label><select id="rosterRound"><option value="">ዙር ይምረጡ</option></select></dir><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
-<p id="dataMsg" class="muted"></p></div>
-
-<div id="coursesPanel" class="view-panel panel hidden">
-<h2>የሥልጠና ዘርፎችና የውጤት መመዘኛዎች</h2>
-<p class="muted">እያንዳንዱ ዘርፍ የራሱ መመዘኛና የመቶኛ ክብደት አለው። ውጤት ሲመዘገብ እነዚህ መመዘኛዎች በራስ-ሰር ይጫናሉ።</p>
-<div id="courseRubrics" class="score-grid"><p class="muted">በመጫን ላይ...</p></div>
-</div>
-
-<div id="rosterPanel" class="view-panel panel hidden">
- <div class="top"><h2>የዙር ሠልጣኞች አስተዳደር</h2><button id="refreshRosterBtn" type="button">አድስ</button></div>
- <div class="filter-row">
   <div><label for="rosterRound">ዘርፍ / ዙር</label><select id="rosterRound"><option value="">ዙር ይምረጡ</option></select></div>
   <div><label for="rosterSearch">ስም / ቁጥር / ስልክ ፈልግ</label><input id="rosterSearch" placeholder="ፈልግ..."></div>
   <div><label for="enrollStudent">ሠልጣኝ ወደ ዙር ጨምር</label><select id="enrollStudent"><option value="">ሠልጣኝ ይምረጡ</option></select></div>
@@ -109,6 +97,13 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
  <div class="table-wrap"><table><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>ክርስትና ስም</th><th>ተማሪ ቁጥር</th><th>ጾታ</th><th>ስልክ</th><th>ማዕረግ</th><th>ሌላ አገልግሎት</th><th>ማስታወሻ</th><th>የሠልጣኝ ሁኔታ</th><th>የዙር ሁኔታ</th><th>ውጤት /100</th><th>የውጤት ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="rosterBody"><tr><td colspan="14">ዙር ይምረጡ።</td></tr></tbody></table></div>
  <div class="top" style="margin-top:12px"><p id="rosterPageInfo" class="muted">በአንድ ገጽ 50 ሠልጣኞች</p><div class="actions"><button id="rosterPrevBtn" type="button">ቀዳሚ</button><button id="rosterNextBtn" type="button">ቀጣይ</button></div></div>
 </div>
+</div>
+<div id="coursesPanel" class="view-panel panel hidden">
+<h2>የሥልጠና ዘርፎችና የውጤት መመዘኛዎች</h2>
+<p class="muted">እያንዳንዱ ዘርፍ የራሱ መመዘኛና የመቶኛ ክብደት አለው። ውጤት ሲመዘገብ እነዚህ መመዘኛዎች በራስ-ሰር ይጫናሉ።</p>
+<div id="courseRubrics" class="score-grid"><p class="muted">በመጫን ላይ...</p></div>
+</div>
+
 <div id="studentEditPanel" class="view-panel panel hidden">
  <h2>የሠልጣኝ መረጃ ማስተካከያ</h2>
  <form id="studentEditForm">
@@ -176,6 +171,7 @@ function initEthDate(prefix){const y=$(prefix+'EthYear'),m=$(prefix+'EthMonth'),
 function formatDualDate(iso){if(!iso)return '—';const e=gregorianToEthiopian(iso);return e?iso+' / '+e.year+'-'+String(e.month).padStart(2,'0')+'-'+String(e.day).padStart(2,'0')+' ዓ.ም':iso;}
 initEthDate('roundStart');initEthDate('roundEnd');
 function switchView(id){
+  if(id==='rosterPanel') id='roundsPanel';
  document.querySelectorAll('.view-panel').forEach(el=>el.classList.toggle('hidden',el.id!==id && !(id==='studentsPanel'&&el.id==='studentListPanel') && !(id==='roundsPanel'&&el.id==='rosterPanel')));
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
 }
@@ -391,7 +387,7 @@ async function refreshData(){
  $('roundsBody').innerHTML=''; if(!roundList.data.length){$('roundsBody').innerHTML='<tr><td colspan="5">ገና ዙር አልተከፈተም።</td></tr>';}
  roundList.data.forEach(x=>{const tr=document.createElement('tr');[x.courses?.name||'—',x.name,formatDualDate(x.starts_on),formatDualDate(x.ends_on),x.status==='open'?'ክፍት':x.status==='closed'?'ዝግ':'ተቀምጧል'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});$('roundsBody').appendChild(tr)});
  cachedCourses=courseList.data||[]; cachedRounds=roundList.data||[]; cachedStudents=s.data||[];
- renderCourseRubrics(); populateGradeSelectors(); await loadResults();
+ renderCourseRubrics(); populateGradeSelectors(); updateSelectedRoundSummary(); await loadResults();
  $('studentsBody').innerHTML='';
  if(!s.data.length){$('studentsBody').innerHTML='<tr><td colspan="5">ገና ተማሪ አልተመዘገበም።</td></tr>';}
  s.data.forEach((v,i)=>{const tr=document.createElement('tr');[String(i+1),v.full_name||'—',v.student_number||'—',v.phone||'—',v.service|| (v.active?'ንቁ':'የቦዘነ')].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});$('studentsBody').appendChild(tr)});

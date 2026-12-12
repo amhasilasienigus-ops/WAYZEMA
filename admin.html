@@ -236,14 +236,7 @@ function openStudentEdit(s){
  $('editTitle').value=s.title||'';$('editService').value=s.service||'';$('editActive').value=String(s.active!==false);$('editNotes').value=s.notes||'';
  switchView('studentEditPanel');
 }
-function updateSelectedRoundSummary(){
- const r=cachedRounds.find(x=>x.id===$('rosterRound').value);
- const c=cachedCourses.find(x=>x.id===r?.course_id);
- $('selectedRoundCourse').textContent=c?.name||'—';
- $('selectedRoundName').textContent=r?.name||'—';
- $('selectedRoundStart').textContent=r?.starts_on?formatDualDate(r.starts_on):'—';
- $('selectedRoundEnd').textContent=r?.ends_on?formatDualDate(r.ends_on):'—';
-}
+function updateSelectedRoundSummary(){ /* Round details are shown in the rounds table only. */ }
 $('toggleRoundFormBtn').addEventListener('click',()=>{const form=$('roundForm');const opening=form.classList.contains('hidden');form.classList.toggle('hidden');$('toggleRoundFormBtn').textContent=opening?'ዝጋ':'ዙር ጨምር';if(opening)form.scrollIntoView({behavior:'smooth',block:'center'});});
 $('rosterRound').addEventListener('change',()=>{updateSelectedRoundSummary();loadRoster();});
 $('rosterSearch').addEventListener('input',()=>{rosterPage=0;renderRoster();});

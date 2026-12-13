@@ -61,16 +61,13 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 2
 </div>
 <div id="activateBox" class="hidden">
 <h2>የተማሪ መለያ ይክፈቱ</h2>
-<p class="note">በማዕከሉ የተመዘገበውን ስልክ ቁጥር ብቻ ያስገቡና የግል 6 አሃዝ PIN ይፍጠሩ። የራስዎን ስልክ ቁጥር ብቻ ይጠቀሙ።</p>
+<p class="note">ከማዕከሉ አድሚን በግል የተሰጠዎትን የአንድ ጊዜ ኮድ ያስገቡ። የስልክ ቁጥር ብቻ መለያ አይከፍትም።</p>
 <form id="activateForm">
-<label for="activatePhone">የተመዘገበ ስልክ ቁጥር</label><input id="activatePhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09........" required>
-<div class="actions"><button id="sendOtpBtn" type="button">የSMS OTP ኮድ ላክ</button><button id="showLogin" type="button" class="secondary">ወደ መግቢያ ተመለስ</button></div>
-<div id="otpStep" class="hidden">
-<label for="activationOtp">በSMS የደረሰው 6 አሃዝ OTP</label><input id="activationOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456">
-<label for="newPin">አዲስ PIN (6 አሃዝ)</label><input id="newPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
-<label for="confirmPin">PIN እንደገና ያስገቡ</label><input id="confirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
-<div class="actions"><button id="activateBtn" type="submit">OTP አረጋግጥና መለያዬን ክፈት</button></div>
-</div>
+<label for="activatePhone">በማዕከሉ የተመዘገበ ስልክ ቁጥር</label><input id="activatePhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09........" required>
+<label for="activationCode">የአንድ ጊዜ የማግበሪያ ኮድ (10 አሃዝ)</label><input id="activationCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{10}" maxlength="10" placeholder="0000000000" required>
+<label for="newPin">የግል PIN (6 አሃዝ)</label><input id="newPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required>
+<label for="confirmPin">PIN እንደገና ያስገቡ</label><input id="confirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required>
+<div class="actions"><button id="activateBtn" type="submit">መለያዬን ክፈት</button><button id="showLogin" type="button" class="secondary">ወደ መግቢያ ተመለስ</button></div>
 <p id="activateMsg" class="msg" role="status"></p>
 </form>
 </div>
@@ -166,46 +163,21 @@ async function loadWithToken(token){
 }
 $('showActivate').addEventListener('click',showActivate);
 $('showLogin').addEventListener('click',showLogin);
-let activationOtpPhone='';
-function toE164Ethiopia(value){
- const digits=String(value||'').replace(/[^0-9]/g,'');
- if(digits.startsWith('251')&&digits.length===12)return '+'+digits;
- if(digits.startsWith('0')&&digits.length===10)return '+251'+digits.slice(1);
- if(digits.length===9)return '+251'+digits;
- throw new Error('የኢትዮጵያ ስልክ ቁጥርን በ09... ወይም +251... ቅርጽ ያስገቡ።');
-}
-$('activatePhone').addEventListener('input',()=>{
- activationOtpPhone='';$('otpStep').classList.add('hidden');$('activationOtp').value='';
-});
-$('sendOtpBtn').addEventListener('click',async()=>{
- const btn=$('sendOtpBtn');btn.disabled=true;setMsg('activateMsg','የSMS ማረጋገጫ ኮድ በመላክ ላይ...');
- try{
-  const phone=toE164Ethiopia($('activatePhone').value);
-  const {error}=await db.auth.signInWithOtp({phone,options:{shouldCreateUser:true}});
-  if(error)throw error;
-  activationOtpPhone=phone;$('otpStep').classList.remove('hidden');
-  setMsg('activateMsg','6 አሃዝ OTP ኮድ ወደ '+phone+' ተልኳል። ኮዱን ያስገቡ።','success');
- }catch(err){setMsg('activateMsg',err.message||'OTP መላክ አልተሳካም።','error');}
- finally{btn.disabled=false;}
-});
 $('activateForm').addEventListener('submit',async e=>{
- e.preventDefault();const pin=$('newPin').value,phone=$('activatePhone').value.trim();
- if(!activationOtpPhone||activationOtpPhone!==toE164Ethiopia(phone)){setMsg('activateMsg','መጀመሪያ OTP ኮድ ይላኩ።','error');return;}
- if(pin!==$('confirmPin').value){setMsg('activateMsg','PIN አይመሳሰልም።','error');return;}
+ e.preventDefault();
+ const phone=$('activatePhone').value.trim(),code=$('activationCode').value.trim();
+ const pin=$('newPin').value,confirm=$('confirmPin').value;
+ if(!/^[0-9]{10}$/.test(code)){setMsg('activateMsg','10 አሃዝ የማግበሪያ ኮድ ያስገቡ።','error');return;}
  if(!/^[0-9]{6}$/.test(pin)){setMsg('activateMsg','PIN 6 አሃዝ መሆን አለበት።','error');return;}
- if(!/^[0-9]{6}$/.test($('activationOtp').value)){setMsg('activateMsg','ትክክለኛ 6 አሃዝ OTP ያስገቡ።','error');return;}
- const btn=$('activateBtn');btn.disabled=true;setMsg('activateMsg','OTP በማረጋገጥ ላይ...');
+ if(pin!==confirm){setMsg('activateMsg','PIN አይመሳሰልም።','error');return;}
+ const btn=$('activateBtn');btn.disabled=true;setMsg('activateMsg','መለያውን በማግበር ላይ...');
  try{
-  const {data:verified,error:verifyError}=await db.auth.verifyOtp({phone:activationOtpPhone,token:$('activationOtp').value.trim(),type:'sms'});
-  if(verifyError)throw verifyError;
-  if(!verified?.session||!verified?.user)throw new Error('የስልክ ማረጋገጫው አልተሳካም።');
-  const {data,error}=await db.rpc('waizema_student_activate',{p_phone:phone,p_pin:pin});
+  const {data,error}=await db.rpc('waizema_student_activate',{p_phone:phone,p_activation_code:code,p_pin:pin});
   if(error)throw error;
   if(!data?.ok)throw new Error(data?.message||'መለያውን መክፈት አልተሳካም።');
-  await db.auth.signOut();
-  $('loginPhone').value=phone;$('loginPin').value='';$('activateForm').reset();activationOtpPhone='';
-  showLogin();setMsg('loginMsg','ስልክዎ በOTP ተረጋግጦ መለያዎ ተከፍቷል። አሁን በPIN ይግቡ።','success');
- }catch(err){setMsg('activateMsg',err.message||'OTP ማረጋገጥ ወይም መለያ መክፈት አልተሳካም።','error');}
+  $('activateForm').reset();$('loginPhone').value=phone;$('loginPin').value='';
+  showLogin();setMsg('loginMsg','መለያዎ በተሳካ ሁኔታ ተከፍቷል። አሁን በPIN ይግቡ።','success');
+ }catch(err){setMsg('activateMsg',err.message||'መለያ መክፈት አልተሳካም።','error');}
  finally{btn.disabled=false;}
 });
 $('loginForm').addEventListener('submit',async e=>{

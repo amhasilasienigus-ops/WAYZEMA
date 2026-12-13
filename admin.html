@@ -88,7 +88,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <div><label for="studentPhone">ስልክ</label><input id="studentPhone" type="tel" maxlength="40"></div>
 <div><label for="studentGender">ጾታ</label><select id="studentGender"><option value="">አልተመረጠም</option><option value="ወንድ">ወንድ</option><option value="ሴት">ሴት</option></select></div>
 <div><label for="studentTitle">መጠሪያ/ማዕረግ</label><input id="studentTitle" maxlength="80"></div>
-<div><label for="studentService">የሥልጠና ዘርፍ</label><select id="studentService"><option value="">ይምረጡ</option><option>በገና</option><option>ሥነ ሥዕል</option><option>መሰንቆ</option><option>ክራር</option><option>ግዕዝ ቋንቋ</option></select></div>
+<div><label for="studentService">የሥልጠና ዘርፍ *</label><select id="studentService" required><option value="">ይምረጡ</option></select></div><div><label for="studentRound">የሚመዘገብበት ዙር *</label><select id="studentRound" required><option value="">መጀመሪያ ዘርፍ ይምረጡ</option></select></div>
 <div class="wide"><label for="studentNotes">ማስታወሻ</label><textarea id="studentNotes" maxlength="1000"></textarea></div>
 <div class="wide"><button id="saveStudentBtn" type="submit">ተማሪውን መዝግብ</button></div>
 </form>
@@ -149,7 +149,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
    <div><label for="editGender">ጾታ</label><select id="editGender"><option value="">አልተመረጠም</option><option>ወንድ</option><option>ሴት</option></select></div>
    <div><label for="editPhone">ስልክ</label><input id="editPhone" type="tel" maxlength="40"></div>
    <div><label for="editTitle">ማዕረግ</label><input id="editTitle" maxlength="80"></div>
-   <div><label for="editService">የሥልጠና ዘርፍ</label><select id="editService"><option value="">ይምረጡ</option><option>በገና</option><option>ሥነ ሥዕል</option><option>መሰንቆ</option><option>ክራር</option><option>ግዕዝ ቋንቋ</option></select></div>
+   <div><label for="editService">የሥልጠና ዘርፍ *</label><select id="editService" required><option value="">ይምረጡ</option></select></div><div><label for="editRound">የተመደበበት ዙር</label><select id="editRound"><option value="">ዙር ይምረጡ</option></select></div><input type="hidden" id="editEnrollmentId">
    <div><label for="editActive">የሠልጣኝ ሁኔታ</label><select id="editActive"><option value="true">ንቁ</option><option value="false">የቦዘነ</option></select></div>
    <div class="wide"><label for="editNotes">ማስታወሻ</label><textarea id="editNotes" maxlength="1000"></textarea></div>
   </div>
@@ -249,7 +249,7 @@ function renderRoster(){
   const total=document.createElement('td');total.textContent=a?Number(a.total).toFixed(2):'—';tr.appendChild(total);
   const gradeStatus=document.createElement('td');gradeStatus.textContent=a?.status||'ውጤት የለም';tr.appendChild(gradeStatus);
   const action=document.createElement('td'),wrap=document.createElement('div');wrap.className='roster-actions';
-  const edit=document.createElement('button');edit.type='button';edit.textContent='መረጃ አስተካክል';edit.addEventListener('click',()=>openStudentEdit(s));
+  const edit=document.createElement('button');edit.type='button';edit.textContent='መረጃ አስተካክል';edit.addEventListener('click',()=>openStudentEdit(s,e));
   const editEnroll=document.createElement('button');editEnroll.type='button';editEnroll.textContent='የዙር ማስታወሻ';editEnroll.addEventListener('click',async()=>{const note=prompt('የዚህ ዙር ማስታወሻ፦',e.notes||'');if(note===null)return;const {error}=await db.from('round_enrollments').update({notes:note.trim()||null,updated_at:new Date().toISOString()}).eq('id',e.id).eq('center_id',CENTER_ID);if(error){message('rosterMsg',error.message,'error');return;}message('rosterMsg','የዙር ማስታወሻ ተሻሽሏል።','success');await loadRoster();});
   const grade=document.createElement('button');grade.type='button';grade.textContent=a?'ውጤት አስተካክል':'ውጤት መዝግብ';grade.addEventListener('click',()=>{switchView('gradingPanel');$('gradeRound').value=$('rosterRound').value;$('gradeStudent').value=s.id;loadExistingAssessment();});
   wrap.append(edit,editEnroll,grade);action.appendChild(wrap);tr.appendChild(action);body.appendChild(tr);
@@ -280,11 +280,19 @@ function fillCourseSelect(selectId){
  cachedCourses.forEach(course=>{const o=document.createElement('option');o.value=course.name;o.textContent=course.name;el.appendChild(o);});
  if(keep)el.value=keep;
 }
-function openStudentEdit(s){
+function fillStudentRoundSelect(selectId,courseName,selectedId=''){
+ const el=$(selectId);if(!el)return;el.innerHTML='<option value="">ዙር ይምረጡ</option>';
+ cachedRounds.filter(r=>!courseName||cachedCourses.some(c=>c.id===r.course_id&&c.name===courseName)).forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=(r.courses?.name||cachedCourses.find(c=>c.id===r.course_id)?.name||'')+' · '+r.name+(r.status==='closed'?' (ዝግ)':'');el.appendChild(o);});
+ if(selectedId)el.value=selectedId;
+}
+$('studentService').addEventListener('change',()=>fillStudentRoundSelect('studentRound',$('studentService').value));
+$('editService').addEventListener('change',()=>fillStudentRoundSelect('editRound',$('editService').value));
+function openStudentEdit(s,enrollment=null){
  $('editStudentId').value=s.id;$('editStudentNumber').value=s.student_number||'';$('editStudentName').value=s.full_name||'';
  $('editChristianName').value=s.christian_name||'';$('editGender').value=s.gender||'';$('editPhone').value=s.phone||'';
- $('editTitle').value=s.title||'';$('editService').value=s.service||'';$('editActive').value=String(s.active!==false);$('editNotes').value=s.notes||'';
+ $('editTitle').value=s.title||'';$('editActive').value=String(s.active!==false);$('editNotes').value=s.notes||'';
  fillCourseSelect('editService');if(s.service&&!Array.from($('editService').options).some(o=>o.value===s.service)){const o=document.createElement('option');o.value=s.service;o.textContent=s.service;$('editService').appendChild(o);}$('editService').value=s.service||'';
+ $('editEnrollmentId').value=enrollment?.id||'';fillStudentRoundSelect('editRound',$('editService').value,enrollment?.round_id||'');
  switchView('studentEditPanel');
 }
 function formatRoundName(name){return String(name||'').replace(/^([1-9])ኛ/,(_,n)=>['','፩','፪','፫','፬','፭','፮','፯','፰','፱'][Number(n)]+'ኛ').replace(/^([1-9])ኛ/,(_,n)=>n+'ኛ');}
@@ -329,7 +337,9 @@ $('studentEditForm').addEventListener('submit',async e=>{
  const patch={student_number:$('editStudentNumber').value.trim()||null,full_name:$('editStudentName').value.trim(),christian_name:$('editChristianName').value.trim()||null,gender:$('editGender').value||null,phone:$('editPhone').value.trim()||null,title:$('editTitle').value.trim()||null,service:$('editService').value||null,active:$('editActive').value==='true',notes:$('editNotes').value.trim()||null,updated_at:new Date().toISOString()};
  const {error}=await db.from('students').update(patch).eq('id',id).eq('center_id',CENTER_ID);
  if(error){message('studentEditMsg',error.message,'error');btn.disabled=false;return;}
- message('studentEditMsg','የሠልጣኙ መረጃ ተሻሽሏል።','success');btn.disabled=false;await refreshData();await loadRoster();switchView('rosterPanel');
+ const enrollmentId=$('editEnrollmentId').value,roundId=$('editRound').value;
+ if(roundId){const move=enrollmentId?await db.from('round_enrollments').update({round_id:roundId,updated_at:new Date().toISOString()}).eq('id',enrollmentId).eq('center_id',CENTER_ID):await db.from('round_enrollments').upsert({center_id:CENTER_ID,round_id:roundId,student_id:id,status:'ተመዝግቧል'},{onConflict:'student_id,round_id'});if(move.error){message('studentEditMsg','የተማሪው መረጃ ተቀምጧል፤ የዙር ለውጡ ግን አልተሳካም። '+move.error.message,'error');btn.disabled=false;await refreshData();return;}}
+ message('studentEditMsg','የሠልጣኙ መረጃ፣ ዘርፍና ዙር ተሻሽለዋል።','success');btn.disabled=false;await refreshData();await loadRoster();switchView('rosterPanel');
 });
 $('cancelStudentEditBtn').addEventListener('click',()=>switchView('rosterPanel'));
 $('newCourseForm').addEventListener('submit',async e=>{
@@ -481,6 +491,7 @@ async function refreshData(){
  const courseSelect=$('roundCourse'); const oldCourse=courseSelect.value; courseSelect.innerHTML='<option value="">ዘርፍ ይምረጡ</option>';
  courseList.data.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;courseSelect.appendChild(o)}); if(oldCourse) courseSelect.value=oldCourse;
  ['studentService','editService'].forEach(id=>{const el=$(id);if(!el)return;const keep=el.value;el.innerHTML='<option value="">ይምረጡ</option>';courseList.data.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;el.appendChild(o);});if(keep)el.value=keep;});
+ cachedCourses=courseList.data||[];cachedRounds=roundList.data||[];fillStudentRoundSelect('studentRound',$('studentService').value);fillStudentRoundSelect('editRound',$('editService').value);
  $('roundsBody').innerHTML='';
  const roundsByCourse=new Map();
  (roundList.data||[]).forEach(round=>{const key=round.course_id||'__uncategorized';if(!roundsByCourse.has(key))roundsByCourse.set(key,[]);roundsByCourse.get(key).push(round);});
@@ -567,22 +578,16 @@ $('studentForm').addEventListener('submit',async e=>{
  const btn=$('saveStudentBtn');btn.disabled=true;message('studentMsg','በመመዝገብ ላይ...');
  const value=id=>$(id).value.trim();
  const record={
-  center_id:CENTER_ID,
-  student_number:value('studentNumber')||null,
-  full_name:value('studentName'),
-  christian_name:value('christianName')||null,
-  phone:value('studentPhone')||null,
-  gender:value('studentGender')||null,
-  title:value('studentTitle')||null,
-  service:value('studentService')||null,
-  notes:value('studentNotes')||null,
-  active:true
+  center_id:CENTER_ID,student_number:value('studentNumber')||null,full_name:value('studentName'),christian_name:value('christianName')||null,phone:value('studentPhone')||null,gender:value('studentGender')||null,title:value('studentTitle')||null,service:value('studentService')||null,notes:value('studentNotes')||null,active:true
  };
  try{
-  const {error}=await db.from('students').insert(record);
+  const {data:created,error}=await db.from('students').insert(record).select('id').single();
   if(error) throw error;
-  $('studentForm').reset();
-  message('studentMsg','ተማሪው በተሳካ ሁኔታ ተመዝግቧል።','success');
+  const roundId=$('studentRound').value;if(!roundId)throw new Error('ተማሪው ተመዝግቧል፤ ነገር ግን ዙር አልተመረጠም። ከተማሪው መረጃ ዙር ያክሉ።');
+  const {error:enrollError}=await db.from('round_enrollments').insert({center_id:CENTER_ID,round_id:roundId,student_id:created.id,status:'ተመዝግቧል'});
+  if(enrollError)throw new Error('ተማሪው ተመዝግቧል፤ ወደ ዙር ማስገባት ግን አልተሳካም። '+enrollError.message);
+  $('studentForm').reset();fillStudentRoundSelect('studentRound','');
+  message('studentMsg','ተማሪው ከዘርፍና ዙር ጋር በተሳካ ሁኔታ ተመዝግቧል።','success');
   await refreshData();
  }catch(err){message('studentMsg',err.message||'ምዝገባው አልተሳካም።','error');}
  finally{btn.disabled=false;}

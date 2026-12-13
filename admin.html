@@ -21,6 +21,17 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 .student-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.student-form .wide{grid-column:1/-1}.student-form label{margin:4px 0}.student-form button{justify-self:start}.student-form textarea{width:100%;min-height:76px;padding:12px;border:1px solid #ccd3dc;border-radius:8px;font:inherit}
 .main-nav{display:flex;gap:8px;overflow-x:auto;padding:10px;margin:0 0 16px;background:#fff;border-radius:12px;position:sticky;top:0;z-index:5;box-shadow:0 3px 14px #12243a10}.main-nav button{white-space:nowrap;background:#eef2f7;color:var(--blue);padding:10px 14px}.main-nav button.active{background:var(--blue);color:#fff}.filter-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}.filter-row select,.filter-row input,.edit-grid input,.edit-grid select,.edit-grid textarea{width:100%;padding:11px;border:1px solid #ccd3dc;border-radius:8px;font:inherit}.date-dual{display:flex;flex-direction:column;gap:6px}.eth-date-row{display:grid;grid-template-columns:1.2fr 1.5fr .8fr;gap:5px}.eth-date-row select{min-width:0;width:100%;padding:9px 4px;border:1px solid #ccd3dc;border-radius:8px;background:#fff;font:inherit}.edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.edit-grid label{margin:4px 0}.roster-actions{display:flex;gap:6px;flex-wrap:wrap}.roster-actions button{padding:7px 10px;font-size:.82rem}.status-select{min-width:125px;padding:7px;border:1px solid #ccd3dc;border-radius:7px;font:inherit}.view-panel{scroll-margin-top:85px}.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.score-item{border:1px solid #e5e7eb;border-radius:10px;padding:12px}.score-item label{margin:0 0 7px}.score-item small{display:block;color:#667085;margin-bottom:7px}.score-total{font-size:1.25rem;font-weight:700;color:var(--blue)}.table-wrap{overflow-x:auto}@media(max-width:600px){.panel{padding:16px}table{font-size:.8rem}th,td{padding:7px}.main-nav{top:0}}
 .rounds-table{min-width:680px}.rounds-table th,.rounds-table td{vertical-align:middle}.rounds-table-wrap{max-width:100%;border-radius:10px;-webkit-overflow-scrolling:touch}.rounds-table-wrap:focus-within{outline:2px solid var(--blue)}
+/* Compact, spreadsheet-like trainee roster: one trainee per tight row; swipe horizontally on phones. */
+.roster-table-wrap{width:100%;max-width:100%;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.roster-table{width:max-content;min-width:1450px;table-layout:auto;border-collapse:collapse;font-size:.9rem}
+.roster-table th,.roster-table td{padding:10px 14px;white-space:nowrap;vertical-align:middle;line-height:1.45;height:auto}
+.roster-table th{position:sticky;top:0;z-index:1}
+.roster-table tbody tr{height:auto;min-height:0}
+.roster-table tbody tr:not(.hidden) td{height:auto;min-height:0}
+.roster-table td:nth-child(2),.roster-table td:nth-child(3){min-width:150px}
+.roster-table td:last-child{white-space:normal;min-width:210px}
+.roster-table .roster-actions{min-width:200px}
+@media(max-width:600px){.roster-table{min-width:1450px;font-size:.88rem}.roster-table th,.roster-table td{padding:9px 12px}}
 
 /* WAIZEMA animated welcome introduction */
 #welcomeIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;background:radial-gradient(circle at center,#174d79 0%,#073763 58%,#031d35 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .8s ease,visibility .8s ease}
@@ -121,7 +132,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
  </div>
  <p id="rosterMsg" class="muted" role="status"></p>
  <div class="stats" style="margin:12px 0"><div class="stat">በዙሩ የተመዘገቡ<strong id="rosterCount">0</strong></div><div class="stat">ውጤት ያላቸው<strong id="rosterGraded">0</strong></div><div class="stat">ውጤት ያልተመዘገበ<strong id="rosterPending">0</strong></div></div>
- <div class="table-wrap"><table><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>ክርስትና ስም</th><th>ተማሪ ቁጥር</th><th>ጾታ</th><th>ስልክ</th><th>ማዕረግ</th><th>ሌላ አገልግሎት</th><th>ማስታወሻ</th><th>አገልግሎት ላይ?</th><th>የዙር ሁኔታ</th><th>ውጤት /100</th><th>የውጤት ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="rosterBody"><tr><td colspan="14">ዙር ይምረጡ።</td></tr></tbody></table></div>
+ <div class="table-wrap roster-table-wrap"><table class="roster-table" aria-label="የዙር ሠልጣኞች ሰንጠረዥ"><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>ክርስትና ስም</th><th>ተማሪ ቁጥር</th><th>ጾታ</th><th>ስልክ</th><th>ማዕረግ</th><th>ሌላ አገልግሎት</th><th>ማስታወሻ</th><th>አገልግሎት ላይ?</th><th>የዙር ሁኔታ</th><th>ውጤት /100</th><th>የውጤት ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="rosterBody"><tr><td colspan="14">ዙር ይምረጡ።</td></tr></tbody></table></div>
  <div class="top" style="margin-top:12px"><p id="rosterPageInfo" class="muted">በአንድ ገጽ 50 ሠልጣኞች</p><div class="actions"><button id="rosterPrevBtn" type="button">ቀዳሚ</button><button id="rosterNextBtn" type="button">ቀጣይ</button></div></div>
 </div>
 </div>
@@ -227,7 +238,7 @@ async function loadRoster(){
  ]);
  if(enroll.error||assess.error){body.innerHTML='<tr><td colspan="14">መረጃ ማምጣት አልተቻለም።</td></tr>';message('rosterMsg',(enroll.error||assess.error).message,'error');return;}
  const byStudent=new Map((assess.data||[]).map(a=>[a.student_id,a]));
- rosterRows=(enroll.data||[]).map(e=>({...e,student:e.students||{},assessment:byStudent.get(e.students?.id)||null}));
+ rosterRows=(enroll.data||[]).map(e=>({...e,student:e.students||{},assessment:byStudent.get(e.students?.id)||null})).sort((a,b)=>{const an=String(a.student.student_number||''),bn=String(b.student.student_number||'');if(!an&&!bn)return 0;if(!an)return 1;if(!bn)return -1;return an.localeCompare(bn,'en',{numeric:true,sensitivity:'base'});});
  renderRoster();
 }
 function renderRoster(){

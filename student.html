@@ -121,8 +121,10 @@ function renderPortal(data){
   const status=make('span','pill '+(r.total===null||r.total===undefined?'pending':''),r.total===null||r.total===undefined?'ውጤት በመጠባበቅ ላይ':(r.assessment_status||'ውጤት ተመዝግቧል'));
   top.append(left,status);card.appendChild(top);
   card.appendChild(make('p','meta','የሥልጠና ጊዜ፡ '+dateLabel(r.starts_on)+' – '+dateLabel(r.ends_on)+'  ·  የዙር ሁኔታ፡ '+(r.round_status==='open'?'ክፍት':'ዝግ')));
-  if(r.total!==null&&r.total!==undefined){
-   card.appendChild(make('p','score-total','ጠቅላላ ውጤት፡ '+Number(r.total).toFixed(2)+' / 100'));
+  const enrollmentLabel=({'ተመዝግቧል':'በመማር ላይ','ንቁ':'በመማር ላይ','ተቋርጧል':'አቋርጧል','ተመርቋል':'ተመርቋል'})[r.enrollment_status]||r.enrollment_status||'ሁኔታ አልተገለጸም';
+  card.appendChild(make('p','pill '+(r.enrollment_status==='ተቋርጧል'?'pending':''),'የተማሪ ሁኔታ፡ '+enrollmentLabel));
+  if(r.total!==null&&r.total!==undefined)card.appendChild(make('p','score-total','ጠቅላላ ውጤት፡ '+Number(r.total).toFixed(2)+' / 100'));
+  if(Array.isArray(r.rubric)&&r.rubric.length){
    const wrap=make('div','table-wrap'),table=make('table',''),thead=make('thead',''),hr=make('tr','');
    ['መመዘኛ','ክብደት','ውጤት /100','የተገኘ ነጥብ'].forEach(t=>hr.appendChild(make('th','',t)));
    thead.appendChild(hr);table.appendChild(thead);const tbody=make('tbody','');
@@ -136,8 +138,9 @@ function renderPortal(data){
    table.appendChild(tbody);wrap.appendChild(table);card.appendChild(wrap);
    if(r.remarks)card.appendChild(make('div','remarks','የአስተማሪ አስተያየት፡ '+r.remarks));
   }else{
-   card.appendChild(make('p','note','ለዚህ ዙር ውጤት ገና አልተመዘገበም። ሲመዘገብ እዚህ ይታያል።'));
+   card.appendChild(make('p','note','የዚህ ዘርፍ መመዘኛዎች ገና አልተዘጋጁም።'));
   }
+  if(r.total===null||r.total===undefined)card.appendChild(make('p','note','የመመዘኛ ውጤት ገና አልተመዘገበም።'));
   host.appendChild(card);
  });
  $('portal').classList.remove('hidden');$('authPanel').classList.add('hidden');

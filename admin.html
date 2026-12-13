@@ -87,14 +87,16 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <div id="roundsListView">
 <div class="top"><h2>ዙሮች</h2><button id="toggleRoundFormBtn" type="button">ዙር ጨምር</button></div>
 <form id="roundForm" class="student-form hidden">
+<input type="hidden" id="editRoundId">
 <div><label for="roundCourse">የሥልጠና ዘርፍ *</label><select id="roundCourse" required><option value="">ዘርፍ ይምረጡ</option></select></div>
-<div><label for="roundName">የዙሩ ስም *</label><input id="roundName" required maxlength="120" placeholder="ለምሳሌ 1ኛ ዙር"></div>
+<div><label for="roundName">የዙሩ ስም *</label><input id="roundName" required maxlength="120" placeholder="ለምሳሌ ፩ኛ ዙር"></div>
 <div class="date-dual"><label for="roundStart">የመጀመሪያ ቀን · Gregorian</label><input id="roundStart" type="date"><label>የኢትዮጵያ ዓ.ም</label><div class="eth-date-row"><select id="roundStartEthYear" aria-label="ዓመት"></select><select id="roundStartEthMonth" aria-label="ወር"></select><select id="roundStartEthDay" aria-label="ቀን"></select></div></div>
 <div class="date-dual"><label for="roundEnd">የምረቃ ቀን · Gregorian</label><input id="roundEnd" type="date"><label>የኢትዮጵያ ዓ.ም</label><div class="eth-date-row"><select id="roundEndEthYear" aria-label="ዓመት"></select><select id="roundEndEthMonth" aria-label="ወር"></select><select id="roundEndEthDay" aria-label="ቀን"></select></div></div>
-<div class="wide"><button id="saveRoundBtn" type="submit">ዙሩን ክፈት</button></div>
+<div><label for="roundStatus">የዙር ሁኔታ</label><select id="roundStatus"><option value="open">ክፍት</option><option value="closed">ዝግ</option></select></div>
+<div class="wide actions"><button id="saveRoundBtn" type="submit">ዙሩን ክፈት</button><button id="cancelRoundEditBtn" type="button">ተመለስ</button></div>
 </form><p id="roundMsg" role="status" aria-live="polite"></p>
 <h2 style="margin-top:20px">የተከፈቱ ዙሮች</h2>
-<div style="overflow-x:auto"><table><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th></tr></thead><tbody id="roundsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
+<div style="overflow-x:auto"><table><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="roundsBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div>
 </div>
 <div id="rosterPanel" class="panel hidden" style="margin-top:22px">
  <div class="top"><div><h2>የዙር ሠልጣኞች</h2><p id="activeRoundLabel" class="muted"></p></div><div class="actions"><button id="backToRoundsBtn" type="button">ወደ ዙሮች ተመለስ</button><button id="refreshRosterBtn" type="button">መረጃ አድስ</button></div></div>
@@ -113,6 +115,14 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <div id="coursesPanel" class="view-panel panel hidden">
 <h2>የሥልጠና ዘርፎችና የውጤት መመዘኛዎች</h2>
 <p class="muted">እያንዳንዱ ዘርፍ የራሱ መመዘኛና የመቶኛ ክብደት አለው። ውጤት ሲመዘገብ እነዚህ መመዘኛዎች በራስ-ሰር ይጫናሉ።</p>
+<div class="panel" style="margin:14px 0;padding:14px">
+<h3>አዲስ ዘርፍ ጨምር</h3>
+<form id="newCourseForm" class="student-form">
+<div><label for="newCourseName">የዘርፍ ስም *</label><input id="newCourseName" required maxlength="120"></div>
+<div class="wide"><label for="newCourseRubric">መመዘኛዎች (አንድ መስመር አንድ፤ ለምሳሌ ቅኝት,15)</label><textarea id="newCourseRubric" rows="4" placeholder="መመዘኛ,ክብደት&#10;ቅኝት,50&#10;ጽሑፍ,50"></textarea></div>
+<div class="wide"><button type="submit" id="createCourseBtn">ዘርፉን ፍጠር</button></div>
+</form><p id="courseMsg" role="status"></p>
+</div>
 <div id="courseRubrics" class="score-grid"><p class="muted">በመጫን ላይ...</p></div>
 </div>
 
@@ -268,7 +278,7 @@ function openRoundRoster(round){
 }
 function updateSelectedRoundSummary(){ /* Round details are shown in the rounds table only. */ }
 $('backToRoundsBtn').addEventListener('click',()=>{$('rosterPanel').classList.add('hidden');$('roundsListView').classList.remove('hidden');$('roundsListView').scrollIntoView({behavior:'smooth',block:'start'});});
-$('toggleRoundFormBtn').addEventListener('click',()=>{const form=$('roundForm');const opening=form.classList.contains('hidden');form.classList.toggle('hidden');$('toggleRoundFormBtn').textContent=opening?'ዝጋ':'ዙር ጨምር';if(opening)form.scrollIntoView({behavior:'smooth',block:'center'});});
+$('toggleRoundFormBtn').addEventListener('click',()=>{const form=$('roundForm');if(form.classList.contains('hidden')){resetRoundEditor();form.classList.remove('hidden');$('toggleRoundFormBtn').textContent='ዝጋ';form.scrollIntoView({behavior:'smooth',block:'center'});}else{form.classList.add('hidden');$('toggleRoundFormBtn').textContent='ዙር ጨምር';}});
 $('rosterRound').addEventListener('change',()=>{updateSelectedRoundSummary();loadRoster();});
 $('rosterSearch').addEventListener('input',()=>{rosterPage=0;renderRoster();});
 $('rosterPrevBtn').addEventListener('click',()=>{rosterPage=Math.max(0,rosterPage-1);renderRoster();});$('rosterNextBtn').addEventListener('click',()=>{rosterPage++;renderRoster();});
@@ -296,25 +306,57 @@ $('enrollCourseStudentsBtn').addEventListener('click',async()=>{
 $('studentEditForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('saveStudentEditBtn');btn.disabled=true;
  const id=$('editStudentId').value;
+ if(!id){message('studentEditMsg','የሠልጣኙ መለያ አልተገኘም።','error');btn.disabled=false;return;}
  const patch={student_number:$('editStudentNumber').value.trim()||null,full_name:$('editStudentName').value.trim(),christian_name:$('editChristianName').value.trim()||null,gender:$('editGender').value||null,phone:$('editPhone').value.trim()||null,title:$('editTitle').value.trim()||null,service:$('editService').value||null,active:$('editActive').value==='true',notes:$('editNotes').value.trim()||null,updated_at:new Date().toISOString()};
  const {error}=await db.from('students').update(patch).eq('id',id).eq('center_id',CENTER_ID);
  if(error){message('studentEditMsg',error.message,'error');btn.disabled=false;return;}
  message('studentEditMsg','የሠልጣኙ መረጃ ተሻሽሏል።','success');btn.disabled=false;await refreshData();await loadRoster();switchView('rosterPanel');
 });
 $('cancelStudentEditBtn').addEventListener('click',()=>switchView('rosterPanel'));
+$('newCourseForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('createCourseBtn');btn.disabled=true;
+ try{
+  const name=$('newCourseName').value.trim(),lines=$('newCourseRubric').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const rubric=lines.map(line=>{const p=line.split(',');return {name:(p[0]||'').trim(),weight:Number((p[1]||'').trim())};});
+  if(!name)throw new Error('የዘርፍ ስም ያስገቡ።');
+  if(!rubric.length||rubric.some(x=>!x.name||!Number.isFinite(x.weight)||x.weight<0||x.weight>100)||Math.abs(rubric.reduce((a,x)=>a+x.weight,0)-100)>0.01)throw new Error('መመዘኛዎቹን በመስመር በመስመር በመሙላት ክብደታቸውን 100% ያድርሱ።');
+  const {error}=await db.from('courses').insert({center_id:CENTER_ID,name,rubric,active:true});if(error)throw error;
+  $('newCourseForm').reset();message('courseMsg','አዲሱ ዘርፍ ተፈጥሯል።','success');await refreshData();
+ }catch(err){message('courseMsg',err.message||'ዘርፉን መፍጠር አልተቻለም።','error');}
+ finally{btn.disabled=false;}
+});
 
 function renderCourseRubrics(){
  const host=$('courseRubrics');host.innerHTML='';
  cachedCourses.forEach(course=>{
   const card=document.createElement('div');card.className='score-item';
-  const title=document.createElement('h3');title.textContent=course.name;title.style.color='var(--blue)';card.appendChild(title);
-  const list=document.createElement('table');list.innerHTML='<thead><tr><th>መመዘኛ</th><th>ክብደት</th></tr></thead>';
-  const body=document.createElement('tbody');let sum=0;
-  (course.rubric||[]).forEach(item=>{sum+=Number(item.weight)||0;const tr=document.createElement('tr');const a=document.createElement('td');a.textContent=item.name;const b=document.createElement('td');b.textContent=(Number(item.weight)||0)+'%';tr.append(a,b);body.appendChild(tr);});
+  const nameLabel=document.createElement('label');nameLabel.textContent='የዘርፍ ስም';
+  const name=document.createElement('input');name.value=course.name||'';name.maxLength=120;
+  card.append(nameLabel,name);
+  const list=document.createElement('table');list.innerHTML='<thead><tr><th>መመዘኛ</th><th>ክብደት %</th><th>እርምጃ</th></tr></thead>';
+  const body=document.createElement('tbody');
+  (course.rubric||[]).forEach(item=>appendRubricRow(body,item.name,item.weight));
   list.appendChild(body);card.appendChild(list);
-  const foot=document.createElement('p');foot.className='muted';foot.textContent='መመዘኛ ጠቅላላ፦ '+sum+'%';card.appendChild(foot);host.appendChild(card);
+  const add=document.createElement('button');add.type='button';add.textContent='መመዘኛ ጨምር';add.addEventListener('click',()=>appendRubricRow(body,'',0));card.appendChild(add);
+  const foot=document.createElement('p');foot.className='muted';foot.textContent='የክብደት ድምር 100% መሆን አለበት።';card.appendChild(foot);
+  const save=document.createElement('button');save.type='button';save.textContent='የዘርፉን ለውጥ አስቀምጥ';
+  save.addEventListener('click',async()=>{
+   const rubric=[...body.querySelectorAll('tr')].map(tr=>({name:tr.querySelector('td:first-child input').value.trim(),weight:Number(tr.querySelector('td:nth-child(2) input').value)}));
+   if(!name.value.trim()||!rubric.length||rubric.some(x=>!x.name||!Number.isFinite(x.weight)||x.weight<0||x.weight>100)||Math.abs(rubric.reduce((a,x)=>a+x.weight,0)-100)>0.01){alert('የዘርፍ ስምና መመዘኛዎችን ያስተካክሉ። ክብደቶች 100% መሆን አለባቸው።');return;}
+   save.disabled=true;
+   const {error}=await db.from('courses').update({name:name.value.trim(),rubric,updated_at:new Date().toISOString()}).eq('id',course.id).eq('center_id',CENTER_ID);
+   save.disabled=false;if(error){alert('ማስቀመጥ አልተሳካም፦ '+error.message);return;}
+   await refreshData();alert('የዘርፉ መረጃ ተሻሽሏል።');
+  });card.appendChild(save);host.appendChild(card);
  });
  if(!cachedCourses.length)host.textContent='የሥልጠና ዘርፍ መረጃ አልተገኘም።';
+}
+function appendRubricRow(body,label,weight){
+ const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td'),c=document.createElement('td');
+ const n=document.createElement('input');n.value=label||'';n.maxLength=120;n.style.minWidth='120px';
+ const w=document.createElement('input');w.type='number';w.min='0';w.max='100';w.step='0.01';w.value=Number(weight)||0;w.style.maxWidth='100px';
+ const del=document.createElement('button');del.type='button';del.textContent='አስወግድ';del.addEventListener('click',()=>tr.remove());
+ a.appendChild(n);b.appendChild(w);c.appendChild(del);tr.append(a,b,c);body.appendChild(tr);
 }
 function populateGradeSelectors(){
  const rs=$('gradeRound'),ss=$('gradeStudent');const oldR=rs.value,oldS=ss.value;
@@ -423,11 +465,11 @@ async function refreshData(){
  (roundList.data||[]).forEach(round=>{const key=round.course_id||'__uncategorized';if(!roundsByCourse.has(key))roundsByCourse.set(key,[]);roundsByCourse.get(key).push(round);});
  const groupedCourses=[...(courseList.data||[])];
  if(roundsByCourse.has('__uncategorized'))groupedCourses.push({id:'__uncategorized',name:'ሌሎች ዘርፎች'});
- if(!groupedCourses.length){const empty=document.createElement('tr');const td=document.createElement('td');td.colSpan=5;td.textContent='የሥልጠና ዘርፍ አልተገኘም።';empty.appendChild(td);$('roundsBody').appendChild(empty);}
+ if(!groupedCourses.length){const empty=document.createElement('tr');const td=document.createElement('td');td.colSpan=6;td.textContent='የሥልጠና ዘርፍ አልተገኘም።';empty.appendChild(td);$('roundsBody').appendChild(empty);}
  groupedCourses.forEach(course=>{
   const groupRounds=roundsByCourse.get(course.id)||[];
   const groupRow=document.createElement('tr');groupRow.style.background='var(--surface, #f4f7fb)';
-  const groupCell=document.createElement('td');groupCell.colSpan=5;groupCell.style.padding='12px';
+  const groupCell=document.createElement('td');groupCell.colSpan=6;groupCell.style.padding='12px';
   const toggle=document.createElement('button');toggle.type='button';toggle.textContent=(groupRow.dataset.open==='true'?'▼ ':'＋ ')+course.name+' ('+groupRounds.length+' ዙሮች)';
   toggle.style.background='transparent';toggle.style.color='var(--blue)';toggle.style.fontWeight='700';toggle.style.width='100%';toggle.style.textAlign='start';toggle.style.padding='6px';
   const children=[];
@@ -436,10 +478,11 @@ async function refreshData(){
     const tr=document.createElement('tr');tr.className='course-round-row hidden';
     const vals=[course.name,formatRoundName(round.name),formatDualDate(round.starts_on),formatDualDate(round.ends_on),round.status==='open'?'ክፍት':round.status==='closed'?'ዝግ':'ተቀምጧል'];
     vals.forEach((value,index)=>{const td=document.createElement('td');if(index===1){const b=document.createElement('button');b.type='button';b.textContent=value;b.style.background='transparent';b.style.color='var(--blue)';b.style.padding='4px 2px';b.style.textDecoration='underline';b.addEventListener('click',()=>openRoundRoster(round));td.appendChild(b);}else td.textContent=value;tr.appendChild(td);});
+  const actionTd=document.createElement('td'),editBtn=document.createElement('button');editBtn.type='button';editBtn.textContent='አስተካክል';editBtn.addEventListener('click',()=>openRoundEdit(round));actionTd.appendChild(editBtn);tr.appendChild(actionTd);
     children.push(tr);
    });
   }else{
-   const tr=document.createElement('tr');tr.className='course-round-row hidden';const td=document.createElement('td');td.colSpan=5;td.textContent='በዚህ ዘርፍ ገና ዙር አልተከፈተም።';td.style.color='var(--muted)';tr.appendChild(td);children.push(tr);
+   const tr=document.createElement('tr');tr.className='course-round-row hidden';const td=document.createElement('td');td.colSpan=6;td.textContent='በዚህ ዘርፍ ገና ዙር አልተከፈተም።';td.style.color='var(--muted)';tr.appendChild(td);children.push(tr);
   }
   toggle.addEventListener('click',()=>{const opening=children.length>0&&children[0].classList.contains('hidden');children.forEach(row=>row.classList.toggle('hidden',!opening));toggle.textContent=(opening?'▼ ':'＋ ')+course.name+' ('+groupRounds.length+' ዙሮች)';});
   groupCell.appendChild(toggle);groupRow.appendChild(groupCell);$('roundsBody').appendChild(groupRow);children.forEach(row=>$('roundsBody').appendChild(row));
@@ -473,12 +516,29 @@ $('resetBtn').addEventListener('click',async()=>{
  message('loginMsg',error?error.message:'የይለፍ ቃል መቀየሪያ ሊንክ ወደ ኢሜይልዎ ተልኳል።',error?'error':'success');
  $('resetBtn').disabled=false;
 });
+function resetRoundEditor(){
+ $('roundForm').reset();$('editRoundId').value='';$('roundStatus').value='open';
+ $('saveRoundBtn').textContent='ዙሩን ክፈት';$('toggleRoundFormBtn').textContent='ዙር ጨምር';
+}
+function openRoundEdit(round){
+ $('editRoundId').value=round.id;$('roundCourse').value=round.course_id||'';
+ $('roundName').value=round.name||'';$('roundStart').value=round.starts_on||'';
+ $('roundEnd').value=round.ends_on||'';$('roundStatus').value=round.status==='closed'?'closed':'open';
+ $('saveRoundBtn').textContent='ለውጡን አስቀምጥ';$('toggleRoundFormBtn').textContent='የዙር መረጃ';
+ $('roundForm').classList.remove('hidden');$('roundForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('cancelRoundEditBtn').addEventListener('click',()=>{resetRoundEditor();$('roundForm').classList.add('hidden');});
 $('roundForm').addEventListener('submit',async e=>{
- e.preventDefault(); const btn=$('saveRoundBtn');btn.disabled=true;message('roundMsg','ዙሩን በመክፈት ላይ...');
- const start=$('roundStart').value||null,end=$('roundEnd').value||null;
+ e.preventDefault();const btn=$('saveRoundBtn');btn.disabled=true;message('roundMsg','መረጃውን በማስቀመጥ ላይ...');
+ const start=$('roundStart').value||null,end=$('roundEnd').value||null,id=$('editRoundId').value;
  if(start&&end&&end<start){message('roundMsg','የመጨረሻ ቀን ከመጀመሪያ ቀን በፊት መሆን አይችልም።','error');btn.disabled=false;return;}
- try{const {error}=await db.from('rounds').insert({center_id:CENTER_ID,course_id:$('roundCourse').value,name:$('roundName').value.trim(),starts_on:start,ends_on:end,status:'open'});if(error)throw error;$('roundForm').reset();$('roundForm').classList.add('hidden');$('toggleRoundFormBtn').textContent='ዙር ጨምር';message('roundMsg','ዙሩ በተሳካ ሁኔታ ተከፍቷል።','success');await refreshData();}
- catch(err){message('roundMsg',err.message||'ዙሩን መክፈት አልተቻለም።','error');}
+ try{
+  const record={course_id:$('roundCourse').value,name:$('roundName').value.trim(),starts_on:start,ends_on:end,status:$('roundStatus').value};
+  const result=id?await db.from('rounds').update(record).eq('id',id).eq('center_id',CENTER_ID):await db.from('rounds').insert({center_id:CENTER_ID,...record});
+  if(result.error)throw result.error;
+  resetRoundEditor();$('roundForm').classList.add('hidden');
+  message('roundMsg',id?'የዙሩ መረጃ ተሻሽሏል።':'ዙሩ በተሳካ ሁኔታ ተከፍቷል።','success');await refreshData();
+ }catch(err){message('roundMsg',err.message||'መረጃውን ማስቀመጥ አልተቻለም።','error');}
  finally{btn.disabled=false;}
 });
 $('studentForm').addEventListener('submit',async e=>{

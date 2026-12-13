@@ -418,8 +418,32 @@ async function refreshData(){
  $('courseCount').textContent=c.count??0;
  const courseSelect=$('roundCourse'); const oldCourse=courseSelect.value; courseSelect.innerHTML='<option value="">ዘርፍ ይምረጡ</option>';
  courseList.data.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;courseSelect.appendChild(o)}); if(oldCourse) courseSelect.value=oldCourse;
- $('roundsBody').innerHTML=''; if(!roundList.data.length){$('roundsBody').innerHTML='<tr><td colspan="6">ገና ዙር አልተከፈተም።</td></tr>';}
- roundList.data.forEach(x=>{const tr=document.createElement('tr');const values=[x.courses?.name||'—',formatRoundName(x.name),formatDualDate(x.starts_on),formatDualDate(x.ends_on),x.status==='open'?'ክፍት':x.status==='closed'?'ዝግ':'ተቀምጧል'];values.forEach((t,i)=>{const td=document.createElement('td');if(i===1){const b=document.createElement('button');b.type='button';b.textContent=t;b.style.background='transparent';b.style.color='var(--blue)';b.style.padding='4px 2px';b.style.textDecoration='underline';b.addEventListener('click',()=>openRoundRoster(x));td.appendChild(b);}else td.textContent=t;tr.appendChild(td)});$('roundsBody').appendChild(tr)});
+ $('roundsBody').innerHTML='';
+ const roundsByCourse=new Map();
+ (roundList.data||[]).forEach(round=>{const key=round.course_id||'__uncategorized';if(!roundsByCourse.has(key))roundsByCourse.set(key,[]);roundsByCourse.get(key).push(round);});
+ const groupedCourses=[...(courseList.data||[])];
+ if(roundsByCourse.has('__uncategorized'))groupedCourses.push({id:'__uncategorized',name:'ሌሎች ዘርፎች'});
+ if(!groupedCourses.length){const empty=document.createElement('tr');const td=document.createElement('td');td.colSpan=5;td.textContent='የሥልጠና ዘርፍ አልተገኘም።';empty.appendChild(td);$('roundsBody').appendChild(empty);}
+ groupedCourses.forEach(course=>{
+  const groupRounds=roundsByCourse.get(course.id)||[];
+  const groupRow=document.createElement('tr');groupRow.style.background='var(--surface, #f4f7fb)';
+  const groupCell=document.createElement('td');groupCell.colSpan=5;groupCell.style.padding='12px';
+  const toggle=document.createElement('button');toggle.type='button';toggle.textContent=(groupRow.dataset.open==='true'?'▼ ':'＋ ')+course.name+' ('+groupRounds.length+' ዙሮች)';
+  toggle.style.background='transparent';toggle.style.color='var(--blue)';toggle.style.fontWeight='700';toggle.style.width='100%';toggle.style.textAlign='start';toggle.style.padding='6px';
+  const children=[];
+  if(groupRounds.length){
+   groupRounds.forEach(round=>{
+    const tr=document.createElement('tr');tr.className='course-round-row hidden';
+    const vals=[course.name,formatRoundName(round.name),formatDualDate(round.starts_on),formatDualDate(round.ends_on),round.status==='open'?'ክፍት':round.status==='closed'?'ዝግ':'ተቀምጧል'];
+    vals.forEach((value,index)=>{const td=document.createElement('td');if(index===1){const b=document.createElement('button');b.type='button';b.textContent=value;b.style.background='transparent';b.style.color='var(--blue)';b.style.padding='4px 2px';b.style.textDecoration='underline';b.addEventListener('click',()=>openRoundRoster(round));td.appendChild(b);}else td.textContent=value;tr.appendChild(td);});
+    children.push(tr);
+   });
+  }else{
+   const tr=document.createElement('tr');tr.className='course-round-row hidden';const td=document.createElement('td');td.colSpan=5;td.textContent='በዚህ ዘርፍ ገና ዙር አልተከፈተም።';td.style.color='var(--muted)';tr.appendChild(td);children.push(tr);
+  }
+  toggle.addEventListener('click',()=>{const opening=children.length>0&&children[0].classList.contains('hidden');children.forEach(row=>row.classList.toggle('hidden',!opening));toggle.textContent=(opening?'▼ ':'＋ ')+course.name+' ('+groupRounds.length+' ዙሮች)';});
+  groupCell.appendChild(toggle);groupRow.appendChild(groupCell);$('roundsBody').appendChild(groupRow);children.forEach(row=>$('roundsBody').appendChild(row));
+ });
  cachedCourses=courseList.data||[]; cachedRounds=roundList.data||[]; cachedStudents=s.data||[];
  renderCourseRubrics(); populateGradeSelectors(); updateSelectedRoundSummary(); await loadRoster(); await loadResults();
  message('dataMsg','የተማሪዎች ዝርዝር ተጭኗል።','success');

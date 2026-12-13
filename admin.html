@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ዋይዜማ | የአስተዳዳሪ መግቢያ</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Noto+Serif+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#073763;--gold:#d4af37;--paper:#fbf7ed;--ink:#243447}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans Ethiopic',sans-serif}
@@ -35,6 +35,16 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 @keyframes welcomeRule{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 @keyframes welcomeGlow{from{text-shadow:0 0 5px #e5c45b55;transform:scale(.96)}to{text-shadow:0 0 25px #e5c45bcc;transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){#welcomeIntro,.welcome-inner,.welcome-mark,.welcome-title,.welcome-rule,.welcome-sub{animation:none;transition:none}.welcome-sub{opacity:1}}
+
+/* WAIZEMA motto: Noto Serif Ethiopic, heritage-inspired gold and blue */
+.dashboard-heading{position:relative;overflow:hidden;border:1px solid #e8d9a6;background:linear-gradient(115deg,#fff 0%,#fffdf7 58%,#f8f0d8 100%);align-items:center;gap:16px}
+.dashboard-heading:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(180deg,#d4af37,#f3df9a,#d4af37)}
+.dashboard-heading h2{font-family:"Noto Serif Ethiopic",serif;font-weight:700;letter-spacing:.01em;margin-bottom:8px}
+.dashboard-motto{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:2px 0 9px;max-width:620px}
+.dashboard-motto p{margin:0;text-align:center;color:#8a6815;font-family:"Noto Serif Ethiopic",serif;font-size:clamp(1rem,2.7vw,1.28rem);font-weight:600;line-height:1.8;letter-spacing:.025em;text-shadow:0 1px 0 #fff}
+.motto-rule{display:block;width:clamp(18px,5vw,54px);height:1px;background:linear-gradient(90deg,transparent,#c49a32);flex:0 0 auto}
+.motto-rule:last-child{background:linear-gradient(90deg,#c49a32,transparent)}
+@media(max-width:600px){.dashboard-heading{align-items:stretch}.dashboard-motto{gap:6px}.dashboard-motto p{font-size:1rem}}
 </style>
 </head>
 <body>
@@ -62,7 +72,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 </form>
 </section>
 <section id="dashboard">
-<div class="panel top"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div id="welcome" class="muted"></div></div><button id="logoutBtn">መረጃ አድስ</button></div>
+<div class="panel top dashboard-heading"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div class="dashboard-motto"><span class="motto-rule"></span><p>ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</p><span class="motto-rule"></span></div><div id="welcome" class="muted"></div></div><button id="logoutBtn">መረጃ አድስ</button></div>
 <nav class="main-nav" aria-label="ዋና ምናሌ"><button type="button" class="active" data-view="homePanel">ዳሽቦርድ</button><button type="button" data-view="studentsPanel">ሠልጣኞች</button><button type="button" data-view="coursesPanel">ዘርፎችና መመዘኛ</button><button type="button" data-view="roundsPanel">ዙሮችና የዙር ሠልጣኞች</button></nav>
 <div id="homePanel" class="view-panel"><div class="stats">
 <div class="stat">ጠቅላላ ተማሪዎች<strong id="studentCount">—</strong></div>

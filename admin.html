@@ -165,7 +165,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 </div>
 <div id="resultsPanel" class="view-panel panel hidden">
 <div class="top"><h2>የሠልጣኞች ውጤት ሠንጠረዥ</h2><button id="refreshResultsBtn" type="button">አድስ</button></div>
-<div class="table-wrap"><table><thead><tr><th>ተ.ቁ</th><th>ሠልጣኝ</th><th>የሥልጠና ዘርፍ</th><th>ዙር</th><th>ጠቅላላ /100</th><th>ሁኔታ</th><th>ቀን</th></tr></thead><tbody id="resultsBody"><tr><td colspan="7">በመጫን ላይ...</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>ተ.ቁ</th><th>ሠልጣኝ</th><th>የሥልጠና ዘርፍ</th><th>ዙር</th><th>ጠቅላላ /100</th><th>ሁኔታ</th><th>ቀን</th><th>እርምጃ</th></tr></thead><tbody id="resultsBody"><tr><td colspan="7">በመጫን ላይ...</td></tr></tbody></table></div>
 <p id="resultsMsg" class="muted"></p>
 </div>
 </section>
@@ -238,8 +238,9 @@ function renderRoster(){
   const gradeStatus=document.createElement('td');gradeStatus.textContent=a?.status||'ውጤት የለም';tr.appendChild(gradeStatus);
   const action=document.createElement('td'),wrap=document.createElement('div');wrap.className='roster-actions';
   const edit=document.createElement('button');edit.type='button';edit.textContent='መረጃ አስተካክል';edit.addEventListener('click',()=>openStudentEdit(s));
+  const editEnroll=document.createElement('button');editEnroll.type='button';editEnroll.textContent='የዙር ማስታወሻ';editEnroll.addEventListener('click',async()=>{const note=prompt('የዚህ ዙር ማስታወሻ፦',e.notes||'');if(note===null)return;const {error}=await db.from('round_enrollments').update({notes:note.trim()||null,updated_at:new Date().toISOString()}).eq('id',e.id).eq('center_id',CENTER_ID);if(error){message('rosterMsg',error.message,'error');return;}message('rosterMsg','የዙር ማስታወሻ ተሻሽሏል።','success');await loadRoster();});
   const grade=document.createElement('button');grade.type='button';grade.textContent=a?'ውጤት አስተካክል':'ውጤት መዝግብ';grade.addEventListener('click',()=>{switchView('gradingPanel');$('gradeRound').value=$('rosterRound').value;$('gradeStudent').value=s.id;loadExistingAssessment();});
-  wrap.append(edit,grade);action.appendChild(wrap);tr.appendChild(action);body.appendChild(tr);
+  wrap.append(edit,editEnroll,grade);action.appendChild(wrap);tr.appendChild(action);body.appendChild(tr);
   const detailTr=document.createElement('tr');detailTr.className='hidden';const detailTd=document.createElement('td');detailTd.colSpan=14;detailTd.style.background='var(--surface, #f7f9fc)';detailTd.style.padding='14px';
   const round=cachedRounds.find(x=>x.id===$('rosterRound').value),course=cachedCourses.find(x=>x.id===round?.course_id),rubric=course?.rubric||[];
   const heading=document.createElement('h3');heading.textContent='የዘርፍ መመዘኛዎችና የሠልጣኙ ውጤት';heading.style.margin='0 0 10px';detailTd.appendChild(heading);
@@ -262,10 +263,16 @@ async function updateEnrollment(id,status){
  const {error}=await db.from('round_enrollments').update({status,updated_at:new Date().toISOString()}).eq('id',id);
  if(error){message('rosterMsg',error.message,'error');return;}message('rosterMsg','የምዝገባ ሁኔታ ተሻሽሏል።','success');await loadRoster();
 }
+function fillCourseSelect(selectId){
+ const el=$(selectId);if(!el)return;const keep=el.value;el.innerHTML='<option value="">ይምረጡ</option>';
+ cachedCourses.forEach(course=>{const o=document.createElement('option');o.value=course.name;o.textContent=course.name;el.appendChild(o);});
+ if(keep)el.value=keep;
+}
 function openStudentEdit(s){
  $('editStudentId').value=s.id;$('editStudentNumber').value=s.student_number||'';$('editStudentName').value=s.full_name||'';
  $('editChristianName').value=s.christian_name||'';$('editGender').value=s.gender||'';$('editPhone').value=s.phone||'';
  $('editTitle').value=s.title||'';$('editService').value=s.service||'';$('editActive').value=String(s.active!==false);$('editNotes').value=s.notes||'';
+ fillCourseSelect('editService');if(s.service&&!Array.from($('editService').options).some(o=>o.value===s.service)){const o=document.createElement('option');o.value=s.service;o.textContent=s.service;$('editService').appendChild(o);}$('editService').value=s.service||'';
  switchView('studentEditPanel');
 }
 function formatRoundName(name){return String(name||'').replace(/^([1-9])ኛ/,(_,n)=>['','፩','፪','፫','፬','፭','፮','፯','፰','፱'][Number(n)]+'ኛ').replace(/^([1-9])ኛ/,(_,n)=>n+'ኛ');}
@@ -402,16 +409,17 @@ async function loadExistingAssessment(){
  $('gradeMsg').textContent=data?'የቀድሞ ውጤት ተጭኗል፤ ማሻሻል ይችላሉ。':'አዲስ ውጤት እየተመዘገበ ነው።';
 }
 async function loadResults(){
- const body=$('resultsBody');if(!body)return;body.innerHTML='<tr><td colspan="7">በመጫን ላይ...</td></tr>';
- const {data,error}=await db.from('assessments').select('id,total,status,created_at,students(full_name,student_number),rounds(name,courses(name))').eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(500);
+ const body=$('resultsBody');if(!body)return;body.innerHTML='<tr><td colspan="8">በመጫን ላይ...</td></tr>';
+ const {data,error}=await db.from('assessments').select('id,student_id,round_id,total,status,created_at,students(full_name,student_number),rounds(name,courses(name))').eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(500);
  if(error){body.innerHTML='<tr><td colspan="7">ውጤቶችን ማምጣት አልተቻለም።</td></tr>';message('resultsMsg',error.message,'error');return;}
  body.innerHTML='';
- if(!data?.length){body.innerHTML='<tr><td colspan="7">ገና ውጤት አልተመዘገበም።</td></tr>';message('resultsMsg','0 ውጤት');return;}
+ if(!data?.length){body.innerHTML='<tr><td colspan="8">ገና ውጤት አልተመዘገበም።</td></tr>';message('resultsMsg','0 ውጤት');return;}
  data.forEach((x,i)=>{
   const tr=document.createElement('tr');
   const date=x.created_at?new Date(x.created_at).toLocaleDateString('am-ET'):'—';
   const vals=[i+1,x.students?.full_name||'—',x.rounds?.courses?.name||'—',x.rounds?.name||'—',Number(x.total||0).toFixed(2),x.status||'—',date];
-  vals.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);
+  vals.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+  const action=document.createElement('td'),edit=document.createElement('button');edit.type='button';edit.textContent='ውጤት አስተካክል';edit.addEventListener('click',()=>{switchView('gradingPanel');$('gradeRound').value=x.round_id;$('gradeStudent').value=x.student_id;loadExistingAssessment();});action.appendChild(edit);tr.appendChild(action);body.appendChild(tr);
  });
  message('resultsMsg',data.length+' የውጤት መዝገቦች ታይተዋል።','success');
 }
@@ -460,6 +468,7 @@ async function refreshData(){
  $('courseCount').textContent=c.count??0;
  const courseSelect=$('roundCourse'); const oldCourse=courseSelect.value; courseSelect.innerHTML='<option value="">ዘርፍ ይምረጡ</option>';
  courseList.data.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;courseSelect.appendChild(o)}); if(oldCourse) courseSelect.value=oldCourse;
+ ['studentService','editService'].forEach(id=>{const el=$(id);if(!el)return;const keep=el.value;el.innerHTML='<option value="">ይምረጡ</option>';courseList.data.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;el.appendChild(o);});if(keep)el.value=keep;});
  $('roundsBody').innerHTML='';
  const roundsByCourse=new Map();
  (roundList.data||[]).forEach(round=>{const key=round.course_id||'__uncategorized';if(!roundsByCourse.has(key))roundsByCourse.set(key,[]);roundsByCourse.get(key).push(round);});

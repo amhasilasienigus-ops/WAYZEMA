@@ -61,10 +61,9 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 2
 </div>
 <div id="activateBox" class="hidden">
 <h2>የተማሪ መለያ ይክፈቱ</h2>
-<p class="note">በማዕከሉ የተመዘገበውን ስልክና የተማሪ ቁጥር በማረጋገጥ የግል PIN ይፍጠሩ። የተማሪ ቁጥር ካልተሰጣችሁ ከማዕከሉ ያግኙ።</p>
+<p class="note">በማዕከሉ የተመዘገበውን ስልክ ቁጥር ብቻ ያስገቡና የግል 6 አሃዝ PIN ይፍጠሩ። የራስዎን ስልክ ቁጥር ብቻ ይጠቀሙ።</p>
 <form id="activateForm">
 <label for="activatePhone">የተመዘገበ ስልክ ቁጥር</label><input id="activatePhone" type="tel" inputmode="tel" required>
-<label for="activateNumber">የተማሪ ቁጥር</label><input id="activateNumber" maxlength="40" required>
 <label for="newPin">አዲስ PIN (6 አሃዝ)</label><input id="newPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
 <label for="confirmPin">PIN እንደገና ያስገቡ</label><input id="confirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
 <div class="actions"><button id="activateBtn" type="submit">መለያዬን ክፈት</button><button id="showLogin" type="button" class="secondary">ወደ መግቢያ ተመለስ</button></div>
@@ -156,7 +155,7 @@ $('activateForm').addEventListener('submit',async e=>{
  if(!/^[0-9]{6}$/.test(pin)){setMsg('activateMsg','PIN 6 አሃዝ መሆን አለበት።','error');return;}
  const btn=$('activateBtn');btn.disabled=true;setMsg('activateMsg','መለያዎን በማረጋገጥ ላይ...');
  try{
-  const {data,error}=await db.rpc('waizema_student_activate',{p_phone:$('activatePhone').value.trim(),p_student_number:$('activateNumber').value.trim(),p_pin:pin});
+  const {data,error}=await db.rpc('waizema_student_activate',{p_phone:$('activatePhone').value.trim(),p_pin:pin});
   if(error)throw error;
   setMsg('activateMsg',data?.message||'ሂደቱ አልተሳካም።',data?.ok?'success':'error');
   if(data?.ok){$('loginPhone').value=$('activatePhone').value.trim();$('loginPin').value='';showLogin();setMsg('loginMsg','መለያዎ ተከፍቷል። አሁን በስልክና PIN ይግቡ።','success');$('activateForm').reset();}

@@ -250,11 +250,23 @@ function renderRoster(){
   const total=document.createElement('td');total.textContent=a?Number(a.total).toFixed(2):'—';tr.appendChild(total);
   const gradeStatus=document.createElement('td');gradeStatus.textContent=a?.status||'ውጤት የለም';tr.appendChild(gradeStatus);
   const action=document.createElement('td'),wrap=document.createElement('div');wrap.className='roster-actions';
+  const activation=document.createElement('button');activation.type='button';activation.textContent='የመግቢያ ኮድ ፍጠር';activation.addEventListener('click',async()=>{
+   if(!s.phone){message('rosterMsg','ለዚህ ተማሪ የስልክ ቁጥር አልተመዘገበም።','error');return;}
+   if(!confirm((s.full_name||'ተማሪው')+' የአንድ ጊዜ የመለያ ኮድ እንዲፈጠር ይፈልጋሉ? ያልተጠቀመ የቀድሞ ኮድ ይሰረዛል።'))return;
+   activation.disabled=true;message('rosterMsg','የግል የማግበሪያ ኮድ በመፍጠር ላይ...');
+   try{
+    const {data,error}=await db.rpc('waizema_admin_issue_student_activation_code',{p_student_id:s.id});
+    if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ኮድ መፍጠር አልተሳካም።');
+    prompt('ለ '+(data.student_name||s.full_name)+' የተፈጠረው የአንድ ጊዜ ኮድ፦\\nለተማሪው በግል ብቻ ያስረክቡ። 7 ቀን ውስጥ አንድ ጊዜ ብቻ ይሠራል።',data.code);
+    message('rosterMsg','የ '+(data.student_name||s.full_name)+' ኮድ ተፈጥሯል። ለተማሪው በግል ያስረክቡ።','success');
+   }catch(err){message('rosterMsg',err.message||'ኮድ መፍጠር አልተሳካም።','error');}
+   finally{activation.disabled=false;}
+  });
   const edit=document.createElement('button');edit.type='button';edit.textContent='መረጃ አስተካክል';edit.addEventListener('click',()=>openStudentEdit(s,e));
   const editEnroll=document.createElement('button');editEnroll.type='button';editEnroll.textContent='የዙር ማስታወሻ';editEnroll.addEventListener('click',async()=>{const note=prompt('የዚህ ዙር ማስታወሻ፦',e.notes||'');if(note===null)return;const {error}=await db.from('round_enrollments').update({notes:note.trim()||null,updated_at:new Date().toISOString()}).eq('id',e.id).eq('center_id',CENTER_ID);if(error){message('rosterMsg',error.message,'error');return;}message('rosterMsg','የዙር ማስታወሻ ተሻሽሏል።','success');await loadRoster();});
   const grade=document.createElement('button');grade.type='button';grade.textContent=a?'ውጤት አስተካክል':'ውጤት መዝግብ';grade.addEventListener('click',()=>{switchView('gradingPanel');$('gradeRound').value=$('rosterRound').value;$('gradeStudent').value=s.id;loadExistingAssessment();});
   const del=document.createElement('button');del.type='button';del.textContent='ምዝገባውን ሰርዝ';del.style.background='#fff0ef';del.style.color='#a12622';del.addEventListener('click',async()=>{if(!confirm('የዚህን ሠልጣኝ የዚህ ዙር ምዝገባ ለመሰረዝ እርግጠኛ ነዎት? የተማሪው ዋና መረጃ አይሰረዝም።'))return;const {count,error}=await db.from('assessments').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('student_id',s.id).eq('round_id',$('rosterRound').value);if(error){message('rosterMsg',error.message,'error');return;}if(count){message('rosterMsg','ውጤት የተመዘገበለት ስለሆነ ምዝገባውን በቀጥታ መሰረዝ አይቻልም። የውጤት ታሪኩን ለመጠበቅ ይህ ተጠብቋል።','error');return;}const {error:delError}=await db.from('round_enrollments').delete().eq('id',e.id).eq('center_id',CENTER_ID);if(delError){message('rosterMsg',delError.message,'error');return;}message('rosterMsg','የዙር ምዝገባው ተሰርዟል፤ የተማሪው ዋና መረጃ ተጠብቋል።','success');await loadRoster();});
-  wrap.append(edit,editEnroll,grade,del);action.appendChild(wrap);tr.appendChild(action);body.appendChild(tr);
+  wrap.append(activation,edit,editEnroll,grade,del);action.appendChild(wrap);tr.appendChild(action);body.appendChild(tr);
   const detailTr=document.createElement('tr');detailTr.className='hidden';const detailTd=document.createElement('td');detailTd.colSpan=14;detailTd.style.background='var(--surface, #f7f9fc)';detailTd.style.padding='14px';
   const round=cachedRounds.find(x=>x.id===$('rosterRound').value),course=cachedCourses.find(x=>x.id===round?.course_id),rubric=course?.rubric||[];
   const heading=document.createElement('h3');heading.textContent='የዘርፍ መመዘኛዎችና የሠልጣኙ ውጤት';heading.style.margin='0 0 10px';detailTd.appendChild(heading);

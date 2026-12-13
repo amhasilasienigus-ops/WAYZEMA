@@ -121,7 +121,7 @@ function renderPortal(data){
   const status=make('span','pill '+(r.total===null||r.total===undefined?'pending':''),r.total===null||r.total===undefined?'ውጤት በመጠባበቅ ላይ':(r.assessment_status||'ውጤት ተመዝግቧል'));
   top.append(left,status);card.appendChild(top);
   card.appendChild(make('p','meta','የሥልጠና ጊዜ፡ '+dateLabel(r.starts_on)+' – '+dateLabel(r.ends_on)+'  ·  የዙር ሁኔታ፡ '+(r.round_status==='open'?'ክፍት':'ዝግ')));
-  const enrollmentLabel=({'ተመዝግቧል':'በመማር ላይ','ንቁ':'በመማር ላይ','ተቋርጧል':'አቋርጧል','ተመርቋል':'ተመርቋል'})[r.enrollment_status]||r.enrollment_status||'ሁኔታ አልተገለጸም';
+  const enrollmentLabel=({'ተመዝግቧል':'በመማር ላይ','ንቁ':'በመማር ላይ','ተቋርጧል':'አቋርጧል','ተመርቋል':'ተመርቋል','ተዛውሯል':'ወደ ሌላ ዙር ተዛውሯል'})[r.enrollment_status]||r.enrollment_status||'ሁኔታ አልተገለጸም';
   card.appendChild(make('p','pill '+(r.enrollment_status==='ተቋርጧል'?'pending':''),'የተማሪ ሁኔታ፡ '+enrollmentLabel));
   if(r.total!==null&&r.total!==undefined)card.appendChild(make('p','score-total','ጠቅላላ ውጤት፡ '+Number(r.total).toFixed(2)+' / 100'));
   if(Array.isArray(r.rubric)&&r.rubric.length){

@@ -89,6 +89,16 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 2
 <p class="note">እዚህ የሚታየው የእርስዎ የግል መረጃና ውጤት ብቻ ነው።</p>
 <div id="records"><p class="note">መረጃዎች በመጫን ላይ...</p></div>
 </div>
+<div class="panel">
+<h2>ለሌላ ሥልጠና ይመዝገቡ</h2>
+<p class="note">ክፍት የሆኑና እስካሁን ያልተመዘገቡባቸው ዙሮች እዚህ ይታያሉ።</p>
+<form id="trainingForm"><label for="trainingRound">የሥልጠና ዘርፍና ዙር</label><select id="trainingRound" required style="width:100%;padding:13px;border:1px solid #cfd6df;border-radius:9px;font:inherit;background:#fff"><option value="">ዙር በመጫን ላይ...</option></select><div class="actions"><button id="trainingBtn" type="submit">ለሥልጠናው ተመዝገብ</button></div><p id="trainingMsg" class="msg" role="status"></p></form>
+</div>
+<div class="panel">
+<h2>አስተያየትና ጥያቄ ያስተላልፉ</h2>
+<p class="note">ስለ ሥልጠናው፣ ስለ መመዘኛዎች ወይም ስለ ማዕከሉ ያለዎትን ሐሳብ ይጻፉ።</p>
+<form id="feedbackForm"><label for="feedbackMessage">አስተያየትዎ</label><textarea id="feedbackMessage" rows="5" maxlength="3000" required placeholder="አስተያየትዎን እዚህ ይጻፉ..." style="width:100%;padding:13px;border:1px solid #cfd6df;border-radius:9px;font:inherit;resize:vertical"></textarea><div class="actions"><button id="feedbackBtn" type="submit">አስተያየት ላክ</button></div><p id="feedbackMsg" class="msg" role="status"></p></form>
+</div>
 </section>
 </main>
 <footer>ዋይዜማ · ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</footer>
@@ -148,7 +158,7 @@ function renderPortal(data){
 async function loadWithToken(token){
  const {data,error}=await db.rpc('waizema_student_portal_data',{p_token:token});
  if(error||!data?.ok){sessionStorage.removeItem('waizema_student_token');$('portal').classList.add('hidden');$('authPanel').classList.remove('hidden');showLogin();if(error)setMsg('loginMsg','መረጃውን ማምጣት አልተቻለም። '+error.message,'error');return false;}
- renderPortal(data);return true;
+ renderPortal(data);await loadTrainingOptions(token);return true;
 }
 $('showActivate').addEventListener('click',showActivate);
 $('showLogin').addEventListener('click',showLogin);
@@ -176,6 +186,33 @@ $('loginForm').addEventListener('submit',async e=>{
  }catch(err){setMsg('loginMsg',err.message||'መግባት አልተቻለም።','error');}
  finally{btn.disabled=false;}
 });
+
+async function loadTrainingOptions(token){
+ const select=$('trainingRound');select.innerHTML='<option value="">በመጫን ላይ...</option>';
+ const {data,error}=await db.rpc('waizema_student_training_options',{p_token:token});
+ if(error||!data?.ok){select.innerHTML='<option value="">የሥልጠና ዝርዝር ማምጣት አልተቻለም</option>';setMsg('trainingMsg',error?.message||data?.message||'መረጃ አልተገኘም።','error');return;}
+ const options=Array.isArray(data.options)?data.options:[];
+ select.innerHTML='<option value="">ዘርፍና ዙር ይምረጡ</option>';
+ options.forEach(o=>{const opt=document.createElement('option');opt.value=o.round_id;opt.textContent=o.course_name+' · '+o.round_name+(o.starts_on?' · '+dateLabel(o.starts_on):'');select.appendChild(opt);});
+ if(!options.length){select.innerHTML='<option value="">አሁን ለምዝገባ የተከፈተ አዲስ ዙር የለም</option>';setMsg('trainingMsg','አሁን ለምዝገባ የተከፈተ ሌላ ዙር የለም።');}
+}
+$('trainingForm').addEventListener('submit',async e=>{
+ e.preventDefault();const token=sessionStorage.getItem('waizema_student_token'),roundId=$('trainingRound').value;
+ if(!token||!roundId){setMsg('trainingMsg','እባክዎ ዙር ይምረጡ።','error');return;}
+ const btn=$('trainingBtn');btn.disabled=true;setMsg('trainingMsg','ምዝገባውን በማስቀመጥ ላይ...');
+ try{const {data,error}=await db.rpc('waizema_student_register_training',{p_token:token,p_round_id:roundId});if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ምዝገባው አልተሳካም።');setMsg('trainingMsg',data.message,'success');await loadWithToken(token);}
+ catch(err){setMsg('trainingMsg',err.message||'ምዝገባው አልተሳካም።','error');}
+ finally{btn.disabled=false;}
+});
+$('feedbackForm').addEventListener('submit',async e=>{
+ e.preventDefault();const token=sessionStorage.getItem('waizema_student_token'),msg=$('feedbackMessage').value.trim();
+ if(!token){setMsg('feedbackMsg','እንደገና ይግቡ።','error');return;}
+ const btn=$('feedbackBtn');btn.disabled=true;setMsg('feedbackMsg','አስተያየቱን በመላክ ላይ...');
+ try{const {data,error}=await db.rpc('waizema_student_send_feedback',{p_token:token,p_message:msg});if(error)throw error;if(!data?.ok)throw new Error(data?.message||'መላክ አልተሳካም።');$('feedbackForm').reset();setMsg('feedbackMsg',data.message,'success');}
+ catch(err){setMsg('feedbackMsg',err.message||'አስተያየቱን መላክ አልተቻለም።','error');}
+ finally{btn.disabled=false;}
+});
+
 $('logoutBtn').addEventListener('click',async()=>{
  const token=sessionStorage.getItem('waizema_student_token');
  if(token){try{await db.rpc('waizema_student_logout',{p_token:token});}catch(e){}}

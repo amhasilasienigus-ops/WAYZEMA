@@ -73,12 +73,13 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 </section>
 <section id="dashboard">
 <div class="panel top dashboard-heading"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div class="dashboard-motto"><span class="motto-rule"></span><p>ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</p><span class="motto-rule"></span></div><div id="welcome" class="muted"></div></div><button id="logoutBtn">መረጃ አድስ</button></div>
-<nav class="main-nav" aria-label="ዋና ምናሌ"><button type="button" class="active" data-view="homePanel">ዳሽቦርድ</button><button type="button" data-view="studentsPanel">ሠልጣኞች</button><button type="button" data-view="coursesPanel">ዘርፎችና መመዘኛ</button><button type="button" data-view="roundsPanel">ዙሮችና የዙር ሠልጣኞች</button></nav>
+<nav class="main-nav" aria-label="ዋና ምናሌ"><button type="button" class="active" data-view="homePanel">ዳሽቦርድ</button><button type="button" data-view="feedbackPanel">የተማሪ አስተያየቶች</button><button type="button" data-view="studentsPanel">ሠልጣኞች</button><button type="button" data-view="coursesPanel">ዘርፎችና መመዘኛ</button><button type="button" data-view="roundsPanel">ዙሮችና የዙር ሠልጣኞች</button></nav>
 <div id="homePanel" class="view-panel"><div class="stats">
 <div class="stat">ጠቅላላ ተማሪዎች<strong id="studentCount">—</strong></div>
 <div class="stat">ንቁ ዙሮች<strong id="roundCount">—</strong></div>
 <div class="stat">የሥልጠና ዘርፎች<strong id="courseCount">—</strong></div>
 </div></div>
+<div id="feedbackPanel" class="view-panel panel hidden"><div class="top"><div><h2>ከተማሪዎች የደረሱ አስተያየቶች</h2><p class="muted">በተማሪ ገጽ የተላኩ አስተያየቶችና ጥያቄዎች።</p></div><button id="refreshFeedbackBtn" type="button">አድስ</button></div><p id="feedbackAdminMsg" class="muted" role="status"></p><div class="table-wrap"><table><thead><tr><th>ቀን</th><th>ተማሪ</th><th>ስልክ</th><th>አስተያየት</th></tr></thead><tbody id="feedbackAdminBody"><tr><td colspan="4">በመጫን ላይ...</td></tr></tbody></table></div></div>
 <div id="studentsPanel" class="view-panel panel hidden">
 <h2>አዲስ ተማሪ መመዝገቢያ</h2>
 <form id="studentForm" class="student-form">
@@ -468,6 +469,14 @@ $('gradeForm').addEventListener('submit',async e=>{
 });
 $('refreshResultsBtn').addEventListener('click',loadResults);
 
+async function loadFeedback(){
+ const body=$('feedbackAdminBody');if(!body)return;body.innerHTML='<tr><td colspan="4">በመጫን ላይ...</td></tr>';
+ const {data,error}=await db.from('student_feedback').select('id,student_id,message,created_at').eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(200);
+ if(error){body.innerHTML='<tr><td colspan="4">መረጃውን ማምጣት አልተቻለም።</td></tr>';message('feedbackAdminMsg',error.message,'error');return;}
+ body.innerHTML='';if(!data?.length){body.innerHTML='<tr><td colspan="4">ገና አስተያየት አልደረሰም።</td></tr>';message('feedbackAdminMsg','0 አስተያየቶች');return;}
+ const students=new Map(cachedStudents.map(s=>[s.id,s]));data.forEach(item=>{const tr=document.createElement('tr'),student=students.get(item.student_id)||{};[new Date(item.created_at).toLocaleString('am-ET'),student.full_name||'ተማሪ',student.phone||'—',item.message].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;td.style.whiteSpace=i===3?'pre-wrap':'normal';tr.appendChild(td);});body.appendChild(tr);});message('feedbackAdminMsg',data.length+' አስተያየቶች','success');
+}
+$('refreshFeedbackBtn').addEventListener('click',loadFeedback);
 async function loadDashboard(user=null){
  currentAdmin=user||null;
  $('welcome').textContent='የማዕከሉ አስተዳደር · ያለ ይለፍ ቃል ክፍት መግቢያ';
@@ -521,7 +530,7 @@ async function refreshData(){
   groupCell.appendChild(toggle);groupRow.appendChild(groupCell);$('roundsBody').appendChild(groupRow);children.forEach(row=>$('roundsBody').appendChild(row));
  });
  cachedCourses=courseList.data||[]; cachedRounds=roundList.data||[]; cachedStudents=s.data||[];
- renderCourseRubrics(); populateGradeSelectors(); updateSelectedRoundSummary(); await loadRoster(); await loadResults();
+ renderCourseRubrics(); populateGradeSelectors(); updateSelectedRoundSummary(); await loadRoster(); await loadResults(); await loadFeedback();
  message('dataMsg','የተማሪዎች ዝርዝር ተጭኗል።','success');
 }
 $('loginForm').addEventListener('submit',async e=>{

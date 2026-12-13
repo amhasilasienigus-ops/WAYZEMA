@@ -471,10 +471,11 @@ $('refreshResultsBtn').addEventListener('click',loadResults);
 
 async function loadFeedback(){
  const body=$('feedbackAdminBody');if(!body)return;body.innerHTML='<tr><td colspan="4">በመጫን ላይ...</td></tr>';
- const {data,error}=await db.from('student_feedback').select('id,student_id,message,created_at').eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(200);
+ const {data,error}=await db.rpc('waizema_admin_list_student_feedback');
  if(error){body.innerHTML='<tr><td colspan="4">መረጃውን ማምጣት አልተቻለም።</td></tr>';message('feedbackAdminMsg',error.message,'error');return;}
- body.innerHTML='';if(!data?.length){body.innerHTML='<tr><td colspan="4">ገና አስተያየት አልደረሰም።</td></tr>';message('feedbackAdminMsg','0 አስተያየቶች');return;}
- const students=new Map(cachedStudents.map(s=>[s.id,s]));data.forEach(item=>{const tr=document.createElement('tr'),student=students.get(item.student_id)||{};[new Date(item.created_at).toLocaleString('am-ET'),student.full_name||'ተማሪ',student.phone||'—',item.message].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;td.style.whiteSpace=i===3?'pre-wrap':'normal';tr.appendChild(td);});body.appendChild(tr);});message('feedbackAdminMsg',data.length+' አስተያየቶች','success');
+ const rows=Array.isArray(data)?data:[];
+ body.innerHTML='';if(!rows.length){body.innerHTML='<tr><td colspan="4">ገና አስተያየት አልደረሰም።</td></tr>';message('feedbackAdminMsg','0 አስተያየቶች');return;}
+ rows.forEach(item=>{const tr=document.createElement('tr'),dt=new Date(item.created_at),date=Number.isNaN(dt.getTime())?'—':new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(dt);[date,item.student_name||'ተማሪ',item.phone||'—',item.message].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;td.style.whiteSpace=i===3?'pre-wrap':'normal';tr.appendChild(td);});body.appendChild(tr);});message('feedbackAdminMsg',rows.length+' አስተያየቶች','success');
 }
 $('refreshFeedbackBtn').addEventListener('click',loadFeedback);
 async function loadDashboard(user=null){

@@ -91,8 +91,8 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 2
 </div>
 <div class="panel">
 <h2>ለሌላ ሥልጠና ይመዝገቡ</h2>
-<p class="note">ክፍት የሆኑና እስካሁን ያልተመዘገቡባቸው ዙሮች እዚህ ይታያሉ።</p>
-<form id="trainingForm"><label for="trainingRound">የሥልጠና ዘርፍና ዙር</label><select id="trainingRound" required style="width:100%;padding:13px;border:1px solid #cfd6df;border-radius:9px;font:inherit;background:#fff"><option value="">ዙር በመጫን ላይ...</option></select><div class="actions"><button id="trainingBtn" type="submit">ለሥልጠናው ተመዝገብ</button></div><p id="trainingMsg" class="msg" role="status"></p></form>
+<p class="note">አሁን ምዝገባ የተከፈተባቸው የሥልጠና ዘርፎች እዚህ ይታያሉ።</p>
+<form id="trainingForm"><label for="trainingCourse">የሥልጠና ዘርፍ ይምረጡ</label><select id="trainingCourse" required style="width:100%;padding:13px;border:1px solid #cfd6df;border-radius:9px;font:inherit;background:#fff"><option value="">ዙር በመጫን ላይ...</option></select><div class="actions"><button id="trainingBtn" type="submit">ለሥልጠናው ተመዝገብ</button></div><p id="trainingMsg" class="msg" role="status"></p></form>
 </div>
 <div class="panel">
 <h2>አስተያየትና ጥያቄ ያስተላልፉ</h2>
@@ -111,7 +111,7 @@ const $=id=>document.getElementById(id);
 const setMsg=(id,text,kind='')=>{const e=$(id);e.textContent=text;e.className='msg '+kind;};
 function showLogin(){ $('loginBox').classList.remove('hidden');$('activateBox').classList.add('hidden');}
 function showActivate(){ $('loginBox').classList.add('hidden');$('activateBox').classList.remove('hidden');}
-function dateLabel(value){if(!value)return '—';const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString('am-ET',{year:'numeric',month:'short',day:'numeric'});}
+function dateLabel(value){if(!value)return '—';const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'long',day:'numeric'}).format(d);}
 function make(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function renderPortal(data){
  const s=data.student||{},records=Array.isArray(data.records)?data.records:[];
@@ -188,19 +188,20 @@ $('loginForm').addEventListener('submit',async e=>{
 });
 
 async function loadTrainingOptions(token){
- const select=$('trainingRound');select.innerHTML='<option value="">በመጫን ላይ...</option>';
- const {data,error}=await db.rpc('waizema_student_training_options',{p_token:token});
+ const select=$('trainingCourse');select.innerHTML='<option value="">በመጫን ላይ...</option>';
+ const {data,error}=await db.rpc('waizema_student_training_course_options',{p_token:token});
  if(error||!data?.ok){select.innerHTML='<option value="">የሥልጠና ዝርዝር ማምጣት አልተቻለም</option>';setMsg('trainingMsg',error?.message||data?.message||'መረጃ አልተገኘም።','error');return;}
  const options=Array.isArray(data.options)?data.options:[];
- select.innerHTML='<option value="">ዘርፍና ዙር ይምረጡ</option>';
- options.forEach(o=>{const opt=document.createElement('option');opt.value=o.round_id;opt.textContent=o.course_name+' · '+o.round_name+(o.starts_on?' · '+dateLabel(o.starts_on):'');select.appendChild(opt);});
- if(!options.length){select.innerHTML='<option value="">አሁን ለምዝገባ የተከፈተ አዲስ ዙር የለም</option>';setMsg('trainingMsg','አሁን ለምዝገባ የተከፈተ ሌላ ዙር የለም።');}
+ select.innerHTML='<option value="">የሥልጠና ዘርፍ ይምረጡ</option>';
+ options.forEach(o=>{const opt=document.createElement('option');opt.value=o.course_id;opt.textContent=o.course_name;select.appendChild(opt);});
+ if(!options.length){select.innerHTML='<option value="">አሁን ምዝገባ የተከፈተ ዘርፍ የለም</option>';setMsg('trainingMsg','አሁን ለምዝገባ የተከፈተ ሌላ ዘርፍ የለም።');}
 }
+
 $('trainingForm').addEventListener('submit',async e=>{
- e.preventDefault();const token=sessionStorage.getItem('waizema_student_token'),roundId=$('trainingRound').value;
- if(!token||!roundId){setMsg('trainingMsg','እባክዎ ዙር ይምረጡ።','error');return;}
+ e.preventDefault();const token=sessionStorage.getItem('waizema_student_token'),courseId=$('trainingCourse').value;
+ if(!token||!courseId){setMsg('trainingMsg','እባክዎ የሥልጠና ዘርፍ ይምረጡ።','error');return;}
  const btn=$('trainingBtn');btn.disabled=true;setMsg('trainingMsg','ምዝገባውን በማስቀመጥ ላይ...');
- try{const {data,error}=await db.rpc('waizema_student_register_training',{p_token:token,p_round_id:roundId});if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ምዝገባው አልተሳካም።');setMsg('trainingMsg',data.message,'success');await loadWithToken(token);}
+ try{const {data,error}=await db.rpc('waizema_student_register_course_training',{p_token:token,p_course_id:courseId});if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ምዝገባው አልተሳካም።');setMsg('trainingMsg',data.message,'success');await loadWithToken(token);}
  catch(err){setMsg('trainingMsg',err.message||'ምዝገባው አልተሳካም።','error');}
  finally{btn.disabled=false;}
 });

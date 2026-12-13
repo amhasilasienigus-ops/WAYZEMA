@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#073763">
+<title>ዋይዜማ | የተማሪ መግቢያ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Noto+Serif+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#073763;--gold:#d4af37;--paper:#fbf7ed;--ink:#243447;--muted:#667085;--line:#e7eaf0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fbf7ed,#f1f5fa);color:var(--ink);font-family:'Noto Sans Ethiopic',sans-serif;min-height:100vh}
+header{background:var(--blue);color:#fff;text-align:center;padding:24px 14px 20px;border-bottom:5px solid var(--gold)}
+.logo{width:86px;height:86px;object-fit:contain;border-radius:50%;background:#fff;padding:4px;box-shadow:0 4px 18px #0003}
+header h1{font:600 clamp(1.05rem,4vw,1.55rem)/1.7 'Noto Serif Ethiopic',serif;margin:10px auto 2px}
+header p{margin:0;color:#f4df9a;font:500 .95rem 'Noto Serif Ethiopic',serif}
+main{max-width:940px;margin:24px auto;padding:0 14px 36px}
+.panel{background:#fff;border:1px solid #e9e4d6;border-radius:16px;padding:20px;box-shadow:0 8px 28px #10243a0c;margin-bottom:16px}
+h2{font:600 1.2rem 'Noto Serif Ethiopic',serif;color:var(--blue);margin:0 0 14px}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input{width:100%;padding:13px;border:1px solid #cfd6df;border-radius:9px;font:inherit;background:#fff}
+button{border:0;border-radius:9px;padding:12px 17px;background:var(--gold);color:var(--blue);font:700 .95rem 'Noto Sans Ethiopic',sans-serif;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#edf2f7;color:var(--blue)}.danger{background:#fff0ef;color:#a12622}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.note{color:var(--muted);font-size:.88rem;line-height:1.8}.msg{margin:12px 0 0;font-size:.92rem}.error{color:#b42318}.success{color:#067647}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:var(--blue);color:#fff;border-radius:12px;padding:16px}.stat strong{display:block;color:var(--gold);font-size:1.6rem;margin-top:5px}
+.profile{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.avatar{width:54px;height:54px;border-radius:50%;background:#f7edcf;color:var(--blue);display:grid;place-items:center;font-size:1.35rem;font-weight:700;border:1px solid #ead99e}
+.profile h2{margin:0 0 5px}.profile p{margin:3px 0;color:var(--muted)}
+.round-card{border:1px solid var(--line);border-radius:13px;padding:16px;margin-top:13px;background:#fff}
+.round-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.round-top h3{color:var(--blue);margin:0;font:600 1.03rem 'Noto Serif Ethiopic',serif}
+.pill{background:#edf6ef;color:#17663b;border-radius:20px;padding:5px 10px;font-size:.8rem}
+.pill.pending{background:#fff6df;color:#805b05}
+.meta{color:var(--muted);font-size:.85rem;margin:8px 0 12px}
+.score-total{font-size:1.15rem;font-weight:700;color:var(--blue);margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start}th{background:#f4f6f8;color:var(--blue)}
+.table-wrap{overflow-x:auto}
+.remarks{background:#f8f6ef;border-left:3px solid var(--gold);padding:10px 12px;border-radius:6px;margin-top:12px;line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 24px}
+@media(max-width:560px){.panel{padding:16px}header{padding-top:18px}table{min-width:460px}}
+</style>
+</head>
+<body>
+<header>
+<img class="logo" src="/logo-waizema.jpg" alt="የዋይዜማ ሎጎ">
+<h1>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</h1>
+<p>የተማሪ መግቢያ · የግል ውጤት ማየቻ</p>
+</header>
+<main>
+<section id="authPanel" class="panel">
+<div id="loginBox">
+<h2>ወደ የተማሪ መለያዎ ይግቡ</h2>
+<p class="note">በማዕከሉ የተመዘገበውን ስልክ ቁጥርና የ6 አሃዝ PIN ያስገቡ።</p>
+<form id="loginForm">
+<label for="loginPhone">ስልክ ቁጥር</label><input id="loginPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09........" required>
+<label for="loginPin">PIN (6 አሃዝ)</label><input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" placeholder="••••••" required>
+<div class="actions"><button id="loginBtn" type="submit">ግባ</button><button id="showActivate" type="button" class="secondary">የመጀመሪያ ጊዜ መግቢያ</button></div>
+<p id="loginMsg" class="msg" role="status"></p>
+</form>
+</div>
+<div id="activateBox" class="hidden">
+<h2>የተማሪ መለያ ይክፈቱ</h2>
+<p class="note">በማዕከሉ የተመዘገበውን ስልክና የተማሪ ቁጥር በማረጋገጥ የግል PIN ይፍጠሩ። የተማሪ ቁጥር ካልተሰጣችሁ ከማዕከሉ ያግኙ።</p>
+<form id="activateForm">
+<label for="activatePhone">የተመዘገበ ስልክ ቁጥር</label><input id="activatePhone" type="tel" inputmode="tel" required>
+<label for="activateNumber">የተማሪ ቁጥር</label><input id="activateNumber" maxlength="40" required>
+<label for="newPin">አዲስ PIN (6 አሃዝ)</label><input id="newPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+<label for="confirmPin">PIN እንደገና ያስገቡ</label><input id="confirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+<div class="actions"><button id="activateBtn" type="submit">መለያዬን ክፈት</button><button id="showLogin" type="button" class="secondary">ወደ መግቢያ ተመለስ</button></div>
+<p id="activateMsg" class="msg" role="status"></p>
+</form>
+</div>
+</section>
+
+<section id="portal" class="hidden">
+<div class="panel">
+<div class="round-top">
+<div class="profile"><div class="avatar" id="avatar">ዋ</div><div><h2 id="studentName">—</h2><p id="studentInfo">—</p></div></div>
+<button id="logoutBtn" class="secondary" type="button">ውጣ</button>
+</div>
+</div>
+<div class="grid">
+<div class="stat">የተመዘገቡባቸው ዙሮች<strong id="roundCount">0</strong></div>
+<div class="stat">ውጤት የተመዘገበላቸው<strong id="gradedCount">0</strong></div>
+<div class="stat">የውጤት አማካይ<strong id="averageScore">—</strong></div>
+</div>
+<div class="panel" style="margin-top:16px">
+<h2>የሥልጠና ዙሮቼና ውጤቶቼ</h2>
+<p class="note">እዚህ የሚታየው የእርስዎ የግል መረጃና ውጤት ብቻ ነው።</p>
+<div id="records"><p class="note">መረጃዎች በመጫን ላይ...</p></div>
+</div>
+</section>
+</main>
+<footer>ዋይዜማ · ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://vugnqnfixbyuzzypvzfj.supabase.co';
+const SUPABASE_KEY='sb_publishable_9ZtW_bsBOGvOw2izzB7mCA_ajVy_GXb';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+const $=id=>document.getElementById(id);
+const setMsg=(id,text,kind='')=>{const e=$(id);e.textContent=text;e.className='msg '+kind;};
+function showLogin(){ $('loginBox').classList.remove('hidden');$('activateBox').classList.add('hidden');}
+function showActivate(){ $('loginBox').classList.add('hidden');$('activateBox').classList.remove('hidden');}
+function dateLabel(value){if(!value)return '—';const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString('am-ET',{year:'numeric',month:'short',day:'numeric'});}
+function make(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+function renderPortal(data){
+ const s=data.student||{},records=Array.isArray(data.records)?data.records:[];
+ $('studentName').textContent=s.full_name||'ተማሪ';
+ $('studentInfo').textContent=[s.student_number?'ቁጥር፡ '+s.student_number:'',s.service?'ዘርፍ፡ '+s.service:'',s.phone?'ስልክ፡ '+s.phone:''].filter(Boolean).join('  ·  ');
+ $('avatar').textContent=(s.full_name||'ዋ').trim().slice(0,1);
+ const graded=records.filter(r=>r.total!==null&&r.total!==undefined);
+ $('roundCount').textContent=records.length;
+ $('gradedCount').textContent=graded.length;
+ $('averageScore').textContent=graded.length?(graded.reduce((a,r)=>a+Number(r.total||0),0)/graded.length).toFixed(2)+'/100':'—';
+ const host=$('records');host.innerHTML='';
+ if(!records.length){host.appendChild(make('p','note','ገና ወደ ማንኛውም ዙር አልተመዘገቡም።'));$('portal').classList.remove('hidden');$('authPanel').classList.add('hidden');return;}
+ records.forEach(r=>{
+  const card=make('article','round-card');
+  const top=make('div','round-top'),left=make('div','');
+  left.appendChild(make('h3','',(r.course_name||'ዘርፍ')+' · '+(r.round_name||'ዙር')));
+  const status=make('span','pill '+(r.total===null||r.total===undefined?'pending':''),r.total===null||r.total===undefined?'ውጤት በመጠባበቅ ላይ':(r.assessment_status||'ውጤት ተመዝግቧል'));
+  top.append(left,status);card.appendChild(top);
+  card.appendChild(make('p','meta','የሥልጠና ጊዜ፡ '+dateLabel(r.starts_on)+' – '+dateLabel(r.ends_on)+'  ·  የዙር ሁኔታ፡ '+(r.round_status==='open'?'ክፍት':'ዝግ')));
+  if(r.total!==null&&r.total!==undefined){
+   card.appendChild(make('p','score-total','ጠቅላላ ውጤት፡ '+Number(r.total).toFixed(2)+' / 100'));
+   const wrap=make('div','table-wrap'),table=make('table',''),thead=make('thead',''),hr=make('tr','');
+   ['መመዘኛ','ክብደት','ውጤት /100','የተገኘ ነጥብ'].forEach(t=>hr.appendChild(make('th','',t)));
+   thead.appendChild(hr);table.appendChild(thead);const tbody=make('tbody','');
+   (Array.isArray(r.rubric)?r.rubric:[]).forEach(item=>{
+    const raw=r.scores?r.scores[item.name]:null,has=raw!==null&&raw!==undefined&&raw!=='';
+    const weighted=has?(Number(raw)/100)*Number(item.weight||0):0;
+    const tr=make('tr','');
+    [item.name,Number(item.weight||0)+'%',has?Number(raw).toFixed(2):'—',has?weighted.toFixed(2):'—'].forEach(t=>tr.appendChild(make('td','',String(t))));
+    tbody.appendChild(tr);
+   });
+   table.appendChild(tbody);wrap.appendChild(table);card.appendChild(wrap);
+   if(r.remarks)card.appendChild(make('div','remarks','የአስተማሪ አስተያየት፡ '+r.remarks));
+  }else{
+   card.appendChild(make('p','note','ለዚህ ዙር ውጤት ገና አልተመዘገበም። ሲመዘገብ እዚህ ይታያል።'));
+  }
+  host.appendChild(card);
+ });
+ $('portal').classList.remove('hidden');$('authPanel').classList.add('hidden');
+}
+async function loadWithToken(token){
+ const {data,error}=await db.rpc('waizema_student_portal_data',{p_token:token});
+ if(error||!data?.ok){sessionStorage.removeItem('waizema_student_token');$('portal').classList.add('hidden');$('authPanel').classList.remove('hidden');showLogin();if(error)setMsg('loginMsg','መረጃውን ማምጣት አልተቻለም። '+error.message,'error');return false;}
+ renderPortal(data);return true;
+}
+$('showActivate').addEventListener('click',showActivate);
+$('showLogin').addEventListener('click',showLogin);
+$('activateForm').addEventListener('submit',async e=>{
+ e.preventDefault();const pin=$('newPin').value;
+ if(pin!==$('confirmPin').value){setMsg('activateMsg','PIN አይመሳሰልም።','error');return;}
+ if(!/^[0-9]{6}$/.test(pin)){setMsg('activateMsg','PIN 6 አሃዝ መሆን አለበት።','error');return;}
+ const btn=$('activateBtn');btn.disabled=true;setMsg('activateMsg','መለያዎን በማረጋገጥ ላይ...');
+ try{
+  const {data,error}=await db.rpc('waizema_student_activate',{p_phone:$('activatePhone').value.trim(),p_student_number:$('activateNumber').value.trim(),p_pin:pin});
+  if(error)throw error;
+  setMsg('activateMsg',data?.message||'ሂደቱ አልተሳካም።',data?.ok?'success':'error');
+  if(data?.ok){$('loginPhone').value=$('activatePhone').value.trim();$('loginPin').value='';showLogin();setMsg('loginMsg','መለያዎ ተከፍቷል። አሁን በስልክና PIN ይግቡ።','success');$('activateForm').reset();}
+ }catch(err){setMsg('activateMsg',err.message||'መለያውን መክፈት አልተቻለም።','error');}
+ finally{btn.disabled=false;}
+});
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('loginBtn');btn.disabled=true;setMsg('loginMsg','በመግባት ላይ...');
+ try{
+  const {data,error}=await db.rpc('waizema_student_login',{p_phone:$('loginPhone').value.trim(),p_pin:$('loginPin').value});
+  if(error)throw error;
+  if(!data?.ok){setMsg('loginMsg',data?.message||'መግባት አልተቻለም።','error');return;}
+  sessionStorage.setItem('waizema_student_token',data.token);
+  $('loginPin').value='';await loadWithToken(data.token);
+ }catch(err){setMsg('loginMsg',err.message||'መግባት አልተቻለም።','error');}
+ finally{btn.disabled=false;}
+});
+$('logoutBtn').addEventListener('click',async()=>{
+ const token=sessionStorage.getItem('waizema_student_token');
+ if(token){try{await db.rpc('waizema_student_logout',{p_token:token});}catch(e){}}
+ sessionStorage.removeItem('waizema_student_token');$('portal').classList.add('hidden');$('authPanel').classList.remove('hidden');showLogin();setMsg('loginMsg','ከመለያዎ ወጥተዋል።','success');
+});
+(async()=>{const token=sessionStorage.getItem('waizema_student_token');if(token)await loadWithToken(token);})();
+</script>
+</body>
+</html>

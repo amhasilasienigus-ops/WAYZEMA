@@ -39,7 +39,9 @@ table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}th,td
 .remarks{background:#f8f6ef;border-left:3px solid var(--gold);padding:10px 12px;border-radius:6px;margin-top:12px;line-height:1.8}
 footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 24px}
 @media(max-width:560px){.panel{padding:16px}header{padding-top:18px}table{min-width:460px}}
-@media print{body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:22px;background:#fff;color:#173653;font-family:"Noto Serif Ethiopic",serif}#printArea .certificate{border:5px double #c49a32;padding:28px;min-height:92vh}#printArea h1,#printArea h2{text-align:center;color:#073763}#printArea table{width:100%;border-collapse:collapse;margin:16px 0}#printArea td,#printArea th{border:1px solid #ccd3dc;padding:8px}#printArea .sign{display:flex;justify-content:space-between;margin-top:65px}.no-print{display:none!important}}\n#printArea{display:none}\n</style>
+@media print{body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:22px;background:#fff;color:#173653;font-family:"Noto Serif Ethiopic",serif}#printArea .certificate{border:5px double #c49a32;padding:28px;min-height:92vh}#printArea h1,#printArea h2{text-align:center;color:#073763}#printArea table{width:100%;border-collapse:collapse;margin:16px 0}#printArea td,#printArea th{border:1px solid #ccd3dc;padding:8px}#printArea .sign{display:flex;justify-content:space-between;margin-top:65px}.no-print{display:none!important}}
+#printArea{display:none}
+</style>
 </head>
 <body>
 <header>
@@ -107,7 +109,8 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 2
 <form id="feedbackForm"><label for="feedbackMessage">አስተያየትዎ</label><textarea id="feedbackMessage" rows="5" maxlength="3000" required placeholder="አስተያየትዎን እዚህ ይጻፉ..." style="width:100%;padding:13px;border:1px solid #cfd6df;border-radius:9px;font:inherit;resize:vertical"></textarea><div class="actions"><button id="feedbackBtn" type="submit">አስተያየት ላክ</button></div><p id="feedbackMsg" class="msg" role="status"></p></form>
 </div>
 </section>
-<div id="printArea"></div>\n</main>
+<div id="printArea"></div>
+</main>
 <footer>ዋይዜማ · ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>

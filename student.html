@@ -91,10 +91,11 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 2
 <div class="stat">የውጤት አማካይ<strong id="averageScore">—</strong></div>
 </div>
 <div class="panel" style="margin-top:16px">
-<h2>የሥልጠና ዙሮቼና ውጤቶቼ</h2>
-<p class="note">እዚህ የሚታየው የእርስዎ የግል መረጃና ውጤት ብቻ ነው።</p>
+<div class="round-top"><div><h2>የሥልጠና ዙሮቼና ውጤቶቼ</h2><p class="note">የእርስዎ የግል መረጃና ውጤት ብቻ ነው።</p></div><button id="downloadResultsBtn" type="button">የውጤት ሪፖርት አትም / PDF</button></div>
 <div id="records"><p class="note">መረጃዎች በመጫን ላይ...</p></div>
 </div>
+<div class="panel" id="announcementsPanel"><h2>የማዕከሉ ማስታወቂያዎች</h2><div id="studentAnnouncements"><p class="note">ማስታወቂያዎች በመጫን ላይ...</p></div></div>
+<div class="panel"><h2>የመረጃ ማስተካከያ ጥያቄ</h2><p class="note">የግል መረጃዎ ስህተት ካለበት ጥያቄ ይላኩ። አስተዳዳሪው ካጸደቀው በኋላ ብቻ ይተገበራል።</p><form id="profileChangeForm"><label for="changeFullName">አዲስ ሙሉ ስም</label><input id="changeFullName" maxlength="160"><label for="changeChristianName">አዲስ ክርስትና ስም</label><input id="changeChristianName" maxlength="160"><label for="changePhone">አዲስ ስልክ</label><input id="changePhone" type="tel" maxlength="40"><label for="changeMessage">ማብራሪያ</label><textarea id="changeMessage" rows="3" maxlength="1000"></textarea><div class="actions"><button id="profileChangeBtn" type="submit">ጥያቄ ላክ</button></div><p id="profileChangeMsg" class="msg" role="status"></p></form><div id="profileRequestHistory"></div></div>
 <div class="panel">
 <h2>ለሌላ ሥልጠና ይመዝገቡ</h2>
 <p class="note">አሁን ምዝገባ የተከፈተባቸው የሥልጠና ዘርፎች እዚህ ይታያሉ።</p>
@@ -120,15 +121,15 @@ function showActivate(){ $('loginBox').classList.add('hidden');$('activateBox').
 function dateLabel(value){if(!value)return '—';const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'long',day:'numeric'}).format(d);}
 function make(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function renderPortal(data){
- const s=data.student||{},records=Array.isArray(data.records)?data.records:[];
+ const s=data.student||{},records=Array.isArray(data.records)?data.records:[],announcements=Array.isArray(data.announcements)?data.announcements:[],requests=Array.isArray(data.profile_requests)?data.profile_requests:[];
  $('studentName').textContent=s.full_name||'ተማሪ';
- $('studentInfo').textContent=[s.student_number?'ቁጥር፡ '+s.student_number:'',s.service?'ዘርፍ፡ '+s.service:'',s.phone?'ስልክ፡ '+s.phone:''].filter(Boolean).join('  ·  ');
+ $('studentInfo').textContent=[s.student_number?'ቁጥር፡ '+s.student_number:'',s.christian_name?'ክርስትና ስም፡ '+s.christian_name:'',s.service?'ዘርፍ፡ '+s.service:'',s.phone?'ስልክ፡ '+s.phone:''].filter(Boolean).join('  ·  ');
  const avatar=$('avatar');avatar.textContent=(s.full_name||'ዋ').trim().slice(0,1);if(s.photo_url){const photo=document.createElement('img');photo.src=s.photo_url;photo.alt=(s.full_name||'የተማሪ')+' ፎቶ';photo.loading='lazy';photo.onerror=()=>photo.remove();avatar.appendChild(photo);}
  const graded=records.filter(r=>r.total!==null&&r.total!==undefined);
  $('roundCount').textContent=records.length;
  $('gradedCount').textContent=graded.length;
  $('averageScore').textContent=graded.length?(graded.reduce((a,r)=>a+Number(r.total||0),0)/graded.length).toFixed(2)+'/100':'—';
- const host=$('records');host.innerHTML='';
+ const ahost=$('studentAnnouncements');ahost.innerHTML='';if(!announcements.length)ahost.appendChild(make('p','note','አሁን ማስታወቂያ የለም።'));announcements.forEach(a=>{const c=make('article','round-card');c.appendChild(make('h3','',a.title));c.appendChild(make('p','',a.body));c.appendChild(make('p','meta','የታተመበት፡ '+dateLabel((a.created_at||'').slice(0,10))));ahost.appendChild(c);});const rh=$('profileRequestHistory');rh.innerHTML='';if(requests.length){rh.appendChild(make('h3','','የቀድሞ ጥያቄዎች'));requests.slice(0,5).forEach(q=>{const labels={pending:'በግምገማ ላይ',approved:'ተፈቅዷል',rejected:'ውድቅ ተደርጓል'};rh.appendChild(make('p','note',dateLabel((q.created_at||'').slice(0,10))+' · '+(labels[q.status]||q.status)+(q.admin_note?' · '+q.admin_note:'')));});}const host=$('records');host.innerHTML='';
  if(!records.length){host.appendChild(make('p','note','ገና ወደ ማንኛውም ዙር አልተመዘገቡም።'));$('portal').classList.remove('hidden');$('authPanel').classList.add('hidden');return;}
  records.forEach(r=>{
   const card=make('article','round-card');
@@ -164,7 +165,7 @@ function renderPortal(data){
 async function loadWithToken(token){
  const {data,error}=await db.rpc('waizema_student_portal_data',{p_token:token});
  if(error||!data?.ok){sessionStorage.removeItem('waizema_student_token');$('portal').classList.add('hidden');$('authPanel').classList.remove('hidden');showLogin();if(error)setMsg('loginMsg','መረጃውን ማምጣት አልተቻለም። '+error.message,'error');return false;}
- renderPortal(data);await loadTrainingOptions(token);return true;
+ window.waizemaStudentData=data;renderPortal(data);await loadTrainingOptions(token);return true;
 }
 $('showActivate').addEventListener('click',showActivate);
 $('showLogin').addEventListener('click',showLogin);

@@ -366,11 +366,23 @@ $('editStudentPhoto').addEventListener('change',async()=>{
  const file=$('editStudentPhoto').files?.[0],studentId=$('editStudentId').value;
  if(!file)return;
  if(!studentId){message('studentPhotoMsg','መጀመሪያ የሠልጣኙን ፕሮፋይል ያስቀምጡ።','error');return;}
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){message('studentPhotoMsg','JPG, PNG ወይም WEBP እስከ 5MB የሆነ ፎቶ ይምረጡ።','error');return;}
- const input=$('editStudentPhoto');input.disabled=true;message('studentPhotoMsg','ፎቶውን በመጫን ላይ...');
+ if(file.type&&!file.type.startsWith('image/')){message('studentPhotoMsg','የተመረጠው ፋይል ምስል አይደለም። እባክዎ ፎቶ ይምረጡ።','error');return;}
+ const input=$('editStudentPhoto');input.disabled=true;message('studentPhotoMsg','ፎቶውን እያዘጋጀን ነው...');
  try{
-  const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1],path=studentId+'/'+Date.now()+'.'+ext;
-  const {error:uploadError}=await db.storage.from('waizema-student-photos').upload(path,file,{contentType:file.type,upsert:false});
+  let uploadFile=file;
+  if(file.size>5*1024*1024 || !['image/jpeg','image/png','image/webp'].includes(file.type)){
+   let bitmap;
+   try{bitmap=await createImageBitmap(file);}catch(_){throw new Error('የካሜራውን ፎቶ ማንበብ አልተቻለም። ካሜራውን JPEG ቅርጽ እንዲጠቀም ያድርጉ ወይም ከGallery ይምረጡ።');}
+   const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+   const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('የፎቶ ማስተካከያው አልተከፈተም።');
+   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+   uploadFile=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(new File([blob],'student-photo.jpg',{type:'image/jpeg'})):reject(new Error('ፎቶውን ማቀናበር አልተቻለም።')),'image/jpeg',0.82));
+  }
+  if(uploadFile.size>5*1024*1024)throw new Error('ከተቀነሰ በኋላም ፎቶው ከ5MB በላይ ነው።');
+  message('studentPhotoMsg','ፎቶውን በመጫን ላይ...');
+  const path=studentId+'/'+Date.now()+'.jpg';
+  const {error:uploadError}=await db.storage.from('waizema-student-photos').upload(path,uploadFile,{contentType:'image/jpeg',upsert:false});
   if(uploadError)throw uploadError;
   const {data}=db.storage.from('waizema-student-photos').getPublicUrl(path);
   const {error:updateError}=await db.from('students').update({photo_url:data.publicUrl,updated_at:new Date().toISOString()}).eq('id',studentId).eq('center_id',CENTER_ID);

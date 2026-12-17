@@ -381,8 +381,9 @@ const cropModal=$('photoCropModal'),cropCanvas=$('photoCropCanvas'),cropCtx=crop
 function drawStudentPhotoCrop(){
  if(!photoCropImage)return;
  const z=Number($('photoZoom').value),px=Number($('photoPanX').value),py=Number($('photoPanY').value);
- const side=Math.min(photoCropImage.naturalWidth,photoCropImage.naturalHeight)/z;
- const maxX=photoCropImage.naturalWidth-side,maxY=photoCropImage.naturalHeight-side;
+ const imgW=photoCropImage.width||photoCropImage.naturalWidth,imgH=photoCropImage.height||photoCropImage.naturalHeight;
+ const side=Math.min(imgW,imgH)/z;
+ const maxX=imgW-side,maxY=imgH-side;
  const sx=maxX/2+px*maxX/2,sy=maxY/2+py*maxY/2;
  cropCtx.clearRect(0,0,512,512);cropCtx.drawImage(photoCropImage,sx,sy,side,side,0,0,512,512);
 }

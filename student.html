@@ -39,7 +39,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}th,td
 .remarks{background:#f8f6ef;border-left:3px solid var(--gold);padding:10px 12px;border-radius:6px;margin-top:12px;line-height:1.8}
 footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 24px}
 @media(max-width:560px){.panel{padding:16px}header{padding-top:18px}table{min-width:460px}}
-</style>
+@media print{body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:22px;background:#fff;color:#173653;font-family:"Noto Serif Ethiopic",serif}#printArea .certificate{border:5px double #c49a32;padding:28px;min-height:92vh}#printArea h1,#printArea h2{text-align:center;color:#073763}#printArea table{width:100%;border-collapse:collapse;margin:16px 0}#printArea td,#printArea th{border:1px solid #ccd3dc;padding:8px}#printArea .sign{display:flex;justify-content:space-between;margin-top:65px}.no-print{display:none!important}}\n#printArea{display:none}\n</style>
 </head>
 <body>
 <header>
@@ -107,7 +107,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 2
 <form id="feedbackForm"><label for="feedbackMessage">አስተያየትዎ</label><textarea id="feedbackMessage" rows="5" maxlength="3000" required placeholder="አስተያየትዎን እዚህ ይጻፉ..." style="width:100%;padding:13px;border:1px solid #cfd6df;border-radius:9px;font:inherit;resize:vertical"></textarea><div class="actions"><button id="feedbackBtn" type="submit">አስተያየት ላክ</button></div><p id="feedbackMsg" class="msg" role="status"></p></form>
 </div>
 </section>
-</main>
+<div id="printArea"></div>\n</main>
 <footer>ዋይዜማ · ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -162,7 +162,14 @@ function renderPortal(data){
  });
  $('portal').classList.remove('hidden');$('authPanel').classList.add('hidden');
 }
-async function loadWithToken(token){
+
+function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function printHtml(title,html){const p=$('printArea');p.innerHTML=html;document.title=title;window.print();p.innerHTML='';}
+function printResultsReport(){const data=window.waizemaStudentData||{},s=data.student||{},records=data.records||[];let html='<h1>የዋይዜማ የተማሪ ውጤት ሪፖርት</h1><p>ሙሉ ስም፡ '+safeText(s.full_name)+' · ተማሪ ቁጥር፡ '+safeText(s.student_number)+'</p>';records.forEach(r=>{html+='<h2>'+safeText(r.course_name)+' · '+safeText(r.round_name)+'</h2><p>የተማሪ ሁኔታ፡ '+safeText(r.enrollment_status)+' · ጠቅላላ ውጤት፡ '+(r.total==null?'—':Number(r.total).toFixed(2)+' / 100')+'</p><table><thead><tr><th>መመዘኛ</th><th>ክብደት</th><th>ውጤት</th></tr></thead><tbody>';(r.rubric||[]).forEach(it=>{const v=r.scores?.[it.name];html+='<tr><td>'+safeText(it.name)+'</td><td>'+safeText(it.weight)+'%</td><td>'+(v==null?'—':safeText(v))+'</td></tr>';});html+='</tbody></table>';if(r.remarks)html+='<p>የአስተማሪ አስተያየት፡ '+safeText(r.remarks)+'</p>';});printHtml('የውጤት ሪፖርት',html);}
+function printCertificate(s,r){if(r.enrollment_status!=='ተመርቋል')return;const code=(s.student_number||'WAIZEMA')+'-'+String(r.round_id||'').slice(0,8).toUpperCase();const html='<div class="certificate"><h2>ዋይዜማ</h2><p style="text-align:center">የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</p><p style="text-align:center;color:#9b761c">ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</p><h1>የምረቃ ማረጋገጫ</h1><p style="text-align:center">በሚከተለው የሥልጠና ዘርፍ ተሳትፈው በስኬት መመረቃቸው በዚህ ይረጋገጣል።</p><h1 style="color:#9b761c">'+safeText(s.full_name)+'</h1><p style="text-align:center">የተማሪ ቁጥር፡ '+safeText(s.student_number||'—')+'</p><h2>'+safeText(r.course_name)+' · '+safeText(r.round_name)+'</h2><h2>ጠቅላላ ውጤት፡ '+(r.total==null?'—':Number(r.total).toFixed(2)+' / 100')+'</h2><p style="text-align:center">የምረቃ ቀን፡ '+safeText(dateLabel(r.ends_on))+'</p><p style="text-align:center">የማረጋገጫ መለያ፡ '+safeText(code)+'</p><div class="sign"><span>የማዕከሉ ኃላፊ ፊርማ፡ __________</span><span>ማኅተም፡ __________</span></div></div>';printHtml('የምረቃ ማረጋገጫ',html);}
+$('downloadResultsBtn').addEventListener('click',printResultsReport);
+$('profileChangeForm').addEventListener('submit',async e=>{e.preventDefault();const token=sessionStorage.getItem('waizema_student_token'),btn=$('profileChangeBtn');btn.disabled=true;setMsg('profileChangeMsg','ጥያቄውን በመላክ ላይ...');try{const {data,error}=await db.rpc('waizema_student_submit_profile_change',{p_token:token,p_full_name:$('changeFullName').value.trim()||null,p_christian_name:$('changeChristianName').value.trim()||null,p_phone:$('changePhone').value.trim()||null,p_message:$('changeMessage').value.trim()||null});if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ጥያቄው አልተላከም።');$('profileChangeForm').reset();setMsg('profileChangeMsg',data.message,'success');await loadWithToken(token);}catch(err){setMsg('profileChangeMsg',err.message||'ጥያቄው አልተላከም።','error');}finally{btn.disabled=false;}});
+\nasync function loadWithToken(token){
  const {data,error}=await db.rpc('waizema_student_portal_data',{p_token:token});
  if(error||!data?.ok){sessionStorage.removeItem('waizema_student_token');$('portal').classList.add('hidden');$('authPanel').classList.remove('hidden');showLogin();if(error)setMsg('loginMsg','መረጃውን ማምጣት አልተቻለም። '+error.message,'error');return false;}
  window.waizemaStudentData=data;renderPortal(data);await loadTrainingOptions(token);return true;

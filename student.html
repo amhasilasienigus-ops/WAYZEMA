@@ -141,6 +141,14 @@ function renderPortal(data){
   const enrollmentLabel=({'ተመዝግቧል':'በመማር ላይ','ንቁ':'በመማር ላይ','ተቋርጧል':'አቋርጧል','ተመርቋል':'ተመርቋል','ተዛውሯል':'ወደ ሌላ ዙር ተዛውሯል'})[r.enrollment_status]||r.enrollment_status||'ሁኔታ አልተገለጸም';
   card.appendChild(make('p','pill '+(r.enrollment_status==='ተቋርጧል'?'pending':''),'የተማሪ ሁኔታ፡ '+enrollmentLabel));
   if(r.total!==null&&r.total!==undefined)card.appendChild(make('p','score-total','ጠቅላላ ውጤት፡ '+Number(r.total).toFixed(2)+' / 100'));
+  if(r.enrollment_status==='ተመርቋል'&&r.total!==null&&r.total!==undefined){
+   const certificateActions=make('div','actions');
+   const certificateButton=make('button','secondary','የምረቃ ምስክር ወረቀት አውርድ / PDF');
+   certificateButton.type='button';
+   certificateButton.addEventListener('click',()=>printCertificate(s,r));
+   certificateActions.appendChild(certificateButton);
+   card.appendChild(certificateActions);
+  }
   if(Array.isArray(r.rubric)&&r.rubric.length){
    const wrap=make('div','table-wrap'),table=make('table',''),thead=make('thead',''),hr=make('tr','');
    ['መመዘኛ','ክብደት','ውጤት /100','የተገኘ ነጥብ'].forEach(t=>hr.appendChild(make('th','',t)));

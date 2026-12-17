@@ -26,7 +26,7 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#edf2f7;color:var(
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .stat{background:var(--blue);color:#fff;border-radius:12px;padding:16px}.stat strong{display:block;color:var(--gold);font-size:1.6rem;margin-top:5px}
 .profile{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.avatar{width:54px;height:54px;border-radius:50%;background:#f7edcf;color:var(--blue);display:grid;place-items:center;font-size:1.35rem;font-weight:700;border:1px solid #ead99e}
-.profile h2{margin:0 0 5px}.profile p{margin:3px 0;color:var(--muted)}
+.profile h2{margin:0 0 5px}.avatar{position:relative;overflow:hidden;flex:0 0 54px}.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}.profile p{margin:3px 0;color:var(--muted)}
 .round-card{border:1px solid var(--line);border-radius:13px;padding:16px;margin-top:13px;background:#fff}
 .round-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .round-top h3{color:var(--blue);margin:0;font:600 1.03rem 'Noto Serif Ethiopic',serif}
@@ -123,7 +123,7 @@ function renderPortal(data){
  const s=data.student||{},records=Array.isArray(data.records)?data.records:[];
  $('studentName').textContent=s.full_name||'ተማሪ';
  $('studentInfo').textContent=[s.student_number?'ቁጥር፡ '+s.student_number:'',s.service?'ዘርፍ፡ '+s.service:'',s.phone?'ስልክ፡ '+s.phone:''].filter(Boolean).join('  ·  ');
- $('avatar').textContent=(s.full_name||'ዋ').trim().slice(0,1);
+ const avatar=$('avatar');avatar.textContent=(s.full_name||'ዋ').trim().slice(0,1);if(s.photo_url){const photo=document.createElement('img');photo.src=s.photo_url;photo.alt=(s.full_name||'የተማሪ')+' ፎቶ';photo.loading='lazy';photo.onerror=()=>photo.remove();avatar.appendChild(photo);}
  const graded=records.filter(r=>r.total!==null&&r.total!==undefined);
  $('roundCount').textContent=records.length;
  $('gradedCount').textContent=graded.length;

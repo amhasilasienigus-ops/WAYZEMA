@@ -146,11 +146,15 @@ function renderPortal(data){
   if(r.total!==null&&r.total!==undefined)card.appendChild(make('p','score-total','ጠቅላላ ውጤት፡ '+Number(r.total).toFixed(2)+' / 100'));
   if(r.enrollment_status==='ተመርቋል'&&r.total!==null&&r.total!==undefined){
    const certificateActions=make('div','actions');
-   const certificateButton=make('button','secondary','የምረቃ ምስክር ወረቀት አውርድ / PDF');
+   const certificateButton=make('button','secondary','የሠርቲፊኬት ፈቃድ ጠይቅ');
    certificateButton.type='button';
-   certificateButton.addEventListener('click',()=>printCertificate(s,r));
+   const requestPanel=make('div','remarks');
+   requestPanel.hidden=true;
+   requestPanel.innerHTML='<strong>የሠርቲፊኬት ማውረድ በአስተዳዳሪ ፈቃድ ብቻ ይፈቀዳል።</strong><p>ማኅተሙ ገና ስላልተጨመረ ሠርቲፊኬቱን ከማውረድዎ በፊት አድሚንን ያነጋግሩና ባለ10 አሃዝ የፈቃድ ኮድ ይጠይቁ።</p><p><a href="tel:0918486017">በስልክ ያነጋግሩ፡ 0918486017</a></p><p><a href="https://t.me/Autezrama21" target="_blank" rel="noopener">በቴሌግራም @Autezrama21 ያነጋግሩ</a></p><p class="note">የአድሚን ፈቃድ እስኪያገኙ ድረስ የሠርቲፊኬት ማውረድ አይከፈትም።</p>';
+   certificateButton.addEventListener('click',()=>{requestPanel.hidden=!requestPanel.hidden;certificateButton.textContent=requestPanel.hidden?'የሠርቲፊኬት ፈቃድ ጠይቅ':'መመሪያውን ዝጋ';});
    certificateActions.appendChild(certificateButton);
    card.appendChild(certificateActions);
+   card.appendChild(requestPanel);
   }
   if(Array.isArray(r.rubric)&&r.rubric.length){
    const wrap=make('div','table-wrap'),table=make('table',''),thead=make('thead',''),hr=make('tr','');

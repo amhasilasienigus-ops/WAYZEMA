@@ -167,8 +167,12 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
     <div class="wide" style="border:1px solid #e5e7eb;border-radius:10px;padding:14px">
      <label>የሠልጣኙ ፎቶ</label>
      <img id="editStudentPhotoPreview" alt="የሠልጣኙ ፎቶ" class="hidden" style="width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);margin:8px 0">
-     <label for="editStudentPhoto" class="btn" style="display:inline-block;margin:8px 0">📷 Add Photo / ፎቶ ጨምር</label>
+     <div class="actions" style="margin:8px 0">
+      <label for="editStudentPhoto" class="btn" style="display:inline-block">📷 በካሜራ አንሳ</label>
+      <label for="photoGalleryInput" class="btn" style="display:inline-block">🖼️ ከጋለሪ ምረጥ</label>
+     </div>
      <input id="editStudentPhoto" type="file" accept="image/*" capture="environment" style="display:none">
+     <input id="photoGalleryInput" type="file" accept="image/*" style="display:none">
      <p id="studentPhotoMsg" class="muted">ፎቶ መቀየር፣ crop ማድረግ እና ማጉላት ይቻላል።</p>
     </div>
   </div>
@@ -383,8 +387,8 @@ function drawStudentPhotoCrop(){
  cropCtx.clearRect(0,0,512,512);cropCtx.drawImage(photoCropImage,sx,sy,side,side,0,0,512,512);
 }
 ['photoZoom','photoPanX','photoPanY'].forEach(id=>$(id).addEventListener('input',drawStudentPhotoCrop));
-$('editStudentPhoto').addEventListener('change',async()=>{
- const file=$('editStudentPhoto').files?.[0],studentId=$('editStudentId').value;
+async function handleStudentPhotoSelection(event){
+ const file=event.target.files?.[0],studentId=$('editStudentId').value;
  if(!file)return;
  if(!studentId){message('studentPhotoMsg','መጀመሪያ የሠልጣኙን ፕሮፋይል ያስቀምጡ።','error');return;}
  if(file.type&&!file.type.startsWith('image/')){message('studentPhotoMsg','የተመረጠው ፋይል ምስል አይደለም።','error');return;}
@@ -394,9 +398,11 @@ $('editStudentPhoto').addEventListener('change',async()=>{
   $('photoZoom').value=1;$('photoPanX').value=0;$('photoPanY').value=0;
   cropModal.style.display='flex';cropModal.classList.remove('hidden');drawStudentPhotoCrop();
  }catch(err){message('studentPhotoMsg','ፎቶውን መክፈት አልተቻለም፦ '+(err.message||''),'error');}
-});
+}
+$('editStudentPhoto').addEventListener('change',handleStudentPhotoSelection);
+$('photoGalleryInput').addEventListener('change',handleStudentPhotoSelection);
 $('photoCropCancel').addEventListener('click',()=>{
- cropModal.style.display='none';cropModal.classList.add('hidden');photoCropImage?.close?.();photoCropImage=null;pendingStudentPhoto=null;$('editStudentPhoto').value='';
+ cropModal.style.display='none';cropModal.classList.add('hidden');photoCropImage?.close?.();photoCropImage=null;pendingStudentPhoto=null;$('editStudentPhoto').value='';$('photoGalleryInput').value='';
 });
 $('photoCropSave').addEventListener('click',async()=>{
  const studentId=$('editStudentId').value;if(!photoCropImage||!studentId)return;
@@ -414,7 +420,7 @@ $('photoCropSave').addEventListener('click',async()=>{
   const cached=cachedStudents.find(x=>x.id===studentId);if(cached)cached.photo_url=data.publicUrl;
   rosterRows.forEach(x=>{if(x.student.id===studentId)x.student.photo_url=data.publicUrl;});
   message('studentPhotoMsg','የተቆረጠው ፎቶ ተቀምጧል።','success');
-  cropModal.style.display='none';cropModal.classList.add('hidden');photoCropImage?.close?.();photoCropImage=null;pendingStudentPhoto=null;$('editStudentPhoto').value='';
+  cropModal.style.display='none';cropModal.classList.add('hidden');photoCropImage?.close?.();photoCropImage=null;pendingStudentPhoto=null;$('editStudentPhoto').value='';$('photoGalleryInput').value='';
  }catch(err){message('studentPhotoMsg','ፎቶውን ማስቀመጥ አልተቻለም፦ '+(err.message||'Unknown error'),'error');}
  finally{btn.disabled=false;}
 });

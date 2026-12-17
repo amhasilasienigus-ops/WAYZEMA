@@ -56,7 +56,8 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 .motto-rule{display:block;width:clamp(18px,5vw,54px);height:1px;background:linear-gradient(90deg,transparent,#c49a32);flex:0 0 auto}
 .motto-rule:last-child{background:linear-gradient(90deg,#c49a32,transparent)}
 @media(max-width:600px){.dashboard-heading{align-items:stretch}.dashboard-motto{gap:6px}.dashboard-motto p{font-size:1rem}}
-@media print{body *{visibility:hidden!important}#adminPrintArea,#adminPrintArea *{visibility:visible!important}#adminPrintArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:24px;background:#fff;color:#173653;font-family:"Noto Serif Ethiopic",serif}#adminPrintArea .certificate{border:5px double #c49a32;padding:28px;min-height:92vh}#adminPrintArea h1,#adminPrintArea h2{text-align:center;color:#073763}.admin-sign{display:flex;justify-content:space-between;margin-top:65px}}#adminPrintArea{display:none}\n</style>
+@media print{body *{visibility:hidden!important}#adminPrintArea,#adminPrintArea *{visibility:visible!important}#adminPrintArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:24px;background:#fff;color:#173653;font-family:"Noto Serif Ethiopic",serif}#adminPrintArea .certificate{border:5px double #c49a32;padding:28px;min-height:92vh}#adminPrintArea h1,#adminPrintArea h2{text-align:center;color:#073763}.admin-sign{display:flex;justify-content:space-between;margin-top:65px}}#adminPrintArea{display:none}
+</style>
 </head>
 <body>
 <header><h1>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</h1><div>የአስተዳዳሪ መቆጣጠሪያ</div></header>
@@ -95,7 +96,8 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <div class="top"><div><h2>የተማሪዎች ማስታወቂያ አስተዳደር</h2><p class="muted">እዚህ የሚታተሙ ማስታወቂያዎች በተማሪዎች ገጽ ይታያሉ።</p></div><button id="refreshAnnouncementsBtn" type="button">አድስ</button></div>
 <form id="announcementForm" class="student-form"><input type="hidden" id="announcementId"><div><label for="announcementTitle">ርዕስ *</label><input id="announcementTitle" maxlength="180" required></div><div class="wide"><label for="announcementBody">ይዘት *</label><textarea id="announcementBody" maxlength="5000" required></textarea></div><div><label for="announcementExpiry">የሚያበቃበት ቀን (አማራጭ)</label><input id="announcementExpiry" type="date"></div><div><label><input id="announcementPublished" type="checkbox" checked style="width:auto"> ወዲያውኑ አትም</label></div><div class="wide actions"><button id="saveAnnouncementBtn" type="submit">ማስታወቂያ አስቀምጥ</button><button id="cancelAnnouncementEditBtn" type="button">አዲስ ጀምር</button></div></form><p id="announcementMsg" class="muted" role="status"></p>
 <div class="table-wrap"><table><thead><tr><th>ቀን</th><th>ርዕስ</th><th>ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="announcementsAdminBody"></tbody></table></div></div>
-<div id="profileRequestsPanel" class="view-panel panel hidden"><div class="top"><div><h2>የተማሪ መረጃ ማስተካከያ ጥያቄዎች</h2><p class="muted">የተማሪው የቀረበ ጥያቄ ከተረጋገጠ ብቻ ይፍቀዱ።</p></div><button id="refreshProfileRequestsBtn" type="button">አድስ</button></div><p id="profileRequestsMsg" class="muted" role="status"></p><div class="table-wrap"><table><thead><tr><th>ቀን</th><th>ተማሪ</th><th>የተጠየቀ ሙሉ ስም</th><th>ክርስትና ስም</th><th>ስልክ</th><th>ማብራሪያ</th><th>ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="profileRequestsBody"></tbody></table></div></div>\n<div id="studentsPanel" class="view-panel panel hidden">
+<div id="profileRequestsPanel" class="view-panel panel hidden"><div class="top"><div><h2>የተማሪ መረጃ ማስተካከያ ጥያቄዎች</h2><p class="muted">የተማሪው የቀረበ ጥያቄ ከተረጋገጠ ብቻ ይፍቀዱ።</p></div><button id="refreshProfileRequestsBtn" type="button">አድስ</button></div><p id="profileRequestsMsg" class="muted" role="status"></p><div class="table-wrap"><table><thead><tr><th>ቀን</th><th>ተማሪ</th><th>የተጠየቀ ሙሉ ስም</th><th>ክርስትና ስም</th><th>ስልክ</th><th>ማብራሪያ</th><th>ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="profileRequestsBody"></tbody></table></div></div>
+<div id="studentsPanel" class="view-panel panel hidden">
 <h2>አዲስ ተማሪ መመዝገቢያ</h2>
 <form id="studentForm" class="student-form">
 <div><label for="studentNumber">የተማሪ ቁጥር (ካለ)</label><input id="studentNumber" maxlength="40"></div>
@@ -217,7 +219,8 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <p id="resultsMsg" class="muted"></p>
 </div>
 </section>
-<div id="adminPrintArea"></div>\n</main>
+<div id="adminPrintArea"></div>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://vugnqnfixbyuzzypvzfj.supabase.co';

@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 .motto-rule{display:block;width:clamp(18px,5vw,54px);height:1px;background:linear-gradient(90deg,transparent,#c49a32);flex:0 0 auto}
 .motto-rule:last-child{background:linear-gradient(90deg,#c49a32,transparent)}
 @media(max-width:600px){.dashboard-heading{align-items:stretch}.dashboard-motto{gap:6px}.dashboard-motto p{font-size:1rem}}
-</style>
+@media print{body *{visibility:hidden!important}#adminPrintArea,#adminPrintArea *{visibility:visible!important}#adminPrintArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:24px;background:#fff;color:#173653;font-family:"Noto Serif Ethiopic",serif}#adminPrintArea .certificate{border:5px double #c49a32;padding:28px;min-height:92vh}#adminPrintArea h1,#adminPrintArea h2{text-align:center;color:#073763}.admin-sign{display:flex;justify-content:space-between;margin-top:65px}}#adminPrintArea{display:none}\n</style>
 </head>
 <body>
 <header><h1>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</h1><div>የአስተዳዳሪ መቆጣጠሪያ</div></header>
@@ -218,7 +218,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <p id="resultsMsg" class="muted"></p>
 </div>
 </section>
-</main>
+<div id="adminPrintArea"></div>\n</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://vugnqnfixbyuzzypvzfj.supabase.co';
@@ -302,7 +302,7 @@ function renderRoster(){
   const editEnroll=document.createElement('button');editEnroll.type='button';editEnroll.textContent='የዙር ማስታወሻ';editEnroll.addEventListener('click',async()=>{const note=prompt('የዚህ ዙር ማስታወሻ፦',e.notes||'');if(note===null)return;const {error}=await db.from('round_enrollments').update({notes:note.trim()||null,updated_at:new Date().toISOString()}).eq('id',e.id).eq('center_id',CENTER_ID);if(error){message('rosterMsg',error.message,'error');return;}message('rosterMsg','የዙር ማስታወሻ ተሻሽሏል።','success');await loadRoster();});
   const grade=document.createElement('button');grade.type='button';grade.textContent=a?'ውጤት አስተካክል':'ውጤት መዝግብ';grade.addEventListener('click',()=>{switchView('gradingPanel');$('gradeRound').value=$('rosterRound').value;$('gradeStudent').value=s.id;loadExistingAssessment();});
   const del=document.createElement('button');del.type='button';del.textContent='ምዝገባውን ሰርዝ';del.style.background='#fff0ef';del.style.color='#a12622';del.addEventListener('click',async()=>{if(!confirm('የዚህን ሠልጣኝ የዚህ ዙር ምዝገባ ለመሰረዝ እርግጠኛ ነዎት? የተማሪው ዋና መረጃ አይሰረዝም።'))return;const {count,error}=await db.from('assessments').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('student_id',s.id).eq('round_id',$('rosterRound').value);if(error){message('rosterMsg',error.message,'error');return;}if(count){message('rosterMsg','ውጤት የተመዘገበለት ስለሆነ ምዝገባውን በቀጥታ መሰረዝ አይቻልም። የውጤት ታሪኩን ለመጠበቅ ይህ ተጠብቋል።','error');return;}const {error:delError}=await db.from('round_enrollments').delete().eq('id',e.id).eq('center_id',CENTER_ID);if(delError){message('rosterMsg',delError.message,'error');return;}message('rosterMsg','የዙር ምዝገባው ተሰርዟል፤ የተማሪው ዋና መረጃ ተጠብቋል።','success');await loadRoster();});
-  wrap.append(activation,edit,editEnroll,grade,del);action.appendChild(wrap);tr.appendChild(action);body.appendChild(tr);
+  if(e.status==='ተመርቋል'){const cert=document.createElement('button');cert.type='button';cert.textContent='ምስክር ወረቀት አትም';cert.addEventListener('click',()=>{const round=cachedRounds.find(x=>x.id===$('rosterRound').value),course=cachedCourses.find(x=>x.id===round?.course_id);adminPrintCertificate(s,round||{},course||{},a||{});});wrap.appendChild(cert);}wrap.append(activation,edit,editEnroll,grade,del);action.appendChild(wrap);tr.appendChild(action);body.appendChild(tr);
   const detailTr=document.createElement('tr');detailTr.className='hidden';const detailTd=document.createElement('td');detailTd.colSpan=14;detailTd.style.background='var(--surface, #f7f9fc)';detailTd.style.padding='14px';
   const round=cachedRounds.find(x=>x.id===$('rosterRound').value),course=cachedCourses.find(x=>x.id===round?.course_id),rubric=course?.rubric||[];
   const heading=document.createElement('h3');heading.textContent='የዘርፍ መመዘኛዎችና የሠልጣኙ ውጤት';heading.style.margin='0 0 10px';detailTd.appendChild(heading);
@@ -566,7 +566,9 @@ $('gradeForm').addEventListener('submit',async e=>{
 });
 $('refreshResultsBtn').addEventListener('click',loadResults);
 
-async function loadFeedback(){
+function adminSafe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function adminPrintCertificate(student,round,course,assessment){const p=$('adminPrintArea'),code=(student.student_number||'WAIZEMA')+'-'+String(round.id||'').slice(0,8).toUpperCase();p.innerHTML='<div class="certificate"><h2>ዋይዜማ</h2><p style="text-align:center">የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</p><p style="text-align:center;color:#9b761c">ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</p><h1>የምረቃ ማረጋገጫ</h1><p style="text-align:center">በሚከተለው የሥልጠና ዘርፍ በስኬት መመረቃቸው በዚህ ይረጋገጣል።</p><h1 style="color:#9b761c">'+adminSafe(student.full_name)+'</h1><p style="text-align:center">የተማሪ ቁጥር፡ '+adminSafe(student.student_number||'—')+'</p><h2>'+adminSafe(course?.name||'')+' · '+adminSafe(round.name)+'</h2><h2>ጠቅላላ ውጤት፡ '+(assessment?.total==null?'—':Number(assessment.total).toFixed(2)+' / 100')+'</h2><p style="text-align:center">የምረቃ ቀን፡ '+adminSafe(formatDualDate(round.ends_on))+'</p><p style="text-align:center">የማረጋገጫ መለያ፡ '+adminSafe(code)+'</p><div class="admin-sign"><span>የማዕከሉ ኃላፊ ፊርማ፡ __________</span><span>ማኅተም፡ __________</span></div></div>';document.title='የምረቃ ማረጋገጫ';window.print();p.innerHTML='';}
+\nasync function loadFeedback(){
  const body=$('feedbackAdminBody');if(!body)return;body.innerHTML='<tr><td colspan="4">በመጫን ላይ...</td></tr>';
  const {data,error}=await db.rpc('waizema_admin_list_student_feedback');
  if(error){body.innerHTML='<tr><td colspan="4">መረጃውን ማምጣት አልተቻለም።</td></tr>';message('feedbackAdminMsg',error.message,'error');return;}

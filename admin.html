@@ -164,6 +164,13 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
    <div><label for="editService">የሥልጠና ዘርፍ *</label><select id="editService" required><option value="">ይምረጡ</option></select></div><div><label for="editRound">የተመደበበት ዙር</label><select id="editRound"><option value="">ዙር ይምረጡ</option></select></div><input type="hidden" id="editEnrollmentId"><input type="hidden" id="editOriginalRoundId">
    <div><label for="editActive">የሠልጣኝ ሁኔታ</label><select id="editActive"><option value="true">ንቁ</option><option value="false">የቦዘነ</option></select></div>
    <div class="wide"><label for="editNotes">ማስታወሻ</label><textarea id="editNotes" maxlength="1000"></textarea></div>
+    <div class="wide" style="border:1px solid #e5e7eb;border-radius:10px;padding:14px">
+     <label>የሠልጣኙ ፎቶ</label>
+     <img id="editStudentPhotoPreview" alt="የሠልጣኙ ፎቶ" class="hidden" style="width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);margin:8px 0">
+     <label for="editStudentPhoto" class="btn" style="display:inline-block;margin:8px 0">📷 Add Photo / ፎቶ ጨምር</label>
+     <input id="editStudentPhoto" type="file" accept="image/jpeg,image/png,image/webp" style="display:none">
+     <p id="studentPhotoMsg" class="muted">JPG, PNG ወይም WEBP · እስከ 5MB</p>
+    </div>
   </div>
   <div class="actions"><button id="saveStudentEditBtn" type="submit">ለውጡን አስቀምጥ</button><button type="button" id="cancelStudentEditBtn">ተመለስ</button></div>
   <p id="studentEditMsg" role="status"></p>
@@ -233,7 +240,7 @@ async function loadRoster(){
  const roundId=$('rosterRound').value,body=$('rosterBody');if(!roundId){body.innerHTML='<tr><td colspan="12">ዙር ይምረጡ።</td></tr>';return;}
  body.innerHTML='<tr><td colspan="14">በመጫን ላይ...</td></tr>';
  const [enroll,assess]=await Promise.all([
-  db.from('round_enrollments').select('id,status,notes,students(id,student_number,full_name,christian_name,gender,title,phone,service,active,notes)').eq('round_id',roundId).eq('center_id',CENTER_ID).order('created_at',{ascending:true}).limit(1000),
+  db.from('round_enrollments').select('id,status,notes,students(id,student_number,full_name,christian_name,gender,title,phone,service,active,notes,photo_url)').eq('round_id',roundId).eq('center_id',CENTER_ID).order('created_at',{ascending:true}).limit(1000),
   db.from('assessments').select('student_id,total,status,scores,remarks').eq('round_id',roundId).eq('center_id',CENTER_ID)
  ]);
  if(enroll.error||assess.error){body.innerHTML='<tr><td colspan="14">መረጃ ማምጣት አልተቻለም።</td></tr>';message('rosterMsg',(enroll.error||assess.error).message,'error');return;}
@@ -315,7 +322,7 @@ $('editService').addEventListener('change',()=>fillStudentRoundSelect('editRound
 function openStudentEdit(s,enrollment=null){
  $('editStudentId').value=s.id;$('editStudentNumber').value=s.student_number||'';$('editStudentName').value=s.full_name||'';
  $('editChristianName').value=s.christian_name||'';$('editGender').value=s.gender||'';$('editPhone').value=s.phone||'';
- $('editTitle').value=s.title||'';$('editActive').value=String(s.active!==false);$('editNotes').value=s.notes||'';
+ $('editTitle').value=s.title||'';$('editActive').value=String(s.active!==false);$('editNotes').value=s.notes||'';const photo=$('editStudentPhotoPreview');photo.src=s.photo_url||'';photo.classList.toggle('hidden',!s.photo_url);$('editStudentPhoto').value='';message('studentPhotoMsg',s.photo_url?'ፎቶ ተመዝግቧል። አዲስ ፎቶ በመምረጥ መቀየር ይችላሉ።':'ገና ፎቶ አልተጨመረም።');
  fillCourseSelect('editService');if(s.service&&!Array.from($('editService').options).some(o=>o.value===s.service)){const o=document.createElement('option');o.value=s.service;o.textContent=s.service;$('editService').appendChild(o);}$('editService').value=s.service||'';
  $('editEnrollmentId').value=enrollment?.id||'';$('editOriginalRoundId').value=enrollment?.round_id||'';fillStudentRoundSelect('editRound',$('editService').value,enrollment?.round_id||'');
  switchView('studentEditPanel');
@@ -355,6 +362,26 @@ $('enrollCourseStudentsBtn').addEventListener('click',async()=>{
  message('rosterMsg',matching.length+' የዘርፉ ሠልጣኞች ወደ ዙሩ ተመዝግበዋል።','success');await loadRoster();
 });
 
+$('editStudentPhoto').addEventListener('change',async()=>{
+ const file=$('editStudentPhoto').files?.[0],studentId=$('editStudentId').value;
+ if(!file)return;
+ if(!studentId){message('studentPhotoMsg','መጀመሪያ የሠልጣኙን ፕሮፋይል ያስቀምጡ።','error');return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){message('studentPhotoMsg','JPG, PNG ወይም WEBP እስከ 5MB የሆነ ፎቶ ይምረጡ።','error');return;}
+ const input=$('editStudentPhoto');input.disabled=true;message('studentPhotoMsg','ፎቶውን በመጫን ላይ...');
+ try{
+  const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1],path=studentId+'/'+Date.now()+'.'+ext;
+  const {error:uploadError}=await db.storage.from('waizema-student-photos').upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError)throw uploadError;
+  const {data}=db.storage.from('waizema-student-photos').getPublicUrl(path);
+  const {error:updateError}=await db.from('students').update({photo_url:data.publicUrl,updated_at:new Date().toISOString()}).eq('id',studentId).eq('center_id',CENTER_ID);
+  if(updateError)throw updateError;
+  $('editStudentPhotoPreview').src=data.publicUrl;$('editStudentPhotoPreview').classList.remove('hidden');
+  const cached=cachedStudents.find(x=>x.id===studentId);if(cached)cached.photo_url=data.publicUrl;
+  rosterRows.forEach(x=>{if(x.student.id===studentId)x.student.photo_url=data.publicUrl;});
+  message('studentPhotoMsg','ፎቶው በተሳካ ሁኔታ ተጨምሯል።','success');
+ }catch(err){message('studentPhotoMsg','ፎቶውን ማስቀመጥ አልተቻለም፦ '+(err.message||'Unknown error'),'error');}
+ finally{input.disabled=false;input.value='';}
+});
 $('studentEditForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('saveStudentEditBtn');btn.disabled=true;
  const id=$('editStudentId').value;

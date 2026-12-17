@@ -169,7 +169,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
      <img id="editStudentPhotoPreview" alt="የሠልጣኙ ፎቶ" class="hidden" style="width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);margin:8px 0">
      <label for="editStudentPhoto" class="btn" style="display:inline-block;margin:8px 0">📷 Add Photo / ፎቶ ጨምር</label>
      <input id="editStudentPhoto" type="file" accept="image/*" capture="environment" style="display:none">
-     <p id="studentPhotoMsg" class="muted">JPG, PNG ወይም WEBP · እስከ 5MB</p>
+     <p id="studentPhotoMsg" class="muted">ፎቶ መቀየር፣ crop ማድረግ እና ማጉላት ይቻላል።</p>
     </div>
   </div>
   <div class="actions"><button id="saveStudentEditBtn" type="submit">ለውጡን አስቀምጥ</button><button type="button" id="cancelStudentEditBtn">ተመለስ</button></div>
@@ -177,6 +177,16 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
  </form>
 </div>
 
+<div id="photoCropModal" class="hidden" style="position:fixed;inset:0;z-index:9999;background:#07182ddd;display:none;align-items:center;justify-content:center;padding:14px">
+ <div style="background:#fff;border-radius:16px;padding:18px;width:min(100%,440px);max-height:95vh;overflow:auto">
+  <h2 style="margin-bottom:8px">ፎቶ አስተካክል</h2><p class="muted">በማዕቀፉ ውስጥ የሚታየው ክፍል ብቻ ይቀመጣል።</p>
+  <div style="width:min(78vw,320px);height:min(78vw,320px);margin:12px auto;border-radius:12px;overflow:hidden;background:#172b40"><canvas id="photoCropCanvas" width="512" height="512" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div>
+  <label for="photoZoom">ማጉላት</label><input id="photoZoom" type="range" min="1" max="3" step=".01" value="1">
+  <label for="photoPanX">ግራ / ቀኝ</label><input id="photoPanX" type="range" min="-1" max="1" step=".01" value="0">
+  <label for="photoPanY">ላይ / ታች</label><input id="photoPanY" type="range" min="-1" max="1" step=".01" value="0">
+  <div class="actions"><button type="button" id="photoCropSave">Crop አድርግና አስቀምጥ</button><button type="button" id="photoCropCancel">ተወው</button></div>
+ </div>
+</div>
 <div id="gradingPanel" class="view-panel panel hidden">
 <h2>የሠልጣኝ ውጤት መመዝገቢያ</h2>
 <form id="gradeForm">
@@ -362,37 +372,51 @@ $('enrollCourseStudentsBtn').addEventListener('click',async()=>{
  message('rosterMsg',matching.length+' የዘርፉ ሠልጣኞች ወደ ዙሩ ተመዝግበዋል።','success');await loadRoster();
 });
 
+let pendingStudentPhoto=null,photoCropImage=null;
+const cropModal=$('photoCropModal'),cropCanvas=$('photoCropCanvas'),cropCtx=cropCanvas.getContext('2d');
+function drawStudentPhotoCrop(){
+ if(!photoCropImage)return;
+ const z=Number($('photoZoom').value),px=Number($('photoPanX').value),py=Number($('photoPanY').value);
+ const side=Math.min(photoCropImage.naturalWidth,photoCropImage.naturalHeight)/z;
+ const maxX=photoCropImage.naturalWidth-side,maxY=photoCropImage.naturalHeight-side;
+ const sx=maxX/2+px*maxX/2,sy=maxY/2+py*maxY/2;
+ cropCtx.clearRect(0,0,512,512);cropCtx.drawImage(photoCropImage,sx,sy,side,side,0,0,512,512);
+}
+['photoZoom','photoPanX','photoPanY'].forEach(id=>$(id).addEventListener('input',drawStudentPhotoCrop));
 $('editStudentPhoto').addEventListener('change',async()=>{
  const file=$('editStudentPhoto').files?.[0],studentId=$('editStudentId').value;
  if(!file)return;
  if(!studentId){message('studentPhotoMsg','መጀመሪያ የሠልጣኙን ፕሮፋይል ያስቀምጡ።','error');return;}
- if(file.type&&!file.type.startsWith('image/')){message('studentPhotoMsg','የተመረጠው ፋይል ምስል አይደለም። እባክዎ ፎቶ ይምረጡ።','error');return;}
- const input=$('editStudentPhoto');input.disabled=true;message('studentPhotoMsg','ፎቶውን እያዘጋጀን ነው...');
+ if(file.type&&!file.type.startsWith('image/')){message('studentPhotoMsg','የተመረጠው ፋይል ምስል አይደለም።','error');return;}
  try{
-  let uploadFile=file;
-  if(file.size>5*1024*1024 || !['image/jpeg','image/png','image/webp'].includes(file.type)){
-   let bitmap;
-   try{bitmap=await createImageBitmap(file);}catch(_){throw new Error('የካሜራውን ፎቶ ማንበብ አልተቻለም። ካሜራውን JPEG ቅርጽ እንዲጠቀም ያድርጉ ወይም ከGallery ይምረጡ።');}
-   const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
-   const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
-   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('የፎቶ ማስተካከያው አልተከፈተም።');
-   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
-   uploadFile=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(new File([blob],'student-photo.jpg',{type:'image/jpeg'})):reject(new Error('ፎቶውን ማቀናበር አልተቻለም።')),'image/jpeg',0.82));
-  }
-  if(uploadFile.size>5*1024*1024)throw new Error('ከተቀነሰ በኋላም ፎቶው ከ5MB በላይ ነው።');
-  message('studentPhotoMsg','ፎቶውን በመጫን ላይ...');
+  pendingStudentPhoto=file;
+  photoCropImage=await createImageBitmap(file);
+  $('photoZoom').value=1;$('photoPanX').value=0;$('photoPanY').value=0;
+  cropModal.style.display='flex';cropModal.classList.remove('hidden');drawStudentPhotoCrop();
+ }catch(err){message('studentPhotoMsg','ፎቶውን መክፈት አልተቻለም፦ '+(err.message||''),'error');}
+});
+$('photoCropCancel').addEventListener('click',()=>{
+ cropModal.style.display='none';cropModal.classList.add('hidden');photoCropImage?.close?.();photoCropImage=null;pendingStudentPhoto=null;$('editStudentPhoto').value='';
+});
+$('photoCropSave').addEventListener('click',async()=>{
+ const studentId=$('editStudentId').value;if(!photoCropImage||!studentId)return;
+ const btn=$('photoCropSave');btn.disabled=true;message('studentPhotoMsg','የተቆረጠውን ፎቶ በመጫን ላይ...');
+ try{
+  const blob=await new Promise((resolve,reject)=>cropCanvas.toBlob(b=>b?resolve(b):reject(new Error('ፎቶውን ማቀናበር አልተቻለም።')),'image/jpeg',.88));
+  if(blob.size>5*1024*1024)throw new Error('የተቆረጠው ፎቶ ከ5MB በላይ ነው።');
   const path=studentId+'/'+Date.now()+'.jpg';
-  const {error:uploadError}=await db.storage.from('waizema-student-photos').upload(path,uploadFile,{contentType:'image/jpeg',upsert:false});
-  if(uploadError)throw uploadError;
+  const {error:uploadError}=await db.storage.from('waizema-student-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+  if(uploadError)throw new Error('ፎቶ ወደ Storage መጫን አልተቻለም፦ '+uploadError.message);
   const {data}=db.storage.from('waizema-student-photos').getPublicUrl(path);
   const {error:updateError}=await db.from('students').update({photo_url:data.publicUrl,updated_at:new Date().toISOString()}).eq('id',studentId).eq('center_id',CENTER_ID);
-  if(updateError)throw updateError;
+  if(updateError)throw new Error('የሠልጣኙን መዝገብ ማዘመን አልተቻለም፦ '+updateError.message);
   $('editStudentPhotoPreview').src=data.publicUrl;$('editStudentPhotoPreview').classList.remove('hidden');
   const cached=cachedStudents.find(x=>x.id===studentId);if(cached)cached.photo_url=data.publicUrl;
   rosterRows.forEach(x=>{if(x.student.id===studentId)x.student.photo_url=data.publicUrl;});
-  message('studentPhotoMsg','ፎቶው በተሳካ ሁኔታ ተጨምሯል።','success');
+  message('studentPhotoMsg','የተቆረጠው ፎቶ ተቀምጧል።','success');
+  cropModal.style.display='none';cropModal.classList.add('hidden');photoCropImage?.close?.();photoCropImage=null;pendingStudentPhoto=null;$('editStudentPhoto').value='';
  }catch(err){message('studentPhotoMsg','ፎቶውን ማስቀመጥ አልተቻለም፦ '+(err.message||'Unknown error'),'error');}
- finally{input.disabled=false;input.value='';}
+ finally{btn.disabled=false;}
 });
 $('studentEditForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('saveStudentEditBtn');btn.disabled=true;

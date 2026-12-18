@@ -351,7 +351,7 @@ $('editService').addEventListener('change',()=>fillStudentRoundSelect('editRound
 function openStudentEdit(s,enrollment=null){
  $('editStudentId').value=s.id;$('editStudentNumber').value=s.student_number||'';$('editStudentName').value=s.full_name||'';
  $('editChristianName').value=s.christian_name||'';$('editGender').value=s.gender||'';$('editPhone').value=s.phone||'';
- $('editTitle').value=s.title||'';$('editActive').value=String(s.active!==false);$('editNotes').value=s.notes||'';const photo=$('editStudentPhotoPreview');photo.src=s.photo_url||'';photo.classList.toggle('hidden',!s.photo_url);$('editStudentPhoto').value='';message('studentPhotoMsg',s.photo_url?'ፎቶ ተመዝግቧል። አዲስ ፎቶ በመምረጥ መቀየር ይችላሉ።':'ገና ፎቶ አልተጨመረም።');
+ $('editTitle').value=s.title||'';$('editActive').value=String(s.active!==false);$('editNotes').value=s.notes||'';const photo=$('editStudentPhotoPreview');photo.src='';photo.classList.toggle('hidden',!s.photo_url);if(s.photo_url){if(/^https?:\\/\\//i.test(s.photo_url))photo.src=s.photo_url;else db.storage.from('waizema-private-student-photos').createSignedUrl(s.photo_url,300).then(({data,error})=>{if(!error&&data?.signedUrl)photo.src=data.signedUrl;});}$('editStudentPhoto').value='';message('studentPhotoMsg',s.photo_url?'ፎቶ ተመዝግቧል። አዲስ ፎቶ በመምረጥ መቀየር ይችላሉ።':'ገና ፎቶ አልተጨመረም።');
  fillCourseSelect('editService');if(s.service&&!Array.from($('editService').options).some(o=>o.value===s.service)){const o=document.createElement('option');o.value=s.service;o.textContent=s.service;$('editService').appendChild(o);}$('editService').value=s.service||'';
  $('editEnrollmentId').value=enrollment?.id||'';$('editOriginalRoundId').value=enrollment?.round_id||'';fillStudentRoundSelect('editRound',$('editService').value,enrollment?.round_id||'');
  switchView('studentEditPanel');
@@ -426,15 +426,16 @@ $('photoCropSave').addEventListener('click',async()=>{
  try{
   const blob=await new Promise((resolve,reject)=>cropCanvas.toBlob(b=>b?resolve(b):reject(new Error('ፎቶውን ማቀናበር አልተቻለም።')),'image/jpeg',.88));
   if(blob.size>5*1024*1024)throw new Error('የተቆረጠው ፎቶ ከ5MB በላይ ነው።');
-  const path=studentId+'/'+Date.now()+'.jpg';
-  const {error:uploadError}=await db.storage.from('waizema-student-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
-  if(uploadError)throw new Error('ፎቶ ወደ Storage መጫን አልተቻለም፦ '+uploadError.message);
-  const {data}=db.storage.from('waizema-student-photos').getPublicUrl(path);
-  const {error:updateError}=await db.from('students').update({photo_url:data.publicUrl,updated_at:new Date().toISOString()}).eq('id',studentId).eq('center_id',CENTER_ID);
-  if(updateError)throw new Error('የሠልጣኙን መዝገብ ማዘመን አልተቻለም፦ '+updateError.message);
-  $('editStudentPhotoPreview').src=data.publicUrl;$('editStudentPhotoPreview').classList.remove('hidden');
-  const cached=cachedStudents.find(x=>x.id===studentId);if(cached)cached.photo_url=data.publicUrl;
-  rosterRows.forEach(x=>{if(x.student.id===studentId)x.student.photo_url=data.publicUrl;});
+  const path=studentId+'/'+crypto.randomUUID()+'.jpg';
+  const {error:uploadError}=await db.storage.from('waizema-private-student-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+  if(uploadError)throw new Error('ፎቶ ወደ Private Storage መጫን አልተቻለም፦ '+uploadError.message);
+  const {error:updateError}=await db.from('students').update({photo_url:path,updated_at:new Date().toISOString()}).eq('id',studentId).eq('center_id',CENTER_ID);
+  if(updateError){await db.storage.from('waizema-private-student-photos').remove([path]);throw new Error('የሠልጣኙን መዝገብ ማዘመን አልተቻለም፦ '+updateError.message);}
+  const {data:signed,error:signedError}=await db.storage.from('waizema-private-student-photos').createSignedUrl(path,300);
+  if(signedError)throw signedError;
+  $('editStudentPhotoPreview').src=signed.signedUrl;$('editStudentPhotoPreview').classList.remove('hidden');
+  const cached=cachedStudents.find(x=>x.id===studentId);if(cached)cached.photo_url=path;
+  rosterRows.forEach(x=>{if(x.student.id===studentId)x.student.photo_url=path;});
   message('studentPhotoMsg','የተቆረጠው ፎቶ ተቀምጧል።','success');
   cropModal.style.display='none';cropModal.classList.add('hidden');photoCropImage?.close?.();photoCropImage=null;pendingStudentPhoto=null;$('editStudentPhoto').value='';$('photoGalleryInput').value='';
  }catch(err){message('studentPhotoMsg','ፎቶውን ማስቀመጥ አልተቻለም፦ '+(err.message||'Unknown error'),'error');}

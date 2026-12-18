@@ -91,7 +91,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <div class="stat">ንቁ ዙሮች<strong id="roundCount">—</strong></div>
 <div class="stat">የሥልጠና ዘርፎች<strong id="courseCount">—</strong></div>
 </div></div>
-<div id="feedbackPanel" class="view-panel panel hidden"><div class="top"><div><h2>ከተማሪዎች የደረሱ አስተያየቶች</h2><p class="muted">በተማሪ ገጽ የተላኩ አስተያየቶችና ጥያቄዎች።</p></div><button id="refreshFeedbackBtn" type="button">አድስ</button></div><p id="feedbackAdminMsg" class="muted" role="status"></p><div class="table-wrap"><table><thead><tr><th>ቀን</th><th>ተማሪ</th><th>ስልክ</th><th>አስተያየት</th></tr></thead><tbody id="feedbackAdminBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div></div>
+<div id="feedbackPanel" class="view-panel panel hidden"><div class="top"><div><h2>ከተማሪዎች የደረሱ አስተያየቶች</h2><p class="muted">በተማሪ ገጽ የተላኩ አስተያየቶችና ጥያቄዎች።</p></div><button id="refreshFeedbackBtn" type="button">አድስ</button></div><p id="feedbackAdminMsg" class="muted" role="status"></p><div class="table-wrap"><table><thead><tr><th>ቀን</th><th>ተማሪ</th><th>ስልክ</th><th>አስተያየት</th><th>የአድሚን መልስ</th><th>እርምጃ</th></tr></thead><tbody id="feedbackAdminBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div></div>
 <div id="announcementsPanel" class="view-panel panel hidden">
 <div class="top"><div><h2>የተማሪዎች ማስታወቂያ አስተዳደር</h2><p class="muted">እዚህ የሚታተሙ ማስታወቂያዎች በተማሪዎች ገጽ ይታያሉ።</p></div><button id="refreshAnnouncementsBtn" type="button">አድስ</button></div>
 <form id="announcementForm" class="student-form"><input type="hidden" id="announcementId"><div><label for="announcementTitle">ርዕስ *</label><input id="announcementTitle" maxlength="180" required></div><div class="wide"><label for="announcementBody">ይዘት *</label><textarea id="announcementBody" maxlength="5000" required></textarea></div><div><label for="announcementExpiry">የሚያበቃበት ቀን (አማራጭ)</label><input id="announcementExpiry" type="date"></div><div><label><input id="announcementPublished" type="checkbox" checked style="width:auto"> ወዲያውኑ አትም</label></div><div class="wide"><label for="announcementImage">የማስታወቂያ ፎቶ (አማራጭ · JPG/PNG/WEBP · ከ5MB በታች)</label><input id="announcementImage" type="file" accept="image/jpeg,image/png,image/webp"><input id="announcementImageUrl" type="hidden"><img id="announcementImagePreview" class="hidden" alt="የማስታወቂያ ፎቶ ቅድመ እይታ" style="display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:10px"></div><div class="wide actions"><button id="saveAnnouncementBtn" type="submit">ማስታወቂያ አስቀምጥ</button><button id="cancelAnnouncementEditBtn" type="button">አዲስ ጀምር</button></div></form><p id="announcementMsg" class="muted" role="status"></p>
@@ -572,12 +572,25 @@ function adminSafe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','
 function adminPrintCertificate(student,round,course,assessment){const p=$('adminPrintArea'),code=(student.student_number||'WAIZEMA')+'-'+String(round.id||'').slice(0,8).toUpperCase();p.innerHTML='<div class="certificate"><div style="text-align:center"><img src="/logo-waizema.jpg" alt="ዋይዜማ" style="width:105px;height:105px;object-fit:contain;border-radius:50%"></div><h2>ዋይዜማ</h2><p style="text-align:center">የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</p><p style="text-align:center;color:#9b761c">ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</p><h1>የምረቃ ማረጋገጫ</h1><p style="text-align:center">በሚከተለው የሥልጠና ዘርፍ በስኬት መመረቃቸው በዚህ ይረጋገጣል።</p><h1 style="color:#9b761c">'+adminSafe(student.full_name)+'</h1><p style="text-align:center">የተማሪ ቁጥር፡ '+adminSafe(student.student_number||'—')+'</p><h2>'+adminSafe(course?.name||'')+' · '+adminSafe(round.name)+'</h2><h2>ጠቅላላ ውጤት፡ '+(assessment?.total==null?'—':Number(assessment.total).toFixed(2)+' / 100')+'</h2><p style="text-align:center">የምረቃ ቀን፡ '+adminSafe(formatDualDate(round.ends_on))+'</p><p style="text-align:center">የማረጋገጫ መለያ፡ '+adminSafe(code)+'</p><div class="admin-sign"><span>የማዕከሉ ኃላፊ ፊርማ፡ __________</span><span>ማኅተም፡ __________</span></div></div>';document.title='የምረቃ ማረጋገጫ';window.print();p.innerHTML='';}
 
 async function loadFeedback(){
- const body=$('feedbackAdminBody');if(!body)return;body.innerHTML='<tr><td colspan="4">በመጫን ላይ...</td></tr>';
+ const body=$('feedbackAdminBody');if(!body)return;body.innerHTML='<tr><td colspan="6">በመጫን ላይ...</td></tr>';
  const {data,error}=await db.rpc('waizema_admin_list_student_feedback');
- if(error){body.innerHTML='<tr><td colspan="4">መረጃውን ማምጣት አልተቻለም።</td></tr>';message('feedbackAdminMsg',error.message,'error');return;}
- const rows=Array.isArray(data)?data:[];
- body.innerHTML='';if(!rows.length){body.innerHTML='<tr><td colspan="4">ገና አስተያየት አልደረሰም።</td></tr>';message('feedbackAdminMsg','0 አስተያየቶች');return;}
- rows.forEach(item=>{const tr=document.createElement('tr'),dt=new Date(item.created_at),date=Number.isNaN(dt.getTime())?'—':new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(dt);[date,item.student_name||'ተማሪ',item.phone||'—',item.message].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;td.style.whiteSpace=i===3?'pre-wrap':'normal';tr.appendChild(td);});body.appendChild(tr);});message('feedbackAdminMsg',rows.length+' አስተያየቶች','success');
+ if(error){body.innerHTML='<tr><td colspan="6">መረጃውን ማምጣት አልተቻለም።</td></tr>';message('feedbackAdminMsg',error.message,'error');return;}
+ const rows=Array.isArray(data)?data:[];body.innerHTML='';
+ if(!rows.length){body.innerHTML='<tr><td colspan="6">ገና አስተያየት አልደረሰም።</td></tr>';message('feedbackAdminMsg','0 አስተያየቶች');return;}
+ rows.forEach(item=>{
+  const tr=document.createElement('tr'),dt=new Date(item.created_at);
+  const date=Number.isNaN(dt.getTime())?'—':new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(dt);
+  [date,item.student_name||'ተማሪ',item.phone||'—',item.message||''].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;td.style.whiteSpace=i===3?'pre-wrap':'normal';tr.appendChild(td);});
+  const replyCell=document.createElement('td'),reply=document.createElement('textarea');
+  reply.rows=3;reply.maxLength=3000;reply.placeholder='ለተማሪው መልስ ይጻፉ...';reply.style.cssText='min-width:220px;width:100%;padding:9px;border:1px solid #ccd3dc;border-radius:7px;font:inherit';
+  reply.value=item.admin_reply||'';replyCell.appendChild(reply);
+  if(item.replied_at){const stamp=document.createElement('small');const rd=new Date(item.replied_at);stamp.textContent='የተመለሰበት፡ '+(Number.isNaN(rd.getTime())?'—':new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'short',day:'numeric'}).format(rd));replyCell.appendChild(stamp);}
+  tr.appendChild(replyCell);
+  const actionCell=document.createElement('td'),save=document.createElement('button');save.type='button';save.textContent=item.admin_reply?'መልሱን አዘምን':'መልስ ላክ';
+  save.addEventListener('click',async()=>{const val=reply.value.trim();if(!val){message('feedbackAdminMsg','እባክዎ መልስ ይጻፉ።','error');return;}save.disabled=true;try{const {data:result,error:saveError}=await db.rpc('waizema_admin_reply_student_feedback',{p_id:item.id,p_reply:val});if(saveError)throw saveError;if(!result?.ok)throw new Error(result?.message||'መልሱ አልተቀመጠም።');message('feedbackAdminMsg','መልሱ ተቀምጧል።','success');await loadFeedback();}catch(err){message('feedbackAdminMsg',err.message||'መልሱን መላክ አልተቻለም።','error');}finally{save.disabled=false;}});
+  actionCell.appendChild(save);tr.appendChild(actionCell);body.appendChild(tr);
+ });
+ message('feedbackAdminMsg',rows.length+' አስተያየቶች','success');
 }
 $('refreshFeedbackBtn').addEventListener('click',loadFeedback);
 

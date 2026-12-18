@@ -77,6 +77,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 2
 <div class="actions"><button id="activateBtn" type="submit">መለያዬን ክፈት</button><button id="showLogin" type="button" class="secondary">ወደ መግቢያ ተመለስ</button></div>
 <p id="activateMsg" class="msg" role="status"></p>
 </form>
+<div id="studentFeedbackHistory" style="margin-top:16px"><p class="note">የተላኩ አስተያየቶችና የማዕከሉ መልሶች እዚህ ይታያሉ።</p></div>
 </div>
 </section>
 
@@ -183,6 +184,22 @@ function renderPortal(data){
  $('portal').classList.remove('hidden');$('authPanel').classList.add('hidden');
 }
 
+function renderFeedbackHistory(rows){
+ const host=$('studentFeedbackHistory');if(!host)return;host.innerHTML='';
+ host.appendChild(make('h3','','የአስተያየቶቼ ሁኔታና የማዕከሉ መልስ'));
+ if(!Array.isArray(rows)||!rows.length){host.appendChild(make('p','note','ገና የላኩት አስተያየት የለም።'));return;}
+ rows.forEach(item=>{
+  const card=make('div','remarks');const dt=new Date(item.created_at);
+  card.appendChild(make('p','meta','የላኩበት፡ '+(Number.isNaN(dt.getTime())?'—':new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'long',day:'numeric'}).format(dt))));
+  card.appendChild(make('p','','አስተያየቴ፡ '+(item.message||'')));
+  if(item.admin_reply){
+   card.appendChild(make('p','','የማዕከሉ መልስ፡ '+item.admin_reply));
+   const rd=new Date(item.replied_at);
+   if(!Number.isNaN(rd.getTime()))card.appendChild(make('p','meta','የተመለሰበት፡ '+new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'long',day:'numeric'}).format(rd)));
+  }else card.appendChild(make('p','note','መልስ በመጠባበቅ ላይ ነው።'));
+  host.appendChild(card);
+ });
+}
 function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function printHtml(title,html){const p=$('printArea');p.innerHTML=html;document.title=title;window.print();p.innerHTML='';}
 function printResultsReport(){const data=window.waizemaStudentData||{},s=data.student||{},records=data.records||[];let html='<h1>የዋይዜማ የተማሪ ውጤት ሪፖርት</h1><p>ሙሉ ስም፡ '+safeText(s.full_name)+' · ተማሪ ቁጥር፡ '+safeText(s.student_number)+'</p>';records.forEach(r=>{html+='<h2>'+safeText(r.course_name)+' · '+safeText(r.round_name)+'</h2><p>የተማሪ ሁኔታ፡ '+safeText(r.enrollment_status)+' · ጠቅላላ ውጤት፡ '+(r.total==null?'—':Number(r.total).toFixed(2)+' / 100')+'</p><table><thead><tr><th>መመዘኛ</th><th>ክብደት</th><th>ውጤት</th></tr></thead><tbody>';(r.rubric||[]).forEach(it=>{const v=r.scores?.[it.name];html+='<tr><td>'+safeText(it.name)+'</td><td>'+safeText(it.weight)+'%</td><td>'+(v==null?'—':safeText(v))+'</td></tr>';});if(r.scores?.['ቦነስ']!=null)html+='<tr><td>ቦነስ</td><td>—</td><td>'+safeText(r.scores['ቦነስ'])+'</td></tr>';html+='</tbody></table>';if(r.remarks)html+='<p>የአስተማሪ አስተያየት፡ '+safeText(r.remarks)+'</p>';});printHtml('የውጤት ሪፖርት',html);}
@@ -194,7 +211,7 @@ $('profileChangeForm').addEventListener('submit',async e=>{e.preventDefault();co
 async function loadWithToken(token){
  const {data,error}=await db.rpc('waizema_student_portal_data',{p_token:token});
  if(error||!data?.ok){sessionStorage.removeItem('waizema_student_token');$('portal').classList.add('hidden');$('authPanel').classList.remove('hidden');showLogin();if(error)setMsg('loginMsg','መረጃውን ማምጣት አልተቻለም። '+error.message,'error');return false;}
- window.waizemaStudentData=data;renderPortal(data);await loadTrainingOptions(token);return true;
+ window.waizemaStudentData=data;renderPortal(data);renderFeedbackHistory(data.feedback||[]);await loadTrainingOptions(token);return true;
 }
 $('showActivate').addEventListener('click',showActivate);
 $('showLogin').addEventListener('click',showLogin);
@@ -249,7 +266,7 @@ $('feedbackForm').addEventListener('submit',async e=>{
  e.preventDefault();const token=sessionStorage.getItem('waizema_student_token'),msg=$('feedbackMessage').value.trim();
  if(!token){setMsg('feedbackMsg','እንደገና ይግቡ።','error');return;}
  const btn=$('feedbackBtn');btn.disabled=true;setMsg('feedbackMsg','አስተያየቱን በመላክ ላይ...');
- try{const {data,error}=await db.rpc('waizema_student_send_feedback',{p_token:token,p_message:msg});if(error)throw error;if(!data?.ok)throw new Error(data?.message||'መላክ አልተሳካም።');$('feedbackForm').reset();setMsg('feedbackMsg',data.message,'success');}
+ try{const {data,error}=await db.rpc('waizema_student_send_feedback',{p_token:token,p_message:msg});if(error)throw error;if(!data?.ok)throw new Error(data?.message||'መላክ አልተሳካም።');$('feedbackForm').reset();setMsg('feedbackMsg',data.message,'success');await loadWithToken(token);}
  catch(err){setMsg('feedbackMsg',err.message||'አስተያየቱን መላክ አልተቻለም።','error');}
  finally{btn.disabled=false;}
 });

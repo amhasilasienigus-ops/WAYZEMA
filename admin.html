@@ -606,8 +606,29 @@ async function loadProfileRequests(){const body=$('profileRequestsBody');if(!bod
 $('refreshProfileRequestsBtn').addEventListener('click',loadProfileRequests);
 
 async function loadDashboard(user=null){
- currentAdmin=user||null;
- $('welcome').textContent='የማዕከሉ አስተዳደር · ያለ ይለፍ ቃል ክፍት መግቢያ';
+ const {data:{session}}=await db.auth.getSession();
+ const activeUser=user||session?.user||null;
+ if(!activeUser){
+  currentAdmin=null;
+  showLogin();
+  return;
+ }
+ const {data:membership,error:membershipError}=await db
+  .from('center_members')
+  .select('role')
+  .eq('center_id',CENTER_ID)
+  .eq('user_id',activeUser.id)
+  .in('role',['owner','admin'])
+  .maybeSingle();
+ if(membershipError||!membership){
+  currentAdmin=null;
+  await db.auth.signOut();
+  showLogin();
+  message('loginMsg','ይህ መለያ የማዕከሉ አስተዳዳሪ ፈቃድ የለውም።','error');
+  return;
+ }
+ currentAdmin=activeUser;
+ $('welcome').textContent='የማዕከሉ አስተዳደር · የተጠበቀ የአድሚን መግቢያ';
  showDashboard();
  const intro=$('welcomeIntro');
  if(intro){window.setTimeout(()=>intro.classList.add('dismiss'),3600);window.setTimeout(()=>intro.remove(),4500);}
@@ -739,7 +760,7 @@ $('studentForm').addEventListener('submit',async e=>{
  finally{btn.disabled=false;}
 });
 db.auth.onAuthStateChange((event,session)=>{
- if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();}
+ if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();}\n if(event==='SIGNED_OUT'){currentAdmin=null;showLogin();}
 });
 $('passwordForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -756,7 +777,7 @@ $('passwordForm').addEventListener('submit',async e=>{
  }catch(err){message('passwordMsg',err.message||'የአድሚን ገጹን መክፈት አልተቻለም።','error');}
  btn.disabled=false;
 });
-$('logoutBtn').addEventListener('click',refreshData);
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();currentAdmin=null;showLogin();message('loginMsg','ከአድሚን መለያ ወጥተዋል።','success');});
 
 (async()=>{try{await loadDashboard(null);}catch(e){const intro=$('welcomeIntro');if(intro){intro.classList.add('dismiss');setTimeout(()=>intro.remove(),850);}message('dataMsg',e.message||'ዳሽቦርዱን መክፈት አልተቻለም።','error');}})();
 </script>

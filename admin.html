@@ -765,7 +765,8 @@ $('studentForm').addEventListener('submit',async e=>{
  finally{btn.disabled=false;}
 });
 db.auth.onAuthStateChange((event,session)=>{
- if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();}\n if(event==='SIGNED_OUT'){currentAdmin=null;showLogin();}
+ if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();}
+ if(event==='SIGNED_OUT'){currentAdmin=null;showLogin();}
 });
 $('passwordForm').addEventListener('submit',async e=>{
  e.preventDefault();

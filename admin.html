@@ -235,7 +235,8 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSe
 let currentAdmin=null, cachedCourses=[], cachedRounds=[], cachedStudents=[], rosterRows=[], rosterPage=0;
 const $=id=>document.getElementById(id);
 function message(id,text,kind=''){ const el=$(id); if(el){el.textContent=text;el.className=kind;} }
-function showLogin(){ $('login').classList.remove('hidden'); $('passwordRecovery').classList.add('hidden'); $('dashboard').classList.add('hidden'); }
+function dismissWelcomeIntro(){ const intro=$('welcomeIntro'); if(intro){ intro.classList.add('dismiss'); window.setTimeout(()=>intro.remove(),900); } }
+function showLogin(){ dismissWelcomeIntro(); $('login').classList.remove('hidden'); $('passwordRecovery').classList.add('hidden'); $('dashboard').classList.add('hidden'); }
 function showPasswordRecovery(){ $('login').classList.add('hidden'); $('dashboard').classList.add('hidden'); $('passwordRecovery').classList.remove('hidden'); }
 function showDashboard(){ $('login').classList.add('hidden'); $('dashboard').classList.remove('hidden'); }
 

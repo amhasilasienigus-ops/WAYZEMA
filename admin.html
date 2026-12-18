@@ -90,7 +90,11 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 <div class="stat">ጠቅላላ ተማሪዎች<strong id="studentCount">—</strong></div>
 <div class="stat">ንቁ ዙሮች<strong id="roundCount">—</strong></div>
 <div class="stat">የሥልጠና ዘርፎች<strong id="courseCount">—</strong></div>
-</div></div>
+<div class="stat">የተመረቁ ሠልጣኞች<strong id="graduateCount">—</strong></div>
+<div class="stat">በሥልጠና ላይ ያሉ<strong id="activeTraineeCount">—</strong></div>
+<div class="stat">የተመዘገቡ ውጤቶች<strong id="assessmentCount">—</strong></div>
+</div>
+<div class="panel" style="margin-top:16px;border:1px solid #e8d9a6;background:linear-gradient(120deg,#fff,#fffdf7)"><div class="top"><div><h2>የዕለቱ የአስተዳደር ተግባራት</h2><p class="muted">በቅድሚያ ሊታዩ የሚገቡ ጥያቄዎችና ፈጣን መዳረሻዎች።</p></div><span class="badge" style="background:#fff2cc;color:#76570b;padding:7px 11px;border-radius:20px">ተግባር <strong id="pendingFeedbackCount">—</strong></span></div><div class="actions"><button type="button" data-view="feedbackPanel">የተማሪ መልስ የሚጠብቁ አስተያየቶች</button><button type="button" data-view="profileRequestsPanel">የመረጃ ማስተካከያ ጥያቄዎች</button><button type="button" data-view="studentsPanel">አዲስ ተማሪ መዝግብ</button><button type="button" data-view="roundsPanel">ዙሮችን አስተዳድር</button></div></div></div>
 <div id="feedbackPanel" class="view-panel panel hidden"><div class="top"><div><h2>ከተማሪዎች የደረሱ አስተያየቶች</h2><p class="muted">በተማሪ ገጽ የተላኩ አስተያየቶችና ጥያቄዎች።</p></div><button id="refreshFeedbackBtn" type="button">አድስ</button></div><p id="feedbackAdminMsg" class="muted" role="status"></p><div class="table-wrap"><table><thead><tr><th>ቀን</th><th>ተማሪ</th><th>ስልክ</th><th>አስተያየት</th><th>የአድሚን መልስ</th><th>እርምጃ</th></tr></thead><tbody id="feedbackAdminBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div></div>
 <div id="announcementsPanel" class="view-panel panel hidden">
 <div class="top"><div><h2>የተማሪዎች ማስታወቂያ አስተዳደር</h2><p class="muted">እዚህ የሚታተሙ ማስታወቂያዎች በተማሪዎች ገጽ ይታያሉ።</p></div><button id="refreshAnnouncementsBtn" type="button">አድስ</button></div>
@@ -611,17 +615,25 @@ async function loadDashboard(user=null){
 }
 async function refreshData(){
  message('dataMsg','መረጃዎችን በማውጣት ላይ...');
- const [s,r,c,courseList,roundList]=await Promise.all([
+ const [s,r,c,courseList,roundList,graduates,activeTrainees,assessmentCount,pendingFeedback]=await Promise.all([
   db.from('students').select('id,student_number,full_name,phone,service,active',{count:'exact'}).eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(1000),
   db.from('rounds').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('status','open'),
   db.from('courses').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('active',true),
   db.from('courses').select('id,name,rubric').eq('center_id',CENTER_ID).eq('active',true).order('name'),
-  db.from('rounds').select('id,name,starts_on,ends_on,status,course_id,courses(name)').eq('center_id',CENTER_ID).order('created_at',{ascending:false})
+  db.from('rounds').select('id,name,starts_on,ends_on,status,course_id,courses(name)').eq('center_id',CENTER_ID).order('created_at',{ascending:false}),
+  db.from('round_enrollments').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('status','ተመርቋል'),
+  db.from('round_enrollments').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('status','ተመዝግቧል'),
+  db.from('assessments').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID),
+  db.from('student_feedback').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).is('admin_reply',null)
  ]);
- if(s.error||r.error||c.error||courseList.error||roundList.error){message('dataMsg',(s.error||r.error||c.error||courseList.error||roundList.error).message,'error');return;}
+ if(s.error||r.error||c.error||courseList.error||roundList.error||graduates.error||activeTrainees.error||assessmentCount.error||pendingFeedback.error){message('dataMsg',(s.error||r.error||c.error||courseList.error||roundList.error||graduates.error||activeTrainees.error||assessmentCount.error||pendingFeedback.error).message,'error');return;}
  $('studentCount').textContent=s.count??s.data.length;
  $('roundCount').textContent=r.count??0;
  $('courseCount').textContent=c.count??0;
+ $('graduateCount').textContent=graduates.count??0;
+ $('activeTraineeCount').textContent=activeTrainees.count??0;
+ $('assessmentCount').textContent=assessmentCount.count??0;
+ $('pendingFeedbackCount').textContent=pendingFeedback.count??0;
  const courseSelect=$('roundCourse'); const oldCourse=courseSelect.value; courseSelect.innerHTML='<option value="">ዘርፍ ይምረጡ</option>';
  courseList.data.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;courseSelect.appendChild(o)}); if(oldCourse) courseSelect.value=oldCourse;
  ['studentService','editService'].forEach(id=>{const el=$(id);if(!el)return;const keep=el.value;el.innerHTML='<option value="">ይምረጡ</option>';courseList.data.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;el.appendChild(o);});if(keep)el.value=keep;});

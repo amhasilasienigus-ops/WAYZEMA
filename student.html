@@ -38,7 +38,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}th,td
 .table-wrap{overflow-x:auto}
 .remarks{background:#f8f6ef;border-left:3px solid var(--gold);padding:10px 12px;border-radius:6px;margin-top:12px;line-height:1.8}
 footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 24px}
-@media(max-width:560px){.panel{padding:16px}header{padding-top:18px}table{min-width:460px}}
+.portal-nav{position:sticky;top:0;z-index:4;display:flex;gap:7px;overflow-x:auto;padding:9px;margin:0 0 14px;background:#fff;border:1px solid #e8e2d3;border-radius:12px;box-shadow:0 4px 16px #10243a0b}.portal-nav a{flex:0 0 auto;text-decoration:none;color:var(--blue);background:#f2f5f8;border-radius:20px;padding:8px 12px;font-size:.84rem;font-weight:700}.portal-nav a:focus,.portal-nav a:hover{background:#f7edcf;outline:2px solid #d4af37}.overview-title{font:600 1.05rem 'Noto Serif Ethiopic',serif;color:var(--blue);margin:18px 0 10px}.stat small{display:block;color:#f5e6b5;font-size:.78rem;margin-top:4px}.score-meter{height:9px;background:#edf0f4;border-radius:20px;overflow:hidden;margin:8px 0 12px}.score-meter span{display:block;height:100%;background:linear-gradient(90deg,#d4af37,#0b5a8e);border-radius:20px}.score-caption{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.78rem}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.section-heading .note{margin:0}.empty-state{padding:20px;text-align:center;background:#f8f9fb;border-radius:12px;color:var(--muted);line-height:1.9}@media(max-width:560px){.panel{padding:16px}header{padding-top:18px}table{min-width:460px}.portal-nav{top:0}}
 @media print{body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:22px;background:#fff;color:#173653;font-family:"Noto Serif Ethiopic",serif}#printArea .certificate{border:5px double #c49a32;padding:28px;min-height:92vh}#printArea h1,#printArea h2{text-align:center;color:#073763}#printArea table{width:100%;border-collapse:collapse;margin:16px 0}#printArea td,#printArea th{border:1px solid #ccd3dc;padding:8px}#printArea .sign{display:flex;justify-content:space-between;margin-top:65px}.no-print{display:none!important}}
 #printArea{display:none}
 </style>
@@ -82,29 +82,33 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px 14px 2
 </section>
 
 <section id="portal" class="hidden">
+<nav class="portal-nav no-print" aria-label="የተማሪ ገጽ ፈጣን ምናሌ"><a href="#recordsPanel">ውጤቶቼ</a><a href="#announcementsPanel">ማስታወቂያ</a><a href="#profilePanel">የግል መረጃ</a><a href="#trainingPanel">ሌላ ሥልጠና</a><a href="#feedbackPanel">አስተያየት</a></nav>
 <div class="panel">
 <div class="round-top">
 <div class="profile"><div class="avatar" id="avatar">ዋ</div><div><h2 id="studentName">—</h2><p id="studentInfo">—</p></div></div>
 <div class="actions" style="margin-top:0"><label for="studentPhotoInput" class="secondary" style="display:inline-block;margin:0;padding:10px 13px;border-radius:9px;cursor:pointer">ፎቶ ጨምር / ቀይር</label><input id="studentPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" style="display:none"><button id="logoutBtn" class="secondary" type="button">ውጣ</button></div>
 </div>
 </div>
-<div class="grid">
-<div class="stat">የተመዘገቡባቸው ዙሮች<strong id="roundCount">0</strong></div>
-<div class="stat">ውጤት የተመዘገበላቸው<strong id="gradedCount">0</strong></div>
-<div class="stat">የውጤት አማካይ<strong id="averageScore">—</strong></div>
+<div class="overview-title">የእኔ የሥልጠና አጠቃላይ እይታ</div><div class="grid">
+<div class="stat">የተመዘገቡባቸው ዙሮች<strong id="roundCount">0</strong><small>ሁሉም ዙሮች</small></div>
+<div class="stat">ውጤት የተመዘገበላቸው<strong id="gradedCount">0</strong><small>ውጤት የተሞላላቸው</small></div>
+<div class="stat">የተመረቅኩባቸው<strong id="graduateCount">0</strong><small>የተጠናቀቁ ዙሮች</small></div>
+<div class="stat">በሥልጠና ላይ<strong id="activeCount">0</strong><small>ንቁ ምዝገባዎች</small></div>
+<div class="stat">የውጤት አማካይ<strong id="averageScore">—</strong><small>ውጤት የተመዘገበላቸው ብቻ</small></div>
+<div class="stat">ከፍተኛ ውጤት<strong id="highestScore">—</strong><small>ከሁሉም የተመዘገቡ ውጤቶች</small></div>
 </div>
-<div class="panel" style="margin-top:16px">
+<div class="panel" id="recordsPanel" style="margin-top:16px">
 <div class="round-top"><div><h2>የሥልጠና ዙሮቼና ውጤቶቼ</h2><p class="note">የእርስዎ የግል መረጃና ውጤት ብቻ ነው።</p></div><button id="downloadResultsBtn" type="button">የውጤት ሪፖርት አትም / PDF</button></div>
 <div id="records"><p class="note">መረጃዎች በመጫን ላይ...</p></div>
 </div>
 <div class="panel" id="announcementsPanel"><h2>የማዕከሉ ማስታወቂያዎች</h2><div id="studentAnnouncements"><p class="note">ማስታወቂያዎች በመጫን ላይ...</p></div></div>
-<div class="panel"><h2>የመረጃ ማስተካከያ ጥያቄ</h2><p class="note">የግል መረጃዎ ስህተት ካለበት ጥያቄ ይላኩ። አስተዳዳሪው ካጸደቀው በኋላ ብቻ ይተገበራል።</p><form id="profileChangeForm"><label for="changeFullName">አዲስ ሙሉ ስም</label><input id="changeFullName" maxlength="160"><label for="changeChristianName">አዲስ ክርስትና ስም</label><input id="changeChristianName" maxlength="160"><label for="changePhone">አዲስ ስልክ</label><input id="changePhone" type="tel" maxlength="40"><label for="changeMessage">ማብራሪያ</label><textarea id="changeMessage" rows="3" maxlength="1000"></textarea><div class="actions"><button id="profileChangeBtn" type="submit">ጥያቄ ላክ</button></div><p id="profileChangeMsg" class="msg" role="status"></p></form><div id="profileRequestHistory"></div></div>
-<div class="panel">
+<div class="panel" id="profilePanel"><h2>የግል መረጃ ማስተካከያ</h2><p class="note">የግል መረጃዎ ስህተት ካለበት ጥያቄ ይላኩ። አስተዳዳሪው ካጸደቀው በኋላ ብቻ ይተገበራል።</p><form id="profileChangeForm"><label for="changeFullName">አዲስ ሙሉ ስም</label><input id="changeFullName" maxlength="160"><label for="changeChristianName">አዲስ ክርስትና ስም</label><input id="changeChristianName" maxlength="160"><label for="changePhone">አዲስ ስልክ</label><input id="changePhone" type="tel" maxlength="40"><label for="changeMessage">ማብራሪያ</label><textarea id="changeMessage" rows="3" maxlength="1000"></textarea><div class="actions"><button id="profileChangeBtn" type="submit">ጥያቄ ላክ</button></div><p id="profileChangeMsg" class="msg" role="status"></p></form><div id="profileRequestHistory"></div></div>
+<div class="panel" id="trainingPanel">
 <h2>ለሌላ ሥልጠና ይመዝገቡ</h2>
 <p class="note">አሁን ምዝገባ የተከፈተባቸው የሥልጠና ዘርፎች እዚህ ይታያሉ።</p>
 <form id="trainingForm"><label for="trainingCourse">የሥልጠና ዘርፍ ይምረጡ</label><select id="trainingCourse" required style="width:100%;padding:13px;border:1px solid #cfd6df;border-radius:9px;font:inherit;background:#fff"><option value="">ዙር በመጫን ላይ...</option></select><div class="actions"><button id="trainingBtn" type="submit">ለሥልጠናው ተመዝገብ</button></div><p id="trainingMsg" class="msg" role="status"></p></form>
 </div>
-<div class="panel">
+<div class="panel" id="feedbackPanel">
 <h2>አስተያየትና ጥያቄ ያስተላልፉ</h2>
 <p class="note">ስለ ሥልጠናው፣ ስለ መመዘኛዎች ወይም ስለ ማዕከሉ ያለዎትን ሐሳብ ይጻፉ።</p>
 <form id="feedbackForm"><label for="feedbackMessage">አስተያየትዎ</label><textarea id="feedbackMessage" rows="5" maxlength="3000" required placeholder="አስተያየትዎን እዚህ ይጻፉ..." style="width:100%;padding:13px;border:1px solid #cfd6df;border-radius:9px;font:inherit;resize:vertical"></textarea><div class="actions"><button id="feedbackBtn" type="submit">አስተያየት ላክ</button></div><p id="feedbackMsg" class="msg" role="status"></p></form>
@@ -130,12 +134,17 @@ function renderPortal(data){
  $('studentName').textContent=s.full_name||'ተማሪ';
  $('studentInfo').textContent=[s.student_number?'ቁጥር፡ '+s.student_number:'',s.christian_name?'ክርስትና ስም፡ '+s.christian_name:'',s.service?'ዘርፍ፡ '+s.service:'',s.phone?'ስልክ፡ '+s.phone:''].filter(Boolean).join('  ·  ');
  const avatar=$('avatar');avatar.textContent=(s.full_name||'ዋ').trim().slice(0,1);if(s.photo_url){const photo=document.createElement('img');photo.src=s.photo_url;photo.alt=(s.full_name||'የተማሪ')+' ፎቶ';photo.loading='lazy';photo.onerror=()=>photo.remove();avatar.appendChild(photo);}
- const graded=records.filter(r=>r.total!==null&&r.total!==undefined);
+ const graded=records.filter(r=>r.total!==null&&r.total!==undefined&&Number.isFinite(Number(r.total)));
+ const graduated=records.filter(r=>r.enrollment_status==='ተመርቋል').length;
+ const active=records.filter(r=>['ተመዝግቧል','ንቁ','በመማር ላይ'].includes(r.enrollment_status)).length;
  $('roundCount').textContent=records.length;
  $('gradedCount').textContent=graded.length;
- $('averageScore').textContent=graded.length?(graded.reduce((a,r)=>a+Number(r.total||0),0)/graded.length).toFixed(2)+'/100':'—';
+ $('graduateCount').textContent=graduated;
+ $('activeCount').textContent=active;
+ $('averageScore').textContent=graded.length?(graded.reduce((a,r)=>a+Number(r.total),0)/graded.length).toFixed(2)+'/100':'—';
+ $('highestScore').textContent=graded.length?Math.max(...graded.map(r=>Number(r.total))).toFixed(2)+'/100':'—';
  const ahost=$('studentAnnouncements');ahost.innerHTML='';if(!announcements.length)ahost.appendChild(make('p','note','አሁን ማስታወቂያ የለም።'));announcements.forEach(a=>{const c=make('article','round-card');c.appendChild(make('h3','',a.title));c.appendChild(make('p','',a.body));if(a.image_url){const im=make('img','');im.src=a.image_url;im.alt=a.title||'የማዕከሉ ማስታወቂያ ፎቶ';im.loading='lazy';im.style.cssText='display:block;width:100%;max-height:320px;object-fit:contain;border-radius:10px;margin:10px 0';c.appendChild(im);}c.appendChild(make('p','meta','የታተመበት፡ '+dateLabel((a.created_at||'').slice(0,10))));ahost.appendChild(c);});const rh=$('profileRequestHistory');rh.innerHTML='';if(requests.length){rh.appendChild(make('h3','','የቀድሞ ጥያቄዎች'));requests.slice(0,5).forEach(q=>{const labels={pending:'በግምገማ ላይ',approved:'ተፈቅዷል',rejected:'ውድቅ ተደርጓል'};rh.appendChild(make('p','note',dateLabel((q.created_at||'').slice(0,10))+' · '+(labels[q.status]||q.status)+(q.admin_note?' · '+q.admin_note:'')));});}const host=$('records');host.innerHTML='';
- if(!records.length){host.appendChild(make('p','note','ገና ወደ ማንኛውም ዙር አልተመዘገቡም።'));$('portal').classList.remove('hidden');$('authPanel').classList.add('hidden');return;}
+ if(!records.length){host.appendChild(make('p','empty-state','ገና ወደ ማንኛውም ዙር አልተመዘገቡም። ምዝገባ ሲደረግልዎ የሥልጠና መረጃዎ እዚህ ይታያል።'));$('portal').classList.remove('hidden');$('authPanel').classList.add('hidden');return;}
  records.forEach(r=>{
   const card=make('article','round-card');
   const top=make('div','round-top'),left=make('div','');
@@ -145,7 +154,12 @@ function renderPortal(data){
   card.appendChild(make('p','meta','የሥልጠና ጊዜ፡ '+dateLabel(r.starts_on)+' – '+dateLabel(r.ends_on)+'  ·  የዙር ሁኔታ፡ '+(r.round_status==='open'?'ክፍት':'ዝግ')));
   const enrollmentLabel=({'ተመዝግቧል':'በመማር ላይ','ንቁ':'በመማር ላይ','ተቋርጧል':'አቋርጧል','ተመርቋል':'ተመርቋል','ተዛውሯል':'ወደ ሌላ ዙር ተዛውሯል'})[r.enrollment_status]||r.enrollment_status||'ሁኔታ አልተገለጸም';
   card.appendChild(make('p','pill '+(r.enrollment_status==='ተቋርጧል'?'pending':''),'የተማሪ ሁኔታ፡ '+enrollmentLabel));
-  if(r.total!==null&&r.total!==undefined)card.appendChild(make('p','score-total','ጠቅላላ ውጤት፡ '+Number(r.total).toFixed(2)+' / 100'));
+  if(r.total!==null&&r.total!==undefined){
+   const score=Number(r.total);
+   card.appendChild(make('p','score-total','ጠቅላላ ውጤት፡ '+score.toFixed(2)+' / 100'));
+   const meter=make('div','score-meter'),fill=make('span','');fill.style.width=Math.max(0,Math.min(100,score))+'%';fill.setAttribute('aria-hidden','true');meter.setAttribute('role','progressbar');meter.setAttribute('aria-label','የውጤት መጠን');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');meter.setAttribute('aria-valuenow',String(Math.max(0,Math.min(100,score))));meter.appendChild(fill);card.appendChild(meter);
+   card.appendChild(make('div','score-caption','የተገኘ ውጤት')); 
+  }
   if(r.enrollment_status==='ተመርቋል'&&r.total!==null&&r.total!==undefined){
    const certificateActions=make('div','actions');
    const certificateButton=make('button','secondary','የሠርቲፊኬት ፈቃድ ጠይቅ');

@@ -88,7 +88,7 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
 </form>
 </section>
 <section id="dashboard">
-<div class="panel top dashboard-heading"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div class="dashboard-motto"><span class="motto-rule"></span><p>ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</p><span class="motto-rule"></span></div><div id="welcome" class="muted"></div></div><button id="logoutBtn">መረጃ አድስ</button></div>
+<div class="panel top dashboard-heading"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div class="dashboard-motto"><span class="motto-rule"></span><p>ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</p><span class="motto-rule"></span></div><div id="welcome" class="muted"></div></div><div class="actions"><button id="refreshDataBtn" type="button">መረጃ አድስ</button><button id="logoutBtn" type="button">ከመለያ ውጣ</button></div></div>
 <nav class="main-nav" aria-label="ዋና ምናሌ"><button type="button" class="active" data-view="homePanel">ዳሽቦርድ</button><button type="button" data-view="feedbackPanel">የተማሪ አስተያየቶች</button><button type="button" data-view="announcementsPanel">ማስታወቂያዎች</button><button type="button" data-view="profileRequestsPanel">የመረጃ ጥያቄዎች</button><button type="button" data-view="studentsPanel">ሠልጣኞች</button><button type="button" data-view="coursesPanel">ዘርፎችና መመዘኛ</button><button type="button" data-view="roundsPanel">ዙሮችና የዙር ሠልጣኞች</button></nav>
 <div id="homePanel" class="view-panel"><div class="stats">
 <div class="stat">ጠቅላላ ተማሪዎች<strong id="studentCount">—</strong></div>
@@ -785,6 +785,7 @@ $('passwordForm').addEventListener('submit',async e=>{
  }catch(err){message('passwordMsg',err.message||'የአድሚን ገጹን መክፈት አልተቻለም።','error');}
  btn.disabled=false;
 });
+$('refreshDataBtn').addEventListener('click',refreshData);
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();currentAdmin=null;showLogin();message('loginMsg','ከአድሚን መለያ ወጥተዋል።','success');});
 
 (async()=>{try{await loadDashboard(null);}catch(e){const intro=$('welcomeIntro');if(intro){intro.classList.add('dismiss');setTimeout(()=>intro.remove(),850);}message('dataMsg',e.message||'ዳሽቦርዱን መክፈት አልተቻለም።','error');}})();

@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200">
 <defs>
- <linearGradient id="parch" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9bd98"/><stop offset=".42" stop-color="#c9a982"/><stop offset=".76" stop-color="#d2b48d"/><stop offset="1" stop-color="#b99168"/></linearGradient>
- <radialGradient id="age"><stop offset=".48" stop-color="#f0ddbd" stop-opacity="0"/><stop offset="1" stop-color="#654329" stop-opacity=".24"/></radialGradient>
+ <linearGradient id="parch" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1e5ce"/><stop offset=".42" stop-color="#e8d8ba"/><stop offset=".76" stop-color="#eee0c5"/><stop offset="1" stop-color="#e3cfaa"/></linearGradient>
+ <radialGradient id="age"><stop offset=".48" stop-color="#f0ddbd" stop-opacity="0"/><stop offset="1" stop-color="#8a7356" stop-opacity=".09"/></radialGradient>
  <filter id="softgrain"><feTurbulence type="fractalNoise" baseFrequency=".38" numOctaves="2" seed="23"/><feColorMatrix values=".34 0 0 0 .28 .34 0 0 0 .22 .34 0 0 0 .15 0 0 0 .07 0"/></filter>
  <pattern id="fibers" width="157" height="131" patternUnits="userSpaceOnUse"><path d="M13 28l31-2M89 63l26 1M37 104l38-2M119 119l22-1" stroke="#765334" stroke-opacity=".09" stroke-width="1"/><circle cx="57" cy="45" r=".8" fill="#765334" opacity=".11"/><circle cx="136" cy="83" r=".8" fill="#765334" opacity=".1"/></pattern>
 </defs>
 <rect width="1600" height="1200" fill="url(#parch)"/>
-<rect width="1600" height="1200" filter="url(#softgrain)" opacity=".24"/>
+<rect width="1600" height="1200" filter="url(#softgrain)" opacity=".13"/>
 <rect width="1600" height="1200" fill="url(#fibers)"/>
 <rect width="1600" height="1200" fill="url(#age)"/>
 <!-- restrained manuscript page ruling -->
-<rect x="36" y="36" width="1528" height="1128" rx="2" fill="none" stroke="#704a2d" stroke-opacity=".22" stroke-width="2"/>
+<rect x="36" y="36" width="1528" height="1128" rx="2" fill="none" stroke="#704a2d" stroke-opacity=".08" stroke-width="2"/>
 <rect x="47" y="47" width="1506" height="1106" rx="1" fill="none" stroke="#8c4937" stroke-opacity=".12" stroke-width="1"/>
 <path d="M58 73h68M1474 73h68M58 1127h68M1474 1127h68" stroke="#78452f" stroke-opacity=".19" stroke-width="1.5"/>
 <!-- very faint Ethiopian manuscript-inspired cross watermark -->

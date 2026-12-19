@@ -217,7 +217,7 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
 <div><label for="gradeStatus">የውጤት ሁኔታ</label><select id="gradeStatus"><option value="ተመዝግቧል">ተመዝግቧል</option><option value="አልፏል">አልፏል</option><option value="አላለፈም">አላለፈም</option><option value="በመጠባበቅ ላይ">በመጠባበቅ ላይ</option></select></div>
 <div class="wide"><label for="gradeRemarks">አስተያየት</label><textarea id="gradeRemarks" maxlength="2000" style="width:100%;min-height:76px;padding:12px;border:1px solid #ccd3dc;border-radius:8px;font:inherit"></textarea></div>
 </div>
-<p class="score-total">ጠቅላላ ውጤት፦ <span id="gradeTotal">0.00</span> / 100</p>
+<p class="score-total">ጠቅላላ ውጤት (ቦነስን ጨምሮ)፦ <span id="gradeTotal">0.00</span></p>
 <div class="actions"><button id="saveGradeBtn" type="submit">ውጤቱን አስቀምጥ</button></div>
 <p id="gradeMsg" role="status" aria-live="polite"></p>
 </form>
@@ -511,7 +511,7 @@ function populateGradeSelectors(){
 function selectedRound(){return cachedRounds.find(x=>x.id===$('gradeRound').value);}
 function renderGradeInputs(existing={}){
  const round=selectedRound(),course=cachedCourses.find(x=>x.id===round?.course_id),host=$('rubricInputs');host.innerHTML='';
- if(!round||!course){host.textContent='ዙር ይምረጡ።';$('gradeTotal').textContent='0.00';return;}
+ if(!round||!course){host.textContent='ዙር ይምረጡ።';$('gradeBonus').value='0';$('gradeTotal').textContent='0.00';return;}
  const rubric=course.rubric||[];
  rubric.forEach((item,i)=>{
   const wrap=document.createElement('div');wrap.className='score-item';
@@ -521,6 +521,7 @@ function renderGradeInputs(existing={}){
   input.addEventListener('input',calculateGradeTotal);
   wrap.append(label,hint,input);host.appendChild(wrap);
  });
+ $('gradeBonus').value=existing['ልዩ አሳይመንት ቦነስ']??0;
  calculateGradeTotal();
 }
 function calculateGradeTotal(){
@@ -530,6 +531,8 @@ function calculateGradeTotal(){
   if(input.value!==''&&Number.isFinite(v)&&v>=0&&v<=100)total+=(v/100)*w;
   weight+=w;
  });
+ const bonus=Number($('gradeBonus')?.value||0);
+ if(Number.isFinite(bonus)&&bonus>=0&&bonus<=100)total+=bonus;
  $('gradeTotal').textContent=total.toFixed(2);
 }
 async function loadExistingAssessment(){
@@ -559,6 +562,7 @@ async function loadResults(){
 }
 $('gradeRound').addEventListener('change',loadExistingAssessment);
 $('gradeStudent').addEventListener('change',loadExistingAssessment);
+$('gradeBonus').addEventListener('input',calculateGradeTotal);
 $('gradeForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('saveGradeBtn');btn.disabled=true;message('gradeMsg','ውጤቱን በማስቀመጥ ላይ...');
  try{
@@ -570,7 +574,10 @@ $('gradeForm').addEventListener('submit',async e=>{
    if(input.value===''||!Number.isFinite(v)||v<0||v>100)throw new Error(input.dataset.rubricName+' ከ 0 እስከ 100 ያስገቡ።');
    scores[input.dataset.rubricName]=v;total+=(v/100)*w;
   });
-  const record={center_id:CENTER_ID,student_id:studentId,round_id:round.id,scores,total:Number(total.toFixed(2)),status:$('gradeStatus').value,remarks:$('gradeRemarks').value.trim()||null,assessed_by:currentAdmin?.id||null};
+  const bonusRaw=$('gradeBonus').value.trim(),bonus=bonusRaw===''?0:Number(bonusRaw);
+if(!Number.isFinite(bonus)||bonus<0||bonus>100)throw new Error('የቦነስ ነጥብ ከ0 እስከ 100 ያስገቡ።');
+scores['ልዩ አሳይመንት ቦነስ']=bonus;total+=bonus;
+const record={center_id:CENTER_ID,student_id:studentId,round_id:round.id,scores,total:Number(total.toFixed(2)),status:$('gradeStatus').value,remarks:$('gradeRemarks').value.trim()||null,assessed_by:currentAdmin?.id||null};
   const {error}=await db.from('assessments').upsert(record,{onConflict:'student_id,round_id'});
   if(error)throw error;
   message('gradeMsg','ውጤቱ በተሳካ ሁኔታ ተቀምጧል።','success');await loadResults();

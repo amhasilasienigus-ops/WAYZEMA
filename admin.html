@@ -97,7 +97,7 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
 </section>
 <section id="dashboard">
 <div class="panel top dashboard-heading"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div class="dashboard-motto"><span class="motto-rule"></span><p>ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</p><span class="motto-rule"></span></div><div id="welcome" class="muted"></div></div><div class="actions"><button id="refreshDataBtn" type="button">መረጃ አድስ</button><button id="logoutBtn" type="button">ከመለያ ውጣ</button></div></div>
-<nav class="main-nav" aria-label="ዋና ምናሌ"><button type="button" class="active" data-view="homePanel">ዳሽቦርድ</button><button type="button" data-view="feedbackPanel">የተማሪ አስተያየቶች</button><button type="button" data-view="announcementsPanel">ማስታወቂያዎች</button><button type="button" data-view="profileRequestsPanel">የመረጃ ጥያቄዎች</button><button type="button" data-view="studentsPanel">ሠልጣኞች</button><button type="button" data-view="coursesPanel">ዘርፎችና መመዘኛ</button><button type="button" data-view="roundsPanel">ዙሮችና የዙር ሠልጣኞች</button></nav>
+<nav class="main-nav" aria-label="ዋና ምናሌ"><button type="button" class="active" data-view="homePanel">ዳሽቦርድ</button><button type="button" data-view="feedbackPanel">የተማሪ አስተያየቶች</button><button type="button" data-view="admissionApplicationsPanel">የድረ-ገጽ ምዝገባ</button><button type="button" data-view="announcementsPanel">ማስታወቂያዎች</button><button type="button" data-view="profileRequestsPanel">የመረጃ ጥያቄዎች</button><button type="button" data-view="studentsPanel">ሠልጣኞች</button><button type="button" data-view="coursesPanel">ዘርፎችና መመዘኛ</button><button type="button" data-view="roundsPanel">ዙሮችና የዙር ሠልጣኞች</button></nav>
 <div id="homePanel" class="view-panel"><div class="stats">
 <div class="stat">ጠቅላላ ተማሪዎች<strong id="studentCount">—</strong></div>
 <div class="stat">ንቁ ዙሮች<strong id="roundCount">—</strong></div>
@@ -108,6 +108,7 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
 </div>
 <div class="panel" style="margin-top:16px;border:1px solid #e8d9a6;background:linear-gradient(120deg,#fff,#fffdf7)"><div class="top"><div><h2>የዕለቱ የአስተዳደር ተግባራት</h2><p class="muted">በቅድሚያ ሊታዩ የሚገቡ ጥያቄዎችና ፈጣን መዳረሻዎች።</p></div><span class="badge" style="background:#fff2cc;color:#76570b;padding:7px 11px;border-radius:20px">ተግባር <strong id="pendingFeedbackCount">—</strong></span></div><div class="actions"><button type="button" data-view="feedbackPanel">የተማሪ መልስ የሚጠብቁ አስተያየቶች</button><button type="button" data-view="profileRequestsPanel">የመረጃ ማስተካከያ ጥያቄዎች</button><button type="button" data-view="studentsPanel">አዲስ ተማሪ መዝግብ</button><button type="button" data-view="roundsPanel">ዙሮችን አስተዳድር</button></div></div></div>
 <div id="feedbackPanel" class="view-panel panel hidden"><div class="top"><div><h2>ከተማሪዎች የደረሱ አስተያየቶች</h2><p class="muted">በተማሪ ገጽ የተላኩ አስተያየቶችና ጥያቄዎች።</p></div><button id="refreshFeedbackBtn" type="button">አድስ</button></div><p id="feedbackAdminMsg" class="muted" role="status"></p><div class="table-wrap"><table><thead><tr><th>ቀን</th><th>ተማሪ</th><th>ስልክ</th><th>አስተያየት</th><th>የአድሚን መልስ</th><th>እርምጃ</th></tr></thead><tbody id="feedbackAdminBody"><tr><td colspan="5">በመጫን ላይ...</td></tr></tbody></table></div></div>
+<div id="admissionApplicationsPanel" class="view-panel panel hidden"><div class="top"><div><h2>ከድረ-ገጹ የደረሱ የምዝገባ ማመልከቻዎች</h2><p class="muted">ማመልከቻውን ካረጋገጡ በኋላ ተማሪው በተመረጠው ዘርፍና ዙር ይመዘገባል።</p></div><button id="refreshAdmissionApplicationsBtn" type="button">አድስ</button></div><p id="admissionApplicationsMsg" class="muted" role="status"></p><div class="table-wrap"><table><thead><tr><th>ቀን</th><th>ሙሉ ስም / ክርስትና ስም</th><th>ጾታ / ስልክ</th><th>ዘርፍ</th><th>ዙር</th><th>ተጨማሪ መረጃ</th><th>ሁኔታ / እርምጃ</th></tr></thead><tbody id="admissionApplicationsBody"><tr><td colspan="7">የምዝገባ ጥያቄዎች በመጫን ላይ...</td></tr></tbody></table></div></div>
 <div id="announcementsPanel" class="view-panel panel hidden">
 <div class="top"><div><h2>የተማሪዎች ማስታወቂያ አስተዳደር</h2><p class="muted">እዚህ የሚታተሙ ማስታወቂያዎች በተማሪዎች ገጽ ይታያሉ።</p></div><div class="actions"><button id="migrateStudentPhotosBtn" type="button">የቀድሞ የተማሪ ፎቶዎችን ወደ ግል ማከማቻ አሸጋግር</button><button id="refreshAnnouncementsBtn" type="button">አድስ</button></div></div><p id="photoMigrationMsg" class="muted" role="status"></p>
 <form id="announcementForm" class="student-form"><input type="hidden" id="announcementId"><div><label for="announcementTitle">ርዕስ *</label><input id="announcementTitle" maxlength="180" required></div><div class="wide"><label for="announcementBody">ይዘት *</label><textarea id="announcementBody" maxlength="5000" required></textarea></div><div><label for="announcementExpiry">የሚያበቃበት ቀን (አማራጭ)</label><input id="announcementExpiry" type="date"></div><div><label><input id="announcementPublished" type="checkbox" checked style="width:auto"> ወዲያውኑ አትም</label></div><div class="wide"><label for="announcementImage">የማስታወቂያ ፎቶ (አማራጭ · JPG/PNG/WEBP · ከ5MB በታች)</label><input id="announcementImage" type="file" accept="image/jpeg,image/png,image/webp"><input id="announcementImageUrl" type="hidden"><img id="announcementImagePreview" class="hidden" alt="የማስታወቂያ ፎቶ ቅድመ እይታ" style="display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:10px"></div><div class="wide actions"><button id="saveAnnouncementBtn" type="submit">ማስታወቂያ አስቀምጥ</button><button id="cancelAnnouncementEditBtn" type="button">አዲስ ጀምር</button></div></form><p id="announcementMsg" class="muted" role="status"></p>
@@ -271,7 +272,7 @@ function switchView(id){
  }
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
 }
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{switchView(b.dataset.view);if(b.dataset.view==='admissionApplicationsPanel')loadAdmissionApplications();}));
 
 async function loadRoster(){
   updateSelectedRoundSummary();
@@ -657,6 +658,34 @@ async function loadDashboard(user=null){
  if(intro){window.setTimeout(()=>intro.classList.add('dismiss'),3600);window.setTimeout(()=>intro.remove(),4500);}
  await refreshData();
 }
+async function loadAdmissionApplications(){
+ const body=$('admissionApplicationsBody');if(!body)return;
+ body.innerHTML='<tr><td colspan="7">በመጫን ላይ...</td></tr>';
+ const {data,error}=await db.rpc('waizema_admin_list_admission_applications');
+ if(error){body.innerHTML='<tr><td colspan="7">ማመልከቻዎችን ማምጣት አልተቻለም።</td></tr>';message('admissionApplicationsMsg',error.message,'error');return;}
+ const rows=Array.isArray(data)?data:[];
+ body.innerHTML='';
+ if(!rows.length){body.innerHTML='<tr><td colspan="7">የምዝገባ ማመልከቻ አልደረሰም።</td></tr>';message('admissionApplicationsMsg','0 ማመልከቻ');return;}
+ rows.forEach(x=>{
+  const tr=document.createElement('tr');
+  const date=new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'short',day:'numeric'}).format(new Date(x.created_at));
+  const name=document.createElement('td');name.textContent=(x.full_name||'—')+' / '+(x.christian_name||'—');
+  const phone=document.createElement('td');phone.textContent=(x.gender||'—')+' / '+(x.phone||'—');
+  const details=document.createElement('td');details.textContent=['ኢሜይል፦ '+(x.email||'—'),'አድራሻ፦ '+(x.address||'—'),'ጊዜ፦ '+(x.schedule||'—'),'ዓይነት፦ '+(x.learning_mode||'—'),'ዕድሜ፦ '+(x.age_group||'—'),'መልእክት፦ '+(x.message||'—')].join('\n');details.style.whiteSpace='pre-line';
+  const status=document.createElement('td');status.textContent=x.status==='pending'?'በመጠባበቅ ላይ':x.status==='approved'?'ተፈቅዷል':'ውድቅ ተደርጓል';
+  const cells=[date,name,phone,x.course_name||'—',x.round_name||'—',details,status];
+  cells.forEach(v=>{const td=document.createElement('td');if(v instanceof HTMLElement)td.appendChild(v);else td.textContent=v;tr.appendChild(td);});
+  const action=document.createElement('td');
+  if(x.status==='pending'){
+   const approve=document.createElement('button');approve.type='button';approve.textContent='አጽድቅና ተማሪ መዝግብ';approve.addEventListener('click',async()=>{if(!confirm('ይህን ማመልከቻ በተመረጠው ዘርፍና ዙር እንደ ተማሪ ለመመዝገብ ይፈልጋሉ?'))return;approve.disabled=true;const {data,error}=await db.rpc('waizema_admin_review_admission_application',{p_id:x.id,p_status:'approved',p_admin_note:null});if(error||!data?.ok){message('admissionApplicationsMsg',error?.message||data?.message||'ማረጋገጥ አልተሳካም።','error');approve.disabled=false;return;}message('admissionApplicationsMsg',data.message,'success');await loadAdmissionApplications();await refreshData();});
+   const reject=document.createElement('button');reject.type='button';reject.textContent='ውድቅ አድርግ';reject.style.marginTop='6px';reject.addEventListener('click',async()=>{if(!confirm('ይህን ማመልከቻ ውድቅ ማድረግ ይፈልጋሉ?'))return;reject.disabled=true;const note=prompt('የውድቅ ምክንያት (አማራጭ)፦','');const {data,error}=await db.rpc('waizema_admin_review_admission_application',{p_id:x.id,p_status:'rejected',p_admin_note:note||null});if(error||!data?.ok){message('admissionApplicationsMsg',error?.message||data?.message||'ማስቀመጥ አልተሳካም።','error');reject.disabled=false;return;}message('admissionApplicationsMsg',data.message,'success');await loadAdmissionApplications();});
+   action.append(approve,reject);
+  }else{action.textContent=x.student_id?'የተማሪ ቁጥር በአድሚን ገጽ ይታያል።':'—';}
+  tr.appendChild(action);body.appendChild(tr);
+ });
+ message('admissionApplicationsMsg',rows.filter(x=>x.status==='pending').length+' ያልተመለሱ ማመልከቻዎች');
+}
+$('refreshAdmissionApplicationsBtn')?.addEventListener('click',loadAdmissionApplications);
 async function refreshData(){
  message('dataMsg','መረጃዎችን በማውጣት ላይ...');
  const [s,r,c,courseList,roundList,graduates,activeTrainees,assessmentCount,pendingFeedback]=await Promise.all([

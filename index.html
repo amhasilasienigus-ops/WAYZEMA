@@ -48,12 +48,13 @@ table th{background:rgba(224,204,164,.94) url('./ethiopian-parchment.svg') cente
 </div></section>
 <section class="section" id="admission"><div class="section-head"><div class="eyebrow">ADMISSION</div><h2>መመዝገቢያ</h2><p>የምዝገባ ሂደቱን ይከተሉ፤ የተሟላ የሥልጠና መርሐ-ግብርና ክፍያ ከማዕከሉ ያረጋግጡ።</p></div><div class="admission-steps"><div class="step"><b>1</b><strong>ቅጽ መሙላት</strong><div class="hint">የግል መረጃ ማስገባት</div></div><div class="step"><b>2</b><strong>ማረጋገጫ</strong><div class="hint">ከማዕከሉ ጋር መገናኘት</div></div><div class="step"><b>3</b><strong>የክፍል ድልድል</strong><div class="hint">ዘርፍና መርሐ-ግብር ማረጋገጥ</div></div><div class="step"><b>4</b><strong>ሥልጠና መጀመር</strong><div class="hint">በተመደበው ጊዜ መጀመር</div></div></div>
 <div class="form-wrap" style="margin-top:28px"><h3 style="color:var(--navy);margin-top:0">የመመዝገቢያ ቅጽ</h3><form id="registrationForm" action="https://formspree.io/f/mqegpkpe" method="POST"><div class="form-grid">
-<div class="field"><label for="full_name">ሙሉ ስም *</label><input id="full_name" name="full_name" required autocomplete="name"></div>
-<div class="field"><label for="baptism_name">ክርስትና ስም</label><input id="baptism_name" name="baptism_name"></div>
-<div class="field"><label for="phone">ስልክ ቁጥር *</label><input id="phone" name="phone" type="tel" required autocomplete="tel"></div>
+<div class="field"><label for="full_name">ሙሉ ስም *</label><input id="full_name" name="full_name" required maxlength="160" autocomplete="name"></div>
+<div class="field"><label for="christian_name">ክርስትና ስም</label><input id="christian_name" name="christian_name" maxlength="160"></div>
+<div class="field"><label for="gender">ጾታ</label><select id="gender" name="gender"><option value="">አልተመረጠም</option><option value="ወንድ">ወንድ</option><option value="ሴት">ሴት</option></select></div>
+<div class="field"><label for="phone">ስልክ ቁጥር *</label><input id="phone" name="phone" type="tel" required maxlength="40" autocomplete="tel"></div>
 <div class="field"><label for="email">ኢሜይል</label><input id="email" name="email" type="email" autocomplete="email"></div>
 <div class="field full"><label for="address">አድራሻ</label><input id="address" name="address" autocomplete="street-address"></div>
-<div class="field"><label for="course">የሚፈልጉት የሥልጠና ዘርፍ *</label><select id="course" name="course" required><option value="">ዘርፍ ይምረጡ</option><option>በገና</option><option>ግዕዝ</option><option>ሥነ-ሥዕል</option><option>ቅርጻቅርጽ</option><option>ክራርና መሰንቆ</option><option>መንፈሳዊ ትምህርት</option></select></div>
+<div class="field"><label for="service">የሚፈልጉት የሥልጠና ዘርፍ *</label><select id="service" name="service" required><option value="">ዘርፍ ይምረጡ</option><option>በገና</option><option>ግዕዝ</option><option>ሥነ-ሥዕል</option><option>ቅርጻቅርጽ</option><option>ክራርና መሰንቆ</option><option>መንፈሳዊ ትምህርት</option></select></div>
 <div class="field"><label for="schedule">የትምህርት ጊዜ ምርጫ</label><select id="schedule" name="schedule"><option value="">ይምረጡ</option><option>ቀን</option><option>ማታ</option><option>ቅዳሜና እሁድ</option></select></div>
 <div class="field"><label for="learning_mode">የትምህርት ዓይነት</label><select id="learning_mode" name="learning_mode"><option value="">ይምረጡ</option><option>የቡድን</option><option>የግል</option><option>የኦንላይን መረጃ እፈልጋለሁ</option></select></div>
 <div class="field"><label for="age_group">የዕድሜ ምድብ</label><select id="age_group" name="age_group"><option value="">ይምረጡ</option><option>ከ18 ዓመት በታች</option><option>18–25</option><option>26–40</option><option>ከ40 ዓመት በላይ</option></select></div>

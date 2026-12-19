@@ -1,255 +1,80 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-    <style>
-        :root {
-            --primary-gold: #D4AF37;
-            --deep-blue: #003366; 
-            --parchment-bg: #FDF5E6; 
-            --dark-text: #2C2C2C;
-            --white: #ffffff;
-            --card-text-color: #004d99;
-            --telegram-color: #0088cc;
-            --youtube-color: #ff0000;
-            --facebook-color: #1877f2;
-            --tiktok-color: #010101;
-        }
-
-        body {
-            font-family: 'Noto Sans Ethiopic', 'Segoe UI', sans-serif;
-            margin: 0; padding: 0;
-            background-color: var(--parchment-bg);
-            color: var(--dark-text);
-            line-height: 1.6;
-            scroll-behavior: smooth;
-        }
-
-        .top-bar { background-color: var(--deep-blue); color: white; padding: 8px 5%; display: flex; justify-content: space-between; font-size: 0.85rem; flex-wrap: wrap; }
-        .top-bar-item { display: flex; align-items: center; margin: 2px 0; }
-        .top-bar-item i { color: var(--primary-gold); margin-right: 5px; }
-
-        header { background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('HeaderBg.jpg'); background-size: cover; background-position: center; color: white; padding: 2rem 1rem; text-align: center; border-bottom: 8px solid var(--primary-gold); text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
-
-        nav { background: #333; padding: 12px; text-align: center; position: sticky; top: 0; z-index: 1000; }
-        nav a { color: white; text-decoration: none; margin: 0 10px; font-weight: bold; font-size: 0.9rem; }
-
-        /* Slide Show Styling */
-        .hero-slideshow { position: relative; width: 100%; height: 450px; overflow: hidden; display: flex; justify-content: center; align-items: center; text-align: center; }
-        .slideshow-images { position: absolute; width: 100%; height: 100%; display: flex; transition: transform 1.2s ease-in-out; }
-        .slideshow-images img { width: 100%; height: 100%; object-fit: cover; flex-shrink: 0; }
-        .slideshow-overlay { position: absolute; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2; }
-        .slideshow-content { position: relative; z-index: 3; color: white; padding: 20px; text-shadow: 2px 2px 8px rgba(0,0,0,0.8); }
-
-        .container { max-width: 1100px; margin: auto; padding: 15px; }
-
-        .about-section { background-image: url('birana.jpg'); background-size: cover; padding: 40px 20px; border-radius: 15px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); margin: 25px 0; border-left: 10px solid var(--primary-gold); }
-
-        /* Accordion Form */
-        .form-container { margin: 40px 0; border-radius: 15px; overflow: hidden; box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
-        .form-header { background-color: var(--deep-blue); color: var(--primary-gold); padding: 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 1.3rem; font-weight: bold; border-bottom: 4px solid var(--primary-gold); }
-        .form-content { background: white; padding: 0; max-height: 0; overflow: hidden; transition: max-height 0.5s ease-out, padding 0.5s ease; }
-        .form-content.active { padding: 40px; max-height: 1200px; }
-
-        .registration-form { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); }
-        .form-group { display: flex; flex-direction: column; }
-        .form-group label { font-weight: bold; margin-bottom: 5px; color: var(--deep-blue); }
-        .form-group input, select { padding: 12px; border: 1px solid #ccc; border-radius: 5px; }
-        .form-group.full-width { grid-column: span 2; }
-
-        .btn-register-submit { background-color: var(--primary-gold); color: var(--deep-blue); padding: 15px; border: none; border-radius: 30px; font-size: 1.1rem; font-weight: bold; cursor: pointer; width: 100%; }
-        #status { text-align: center; margin-top: 10px; font-weight: bold; }
-
-        .services { display: grid; grid-template-columns: repeat(1, 1fr); gap: 15px; margin-top: 25px; }
-        .card { background-image: url('birana.jpg'); background-size: cover; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-top: 5px solid var(--primary-gold); text-align: center; overflow: hidden; display: flex; flex-direction: column; }
-        .card-image img { width: 100%; height: auto; display: block; }
-        .card h3 { color: var(--card-text-color); margin: 10px 0; }
-
-        .contact-info { background: #eee; padding: 30px; border-radius: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-top: 40px; text-align: center; }
-        .social-icons a { font-size: 2.2rem; margin: 0 15px; text-decoration: none; }
-        .social-icons a .fa-telegram { color: var(--telegram-color); }
-        .social-icons a .fa-youtube { color: var(--youtube-color); }
-        .social-icons a .fa-facebook { color: var(--facebook-color); }
-        .social-icons a .fa-tiktok { color: var(--tiktok-color); }
-
-        footer { background: #222; color: white; text-align: center; padding: 30px; margin-top: 40px; border-top: 5px solid var(--primary-gold); }
-
-        @media (max-width: 600px) {
-            header h1 { font-size: 1.4rem; }
-            .hero-slideshow { height: 350px; }
-            .registration-form { grid-template-columns: 1fr; }
-            .form-group.full-width { grid-column: span 1; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል — ጥንታዊውን ጥበብ ለዘመኑ ትውልድ።">
+<meta name="theme-color" content="#082b4c">
+<title>ዋይዜማ | የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--navy:#082b4c;--blue:#12466d;--gold:#c9a34a;--cream:#fbf5e9;--paper:#fffdf8;--ink:#26313b;--muted:#687580;--line:#e9dfcd;--shadow:0 14px 40px rgba(8,43,76,.09)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--cream);color:var(--ink);font-family:'Noto Serif Ethiopic',serif;line-height:1.8}a{color:inherit}img{max-width:100%;display:block}.topbar{background:var(--navy);color:#fff;padding:7px 5%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.83rem}.topbar a{text-decoration:none}.topbar i{color:var(--gold);margin-right:7px}.site-header{position:sticky;top:0;z-index:30;background:rgba(255,253,248,.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.nav-wrap{max-width:1200px;margin:auto;padding:10px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--navy);font-weight:800;min-width:210px}.brand-mark{width:48px;height:48px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:1.3rem;background:#fff}.brand small{display:block;font-size:.68rem;color:var(--muted);font-weight:500}.nav-links{display:flex;align-items:center;gap:18px}.nav-links a{text-decoration:none;font-size:.87rem;font-weight:700;color:var(--navy)}.nav-links a:hover{color:#9b762d}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;background:var(--gold);color:var(--navy);font:700 .95rem inherit;text-decoration:none;cursor:pointer;box-shadow:0 5px 16px rgba(201,163,74,.2);transition:.2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.04)}.btn-outline{background:transparent;border:1px solid var(--gold);color:#fff;box-shadow:none}.menu-toggle{display:none;background:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--navy);font-size:1.1rem}.hero{min-height:570px;position:relative;display:grid;place-items:center;text-align:center;color:white;background:linear-gradient(90deg,rgba(4,23,41,.78),rgba(4,23,41,.45)),url('HeaderBg.jpg') center/cover no-repeat;overflow:hidden}.hero-inner{max-width:900px;padding:80px 22px;position:relative}.eyebrow{color:#e6c979;font-weight:700;letter-spacing:.04em}.hero h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.45;margin:12px 0}.hero p{font-size:clamp(1rem,2vw,1.2rem);margin:8px auto 25px;max-width:760px}.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.section{max-width:1160px;margin:auto;padding:76px 22px}.section-head{text-align:center;max-width:760px;margin:0 auto 36px}.section-head .eyebrow{color:#9b762d}.section-head h2{color:var(--navy);font-size:clamp(1.6rem,3vw,2.3rem);margin:6px 0}.section-head p{color:var(--muted);margin:0}.intro-grid,.two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}.intro-panel,.info-card,.course-card,.teacher-card,.event-card,.faq-item{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.intro-panel{padding:30px}.intro-panel h3,.info-card h3{color:var(--navy);margin-top:0}.quote{font-size:1.2rem;color:var(--navy);font-weight:700;border-left:4px solid var(--gold);padding:12px 18px;background:#f7efdd;border-radius:0 12px 12px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}.stat{background:var(--navy);color:white;padding:18px 12px;border-radius:14px;text-align:center}.stat strong{display:block;color:#e6c979;font-size:1.45rem}.stat span{font-size:.82rem}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.course-card{overflow:hidden}.course-card img{width:100%;height:210px;object-fit:cover;background:#eee}.course-body{padding:20px}.course-body h3{color:var(--navy);margin:0 0 8px}.course-body p{color:var(--muted);margin:0 0 12px}.course-meta{font-size:.84rem;color:#596875;border-top:1px solid var(--line);padding-top:10px}.course-body .text-link{display:inline-block;color:#8a6725;font-weight:700;text-decoration:none;margin-top:10px}.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.info-card{padding:24px}.info-card .icon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#f5ecd8;color:#8d6b2b;font-size:1.2rem;margin-bottom:12px}.timeline{border-left:3px solid var(--gold);margin:22px 0 0 8px;padding-left:24px}.timeline-item{position:relative;margin:0 0 18px}.timeline-item:before{content:'';position:absolute;left:-32px;top:9px;width:13px;height:13px;border-radius:50%;background:var(--gold);border:3px solid var(--cream)}.timeline-item strong{color:var(--navy)}.teacher-placeholder{padding:24px;border:1px dashed #cbb783;border-radius:14px;background:#fbf6e9;color:#67552d}.admission-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.step{background:var(--paper);border:1px solid var(--line);padding:18px;border-radius:14px;text-align:center}.step b{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;margin:0 auto 10px}.form-wrap{background:var(--paper);padding:28px;border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line)}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-weight:700;color:var(--navy);font-size:.9rem}.field input,.field select,.field textarea{width:100%;padding:12px 13px;border:1px solid #d9d2c4;border-radius:9px;background:#fff;font:inherit;font-size:.9rem}.field textarea{min-height:110px;resize:vertical}.hint{font-size:.82rem;color:var(--muted)}.gallery-tools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}.filter-btn{border:1px solid var(--gold);border-radius:999px;padding:8px 16px;background:transparent;color:var(--navy);font:inherit;cursor:pointer}.filter-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.gallery-item{border-radius:14px;overflow:hidden;background:#eee;min-height:180px}.gallery-item img{width:100%;height:230px;object-fit:cover;transition:.3s}.gallery-item:hover img{transform:scale(1.04)}.gallery-item[hidden]{display:none}.event-note{background:#f7efdd;border-left:4px solid var(--gold);padding:18px;border-radius:0 12px 12px 0}.faq-list{display:grid;gap:10px;max-width:900px;margin:auto}.faq-item{padding:0 18px}.faq-item summary{cursor:pointer;padding:15px 0;font-weight:700;color:var(--navy)}.faq-item p{margin:0 0 16px;color:var(--muted)}.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.contact-card{background:var(--navy);color:#fff;padding:22px;border-radius:15px}.contact-card i{color:#e6c979;font-size:1.35rem}.contact-card a{color:#fff}.socials{display:flex;gap:16px;flex-wrap:wrap;margin-top:15px}.socials a{color:var(--navy);font-size:1.7rem}.cta-band{background:linear-gradient(110deg,#082b4c,#164e74);color:white;text-align:center;padding:48px 20px}.cta-band h2{margin:0 0 10px}.cta-band p{margin:0 auto 20px;max-width:720px;color:#e5edf3}footer{background:#061e34;color:#dce5ec;text-align:center;padding:26px 16px;font-size:.86rem}.footer-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:10px}.footer-links a{color:#e6c979;text-decoration:none}.floating-contact{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;gap:9px}.floating-contact a{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#1686c9;text-decoration:none;box-shadow:0 6px 20px #0003;font-size:1.2rem}.floating-contact a.phone{background:var(--navy)}.notice{font-size:.82rem;color:var(--muted);margin-top:12px}
+@media(max-width:900px){.nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--paper);padding:18px 22px 22px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch}.nav-links.open{display:flex}.menu-toggle{display:block}.nav-wrap>.btn{display:none}.cards,.feature-grid{grid-template-columns:repeat(2,1fr)}.intro-grid,.two-col{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.topbar{justify-content:center}.brand{min-width:0;font-size:.82rem}.brand-mark{width:40px;height:40px}.hero{min-height:500px}.section{padding:54px 16px}.cards,.feature-grid,.gallery-grid,.contact-grid{grid-template-columns:1fr}.admission-steps{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{grid-template-columns:1fr}.gallery-item img{height:220px}.floating-contact{right:12px;bottom:12px}}
+</style>
 </head>
 <body>
-
-<div class="top-bar">
-    <div class="top-bar-item"><i class="fas fa-phone"></i> +251 918 486 017</div>
-    <div class="top-bar-item"><i class="fas fa-envelope"></i> amhasilasienigus@gmail.com</div>
-</div>
-
-<header>
-    <h1>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</h1>
-    <p>«ጥንታዊውን ጥበብ ለዘመኑ ትውልድ»</p>
-</header>
-
-<nav>
-    <a href="#home">መነሻ</a>
-    <a href="#about">ስለ እኛ</a>
-    <a href="#register">ምዝገባ</a>
-    <a href="#services">ዘርፎች</a>
-</nav>
-
-<section class="hero-slideshow" id="home">
-    <div class="slideshow-images" id="slideshow">
-        <img src="1.jpg" alt="Slide 1">
-        <img src="2.jpg" alt="Slide 2">
-        <img src="3.jpg" alt="Slide 3">
-        <img src="4.jpg" alt="Slide 4">
-        <img src="5.jpg" alt="Slide 5">
-        <img src="6.jpg" alt="Slide 6">
-    </div>
-    <div class="slideshow-overlay"></div>
-    <div class="slideshow-content">
-        <h2 style="font-size: 2.2rem; margin-bottom: 10px;">የጥበብ መጀመሪያ እግዚአብሔርን መፍራት ነው</h2>
-        <p style="font-size: 1.2rem;">በገና ፣ ሥነ ሥዕል ፣ ቅርጻቅርጽ እና ሌሎችም ጥበባት</p>
-        <button onclick="toggleForm()" style="background-color: var(--primary-gold); color: var(--deep-blue); padding: 12px 30px; border:none; font-weight: bold; border-radius: 30px; cursor:pointer; margin-top: 15px; font-size:1.1rem;">አሁኑኑ ይመዝገቡ</button>
-    </div>
-</section>
-
-<div class="container">
-    <section id="about" class="about-section">
-        <h2 style="text-align:center; color: var(--deep-blue);">ስለ ዋይዜማ ማዕከል</h2>
-        <p>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማዕከል ላለፉት <strong>6 ዓመታት</strong> ጥንታዊ የሆኑትን የኢትዮጵያ መንፈሳዊና ባህላዊ እሴቶች ለቀጣዩ ትውልድ ሳይበረዙ እንዲተላለፉ በቁርጠኝነት እየሰራ ይገኛል።</p>
-    </section>
-
-    <section id="register" class="form-container">
-        <div class="form-header" onclick="toggleForm()">
-            <span><i class="fas fa-user-plus"></i> የምዝገባ ቅጽ ለመሙላት እዚህ ይጫኑ</span>
-            <i class="fas fa-chevron-down" id="arrow"></i>
-        </div>
-        <div class="form-content" id="regForm">
-            <form id="my-form" action="https://formspree.io/f/mqegpkpe" method="POST" class="registration-form">
-                <div class="form-group"><label>ሙሉ ስም</label><input type="text" name="full_name" required></div>
-                <div class="form-group"><label>ክርስትና ስም</label><input type="text" name="baptism_name"></div>
-                <div class="form-group"><label>ስልክ ቁጥር</label><input type="tel" name="phone" required></div>
-                <div class="form-group"><label>ኢሜይል</label><input type="email" name="email"></div>
-                <div class="form-group full-width"><label>አድራሻ</label><input type="text" name="address"></div>
-                <div class="form-group full-width">
-                    <label>መሠልጠን የሚፈልጉት ዘርፍ</label>
-                    <select name="course">
-                        <option value="በገና">በገና</option>
-                        <option value="ግዕዝ">ግዕዝ</option>
-                        <option value="ሥነ-ሥዕል">ሥነ-ሥዕል</option>
-                        <option value="ቅርጻቅርጽ">ቅርጻቅርጽ</option>
-                        <option value="ክራርና መሰንቆ">ክራርና መሰንቆ</option>
-                    </select>
-                </div>
-                <div class="form-group full-width" style="margin-top: 20px;">
-                    <button type="submit" id="submit-button" class="btn-register-submit">ምዝገባውን አጠናቅቅ</button>
-                    <p id="status"></p>
-                </div>
-            </form>
-        </div>
-    </section>
-
-    <section id="services">
-        <h2 style="text-align:center; color: var(--deep-blue);">የሥልጠና ዘርፎች</h2>
-        <div class="services">
-            <div class="card"><div class="card-image"><img src="መዝሙር.jpg" alt="በገና"></div><h3>በገና</h3><p>የአሥሩ አውታር ምስጢርና የዳዊት መዝሙር ድርደራ።</p></div>
-            <div class="card"><div class="card-image"><img src="Geez.jpg" alt="ግዕዝ"></div><h3>ግዕዝ</h3><p>የጥበብ መክፈቻ የሆነውን ጥንታዊውን ቋንቋና ሰዋስው።</p></div>
-            <div class="card"><div class="card-image"><img src="ሥዕል.jpg" alt="ሥነ-ሥዕል"></div><h3>ሥነ-ሥዕል</h3><p>የኢትዮጵያ አዶግራፊና የመንፈሳዊ ሥዕል ትምህርት።</p></div>
-            <div class="card"><div class="card-image"><img src="ቅርጽ.jpg" alt="ቅርጻቅርጽ"></div><h3>ቅርጻቅርጽ</h3><p>በእንጨትና በድንጋይ ላይ የሚቀረጹ ጥበቦች።</p></div>
-            <div class="card"><div class="card-image"><img src="Kirar.jpg" alt="መሰንቆ"></div><h3>ክራርና መሰንቆ</h3><p>መሰንቆና ሌሎች መንፈሳዊ የዜማ መሳርያዎች ሥልጠና።</p></div>
-            <div class="card"><div class="card-image"><img src="ትት.jpg" alt="መንፈሳዊ"></div><h3>መንፈሳዊ ትምህርት</h3><p>ሥርዓተ ቤተክርስቲያንና የሃይማኖት ትምህርቶች።</p></div>
-        </div>
-    </section>
-
-    <section id="contact" class="contact-info">
-        <div class="contact-details">
-            <h3>ያግኙን</h3>
-            <p><strong>ስልክ:</strong> +251 918 486 017</p>
-            <p><strong>ኢሜይል:</strong> amhasilasienigus@gmail.com</p>
-        </div>
-        <div class="contact-social">
-            <h3>ይከተሉን</h3>
-            <div class="social-icons">
-                <a href="https://t.me/maidetibeb29" target="_blank"><i class="fab fa-telegram"></i></a>
-                <a href="https://youtube.com/@wayzemaspritualwisdom" target="_blank"><i class="fab fa-youtube"></i></a>
-                <a href="https://www.facebook.com/profile.php?id=100064679410445" target="_blank"><i class="fab fa-facebook"></i></a>
-                <a href="https://tiktok.com/@wayzemabegenamaseltegna" target="_blank"><i class="fab fa-tiktok"></i></a>
-            </div>
-        </div>
-    </section>
-</div>
-
-<footer>
-    <p>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል ፲፱/፬/፳፲፪ ዓ.ም ተመሠረተ</p>
-</footer>
-
+<div class="topbar"><span><i class="fa-solid fa-phone"></i><a href="tel:+251918486017">+251 918 486 017</a></span><span><i class="fa-solid fa-envelope"></i><a href="mailto:amhasilasienigus@gmail.com">amhasilasienigus@gmail.com</a></span></div>
+<header class="site-header"><div class="nav-wrap">
+<a class="brand" href="#home"><span class="brand-mark"><i class="fa-solid fa-lyre"></i></span><span>ዋይዜማ<small>የበገናና መንፈሳዊ ጥበባት ማዕከል</small></span></a>
+<button class="menu-toggle" id="menuToggle" aria-label="ማውጫ ክፈት" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+<nav class="nav-links" id="navLinks" aria-label="ዋና ማውጫ"><a href="#home">መነሻ</a><a href="#about">ስለ እኛ</a><a href="#programs">ሥልጠናዎች</a><a href="#admission">መመዝገቢያ</a><a href="#gallery">ማዕከለ-ምስል</a><a href="#contact">ያግኙን</a></nav>
+<a class="btn" href="#admission"><i class="fa-solid fa-user-plus"></i> አሁን ይመዝገቡ</a>
+</div></header>
+<main>
+<section class="hero" id="home"><div class="hero-inner"><div class="eyebrow">ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</div><h1>ጥንታዊውን ጥበብ<br>ለዘመኑ ትውልድ</h1><p>«የጥበብ መጀመሪያ እግዚአብሔርን መፍራት ነው»</p><div class="hero-actions"><a class="btn" href="#admission">አሁን ይመዝገቡ</a><a class="btn btn-outline" href="#programs">ሥልጠናዎችን ይመልከቱ</a></div></div></section>
+<section class="section" aria-labelledby="welcome-title"><div class="intro-grid"><div class="intro-panel"><div class="eyebrow">እንኳን ወደ ዋይዜማ በደኅና መጡ</div><h2 id="welcome-title" style="color:var(--navy)">ጥንታዊ ጥበብን በትውልድ ማስተላለፍ</h2><p>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል ከ፲፱/፬/፳፲፪ ዓ.ም ጀምሮ የኢትዮጵያን ጥንታዊ መንፈሳዊና ባህላዊ ጥበቦች ለቀጣዩ ትውልድ ለማስተላለፍ የተቋቋመ ማዕከል ነው።</p><p class="quote">በእምነት፣ በሥነ-ምግባርና በተግባራዊ ልምምድ የጥበብ ትምህርት።</p></div><div><img src="birana.jpg" alt="የዋይዜማ ማዕከል የብራና ገጽታ" style="width:100%;height:330px;object-fit:cover;border-radius:18px;box-shadow:var(--shadow)"><div class="stats"><div class="stat"><strong>፳፲፪ ዓ.ም</strong><span>የተመሠረተበት ዓመት</span></div><div class="stat"><strong>6</strong><span>የሥልጠና ዘርፎች</span></div><div class="stat"><strong>✦</strong><span>ጥንታዊ ጥበብ</span></div></div></div></div></section>
+<section class="section" id="about"><div class="section-head"><div class="eyebrow">ABOUT WAIZEMA</div><h2>ስለ ማዕከሉ</h2><p>ታሪካችን፣ ራዕያችንና ተልእኳችን</p></div><div class="two-col"><div><h3 style="color:var(--navy)">የማዕከሉ ታሪክ</h3><p>ዋይዜማ በ፲፱/፬/፳፲፪ ዓ.ም ተመሥርቶ፣ ጥንታዊ የኢትዮጵያ መንፈሳዊና ባህላዊ እሴቶች ሳይበረዙ እንዲተላለፉ በሥልጠና ላይ ያተኮረ ጉዞ ጀምሯል።</p><div class="timeline"><div class="timeline-item"><strong>፲፱/፬/፳፲፪ ዓ.ም</strong><br>የዋይዜማ ማዕከል መመሥረት።</div><div class="timeline-item"><strong>ቀጣይ የሥልጠና ጉዞ</strong><br>በተለያዩ የጥበብ ዘርፎች ሥልጠናዎችን ማካሄድ።</div></div></div><div class="feature-grid" style="grid-template-columns:1fr"><article class="info-card"><div class="icon"><i class="fa-solid fa-eye"></i></div><h3>ራዕይ</h3><p>ጥንታዊ መንፈሳዊና ባህላዊ ጥበቦች ለዘመኑ ትውልድ በጥራት የሚተላለፉበት ማዕከል መሆን።</p></article><article class="info-card"><div class="icon"><i class="fa-solid fa-hands-praying"></i></div><h3>ተልእኮ</h3><p>በሥልጠናና በተግባራዊ ልምምድ የኢትዮጵያን መንፈሳዊ ጥበባት ማስተማርና ማስተላለፍ።</p></article></div></div>
+<div style="margin-top:38px"><h3 style="color:var(--navy)">አስተማሪዎች</h3><div class="teacher-placeholder"><strong>የመምህራን መገለጫዎች</strong><p>የመምህራን ስም፣ ፎቶ፣ የሙያ ልምድና የሕይወት ታሪክ ከማዕከሉ በተረጋገጠ መረጃ ሲቀርብ እዚህ ይታያል። ያልተረጋገጠ የሰው መረጃ አልተጨመረም።</p></div></div></section>
+<section class="section" id="programs"><div class="section-head"><div class="eyebrow">PROGRAMS & COURSES</div><h2>የሥልጠና ዘርፎች</h2><p>ስድስቱን የጥበብ ዘርፎች ይመልከቱ፤ የደረጃ፣ የቆይታና የሰዓት ዝርዝር በማዕከሉ ይረጋገጣል።</p></div><div class="cards">
+<article class="course-card"><img src="መዝሙር.jpg" alt="በገና ሥልጠና"><div class="course-body"><h3>በገና</h3><p>የአሥሩ አውታር ምስጢር፣ ቅኝትና የዳዊት መዝሙር ድርደራ።</p><div class="course-meta">ደረጃና የቆይታ ጊዜ፦ በማዕከሉ ይረጋገጣል</div><a class="text-link" href="#admission">ለዚህ ዘርፍ ይመዝገቡ →</a></div></article>
+<article class="course-card"><img src="Geez.jpg" alt="ግዕዝ ቋንቋ"><div class="course-body"><h3>ግዕዝ</h3><p>ጥንታዊው ቋንቋ፣ ንባብና ሰዋስው።</p><div class="course-meta">ደረጃና የቆይታ ጊዜ፦ በማዕከሉ ይረጋገጣል</div><a class="text-link" href="#admission">ለዚህ ዘርፍ ይመዝገቡ →</a></div></article>
+<article class="course-card"><img src="ሥዕል.jpg" alt="ባህላዊ መንፈሳዊ ሥዕል"><div class="course-body"><h3>ሥነ-ሥዕል</h3><p>የኢትዮጵያ አይኮኖግራፊና ባህላዊ መንፈሳዊ ሥዕል።</p><div class="course-meta">ደረጃና የቆይታ ጊዜ፦ በማዕከሉ ይረጋገጣል</div><a class="text-link" href="#admission">ለዚህ ዘርፍ ይመዝገቡ →</a></div></article>
+<article class="course-card"><img src="ቅርጽ.jpg" alt="ቅርጻቅርጽ"><div class="course-body"><h3>ቅርጻቅርጽ</h3><p>በእንጨትና በድንጋይ ላይ የሚቀረጹ ጥበቦች።</p><div class="course-meta">ደረጃና የቆይታ ጊዜ፦ በማዕከሉ ይረጋገጣል</div><a class="text-link" href="#admission">ለዚህ ዘርፍ ይመዝገቡ →</a></div></article>
+<article class="course-card"><img src="Kirar.jpg" alt="ክራርና መሰንቆ"><div class="course-body"><h3>ክራርና መሰንቆ</h3><p>የኢትዮጵያ መንፈሳዊ የዜማ መሣሪያዎች ሥልጠና።</p><div class="course-meta">ደረጃና የቆይታ ጊዜ፦ በማዕከሉ ይረጋገጣል</div><a class="text-link" href="#admission">ለዚህ ዘርፍ ይመዝገቡ →</a></div></article>
+<article class="course-card"><img src="ትት.jpg" alt="መንፈሳዊ ትምህርት"><div class="course-body"><h3>መንፈሳዊ ትምህርት</h3><p>ሥርዓተ ቤተ ክርስቲያንና የሃይማኖት ትምህርቶች።</p><div class="course-meta">ደረጃና የቆይታ ጊዜ፦ በማዕከሉ ይረጋገጣል</div><a class="text-link" href="#admission">ለዚህ ዘርፍ ይመዝገቡ →</a></div></article>
+</div></section>
+<section class="section" id="admission"><div class="section-head"><div class="eyebrow">ADMISSION</div><h2>መመዝገቢያ</h2><p>የምዝገባ ሂደቱን ይከተሉ፤ የተሟላ የሥልጠና መርሐ-ግብርና ክፍያ ከማዕከሉ ያረጋግጡ።</p></div><div class="admission-steps"><div class="step"><b>1</b><strong>ቅጽ መሙላት</strong><div class="hint">የግል መረጃ ማስገባት</div></div><div class="step"><b>2</b><strong>ማረጋገጫ</strong><div class="hint">ከማዕከሉ ጋር መገናኘት</div></div><div class="step"><b>3</b><strong>የክፍል ድልድል</strong><div class="hint">ዘርፍና መርሐ-ግብር ማረጋገጥ</div></div><div class="step"><b>4</b><strong>ሥልጠና መጀመር</strong><div class="hint">በተመደበው ጊዜ መጀመር</div></div></div>
+<div class="form-wrap" style="margin-top:28px"><h3 style="color:var(--navy);margin-top:0">የመመዝገቢያ ቅጽ</h3><form id="registrationForm" action="https://formspree.io/f/mqegpkpe" method="POST"><div class="form-grid">
+<div class="field"><label for="full_name">ሙሉ ስም *</label><input id="full_name" name="full_name" required autocomplete="name"></div>
+<div class="field"><label for="baptism_name">ክርስትና ስም</label><input id="baptism_name" name="baptism_name"></div>
+<div class="field"><label for="phone">ስልክ ቁጥር *</label><input id="phone" name="phone" type="tel" required autocomplete="tel"></div>
+<div class="field"><label for="email">ኢሜይል</label><input id="email" name="email" type="email" autocomplete="email"></div>
+<div class="field full"><label for="address">አድራሻ</label><input id="address" name="address" autocomplete="street-address"></div>
+<div class="field"><label for="course">የሚፈልጉት የሥልጠና ዘርፍ *</label><select id="course" name="course" required><option value="">ዘርፍ ይምረጡ</option><option>በገና</option><option>ግዕዝ</option><option>ሥነ-ሥዕል</option><option>ቅርጻቅርጽ</option><option>ክራርና መሰንቆ</option><option>መንፈሳዊ ትምህርት</option></select></div>
+<div class="field"><label for="schedule">የትምህርት ጊዜ ምርጫ</label><select id="schedule" name="schedule"><option value="">ይምረጡ</option><option>ቀን</option><option>ማታ</option><option>ቅዳሜና እሁድ</option></select></div>
+<div class="field"><label for="learning_mode">የትምህርት ዓይነት</label><select id="learning_mode" name="learning_mode"><option value="">ይምረጡ</option><option>የቡድን</option><option>የግል</option><option>የኦንላይን መረጃ እፈልጋለሁ</option></select></div>
+<div class="field"><label for="age_group">የዕድሜ ምድብ</label><select id="age_group" name="age_group"><option value="">ይምረጡ</option><option>ከ18 ዓመት በታች</option><option>18–25</option><option>26–40</option><option>ከ40 ዓመት በላይ</option></select></div>
+<div class="field full"><label for="message">ተጨማሪ መልእክት</label><textarea id="message" name="message" placeholder="ማስታወቅ የሚፈልጉት ካለ..."></textarea></div>
+<div class="field full"><button class="btn" id="submitButton" type="submit">ምዝገባ ጥያቄውን ይላኩ <i class="fa-solid fa-paper-plane"></i></button><p id="formStatus" role="status" aria-live="polite"></p><p class="notice">ማስታወሻ፦ ይህ ቅጽ በአሁኑ ጊዜ ወደ ያለው የFormspree አድራሻ ይላካል፤ በተማሪ ዳታቤዝ ውስጥ በቀጥታ አይመዘግብም። ምዝገባው እስኪረጋገጥ ድረስ የሚከፈል ክፍያ አይጠየቅም።</p></div>
+</div></form></div></section>
+<section class="section" id="gallery"><div class="section-head"><div class="eyebrow">GALLERY & EVENTS</div><h2>ማዕከለ-ምስል እና ኩነቶች</h2><p>ከዌብሳይቱ ውስጥ የቀረቡ የሥልጠናና የጥበብ ምስሎች።</p></div><div class="gallery-tools"><button class="filter-btn active" data-filter="all">ሁሉም</button><button class="filter-btn" data-filter="begena">በገና</button><button class="filter-btn" data-filter="art">ሥነ-ሥዕልና ቅርጻቅርጽ</button><button class="filter-btn" data-filter="other">ሌሎች</button></div><div class="gallery-grid">
+<div class="gallery-item" data-category="begena"><img src="1.jpg" alt="የዋይዜማ ማዕከል ምስል 1" loading="lazy"></div><div class="gallery-item" data-category="begena"><img src="2.jpg" alt="የዋይዜማ ማዕከል ምስል 2" loading="lazy"></div><div class="gallery-item" data-category="begena"><img src="መዝሙር.jpg" alt="በገና ሥልጠና" loading="lazy"></div><div class="gallery-item" data-category="art"><img src="ሥዕል.jpg" alt="ሥነ-ሥዕል ሥልጠና" loading="lazy"></div><div class="gallery-item" data-category="art"><img src="ቅርጽ.jpg" alt="ቅርጻቅርጽ ሥልጠና" loading="lazy"></div><div class="gallery-item" data-category="other"><img src="Geez.jpg" alt="ግዕዝ ትምህርት" loading="lazy"></div><div class="gallery-item" data-category="other"><img src="Kirar.jpg" alt="ክራርና መሰንቆ" loading="lazy"></div><div class="gallery-item" data-category="other"><img src="3.jpg" alt="የዋይዜማ ማዕከል ምስል 3" loading="lazy"></div><div class="gallery-item" data-category="other"><img src="4.jpg" alt="የዋይዜማ ማዕከል ምስል 4" loading="lazy"></div>
+</div><div class="two-col" style="margin-top:38px"><div><h3 style="color:var(--navy)">የቪዲዮና ድምፅ ቅምሻ</h3><p>የዋይዜማን የበገናና የመንፈሳዊ ጥበባት ይዘቶች በYouTube ገጻችን ይመልከቱ።</p><a class="btn" href="https://youtube.com/@wayzemaspritualwisdom" target="_blank" rel="noopener">YouTube ይመልከቱ <i class="fa-brands fa-youtube"></i></a></div><div class="event-note"><h3 style="margin-top:0;color:var(--navy)">ኩነቶችና ማስታወቂያዎች</h3><p>የምረቃ ሥነ-ሥርዓቶች፣ የመንፈሳዊ ጉባኤያትና መጪ የሥልጠና መርሐ-ግብሮች በማዕከሉ ሲረጋገጡ እዚህ ይታወቃሉ።</p></div></div></section>
+<section class="section" id="testimonials"><div class="section-head"><div class="eyebrow">TESTIMONIALS</div><h2>የተማሪዎች ምስክርነት</h2><p>እውነተኛ የተማሪና የወላጅ አስተያየቶች በፈቃዳቸው ሲሰበሰቡ ይቀርባሉ።</p></div><div class="teacher-placeholder"><strong>ምስክርነቶች በማረጋገጥ ላይ</strong><p>የተማሪዎችን ስም፣ ፎቶ ወይም አስተያየት ያለ ግልጽ ፈቃድ አናቀርብም። ፈቃድ የተሰጣቸው እውነተኛ ምስክርነቶች ሲኖሩ ይጨመራሉ።</p></div></section>
+<section class="section" aria-labelledby="faq-title"><div class="section-head"><div class="eyebrow">FAQ</div><h2 id="faq-title">ተደጋጋሚ ጥያቄዎች</h2></div><div class="faq-list">
+<details class="faq-item"><summary>በገና የሌለኝ ሰው መማር እችላለሁ?</summary><p>የመሣሪያ አቅርቦት ሁኔታ በዚህ ገጽ ላይ አልተረጋገጠም። ከመመዝገብዎ በፊት በስልክ ያረጋግጡ።</p></details>
+<details class="faq-item"><summary>ሥልጠናው ምን ያህል ጊዜ ይወስዳል?</summary><p>የቆይታ ጊዜው እንደ ዘርፉና የሥልጠና ደረጃው በማዕከሉ ይረጋገጣል።</p></details>
+<details class="faq-item"><summary>የሥልጠና ክፍያና የክፍል ሰዓት ስንት ነው?</summary><p>የክፍያና የሰዓት መረጃ ከማዕከሉ በቀጥታ ያግኙ። በዚህ ገጽ ላይ ያልተረጋገጠ ዋጋ አልተጻፈም።</p></details>
+<details class="faq-item"><summary>የኦንላይን ሥልጠና አለ?</summary><p>የኦንላይን ሥልጠና መኖሩ ገና አልተረጋገጠም። ፍላጎትዎን በቅጹ ላይ ይግለጹ።</p></details>
+<details class="faq-item"><summary>ምስክር ወረቀት ይሰጣል?</summary><p>የምስክር ወረቀት አሰጣጥ ሁኔታን ከማዕከሉ ያረጋግጡ።</p></details>
+</div></section>
+<section class="cta-band"><h2>የጥበብ ጉዞዎን ዛሬ ይጀምሩ</h2><p>የበገናንና የጥንታዊ ጥበብን ትምህርት በዋይዜማ ይቀላቀሉ።</p><a class="btn" href="#admission">አሁን ይመዝገቡ</a></section>
+<section class="section" id="contact"><div class="section-head"><div class="eyebrow">CONTACT</div><h2>ያግኙን</h2><p>ለምዝገባ፣ ለሥልጠና ዝርዝርና ለተጨማሪ መረጃ ያግኙን።</p></div><div class="contact-grid"><div class="contact-card"><i class="fa-solid fa-phone"></i><h3>ስልክ</h3><a href="tel:+251918486017">+251 918 486 017</a></div><div class="contact-card"><i class="fa-solid fa-envelope"></i><h3>ኢሜይል</h3><a href="mailto:amhasilasienigus@gmail.com">amhasilasienigus@gmail.com</a></div><div class="contact-card"><i class="fa-solid fa-location-dot"></i><h3>አድራሻ</h3><p>ትክክለኛው የቢሮ አድራሻና የካርታ መገኛ ከማዕከሉ ሲረጋገጥ ይጨመራል።</p></div></div><div style="text-align:center;margin-top:28px"><h3 style="color:var(--navy)">በማኅበራዊ ሚዲያ ይከተሉን</h3><div class="socials" style="justify-content:center"><a href="https://t.me/maidetibeb29" target="_blank" rel="noopener" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a><a href="https://youtube.com/@wayzemaspritualwisdom" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a><a href="https://www.facebook.com/profile.php?id=100064679410445" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a><a href="https://tiktok.com/@wayzemabegenamaseltegna" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a></div></div></section>
+</main>
+<footer><div>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</div><div>፲፱/፬/፳፲፪ ዓ.ም ተመሠረተ</div><div class="footer-links"><a href="#home">መነሻ</a><a href="#about">ስለ እኛ</a><a href="#programs">ሥልጠናዎች</a><a href="#admission">ምዝገባ</a><a href="#contact">ያግኙን</a></div><small>© ዋይዜማ — መብቱ የተጠበቀ ነው።</small></footer>
+<div class="floating-contact"><a href="https://t.me/maidetibeb29" target="_blank" rel="noopener" aria-label="በTelegram ያግኙን"><i class="fa-brands fa-telegram"></i></a><a class="phone" href="tel:+251918486017" aria-label="በስልክ ያግኙን"><i class="fa-solid fa-phone"></i></a></div>
 <script>
-    // 1. Slide Show Logic
-    const slideshow = document.getElementById("slideshow");
-    const images = slideshow.getElementsByTagName("img");
-    let currentIndex = 0;
-    function nextSlide() {
-        currentIndex = (currentIndex + 1) % images.length;
-        slideshow.style.transform = `translateX(-${currentIndex * 100}%)`;
-    }
-    setInterval(nextSlide, 5000);
-
-    // 2. Form Accordion Logic
-    function toggleForm() {
-        const content = document.getElementById("regForm");
-        const arrow = document.getElementById("arrow");
-        content.classList.toggle("active");
-        if (content.classList.contains("active")) {
-            arrow.style.transform = "rotate(180deg)";
-            content.scrollIntoView({ behavior: 'smooth' });
-        } else {
-            arrow.style.transform = "rotate(0deg)";
-        }
-    }
-
-    // 3. Formspree Redirect Bypass Logic
-    var form = document.getElementById("my-form");
-    async function handleSubmit(event) {
-        event.preventDefault();
-        var status = document.getElementById("status");
-        var btn = document.getElementById("submit-button");
-        var data = new FormData(event.target);
-        
-        btn.innerHTML = "በመላክ ላይ...";
-        btn.disabled = true;
-
-        fetch(event.target.action, {
-            method: form.method,
-            body: data,
-            headers: { 'Accept': 'application/json' }
-        }).then(response => {
-            if (response.ok) {
-                // 🟢 በቀጥታ ወደ thanks.html ይሄዳል 🟢
-                window.location.href = "thanks.html";
-            } else {
-                status.innerHTML = "ስህተት ተፈጥሯል፤ እባክዎ ድጋሚ ይሞክሩ።";
-                btn.disabled = false;
-                btn.innerHTML = "ምዝገባውን አጠናቅቅ";
-            }
-        }).catch(error => {
-            status.innerHTML = "ስህተት ተፈጥሯል፤ እባክዎ ድጋሚ ይሞክሩ።";
-            btn.disabled = false;
-            btn.innerHTML = "ምዝገባውን አጠናቅቅ";
-        });
-    }
-    form.addEventListener("submit", handleSubmit);
+const menuToggle=document.getElementById('menuToggle'),navLinks=document.getElementById('navLinks');
+menuToggle.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));menuToggle.innerHTML=open?'<i class="fa-solid fa-xmark"></i>':'<i class="fa-solid fa-bars"></i>';});
+navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.innerHTML='<i class="fa-solid fa-bars"></i>';}));
+document.querySelectorAll('.filter-btn').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const filter=btn.dataset.filter;document.querySelectorAll('.gallery-item').forEach(item=>{item.hidden=filter!=='all'&&item.dataset.category!==filter;});}));
+const form=document.getElementById('registrationForm');
+form.addEventListener('submit',async e=>{e.preventDefault();const status=document.getElementById('formStatus'),button=document.getElementById('submitButton');const original=button.innerHTML;button.disabled=true;button.textContent='በመላክ ላይ...';status.textContent='';try{const response=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}});if(response.ok){status.textContent='የምዝገባ ጥያቄዎ ተልኳል። ማዕከሉ እስኪያረጋግጥልዎ ይጠብቁ።';form.reset();}else{status.textContent='መላክ አልተሳካም። እባክዎ በስልክ ያግኙን።';}}catch(err){status.textContent='የኔትወርክ ችግር አለ። እባክዎ በስልክ ያግኙን።';}finally{button.disabled=false;button.innerHTML=original;}});
 </script>
-
 </body>
 </html>

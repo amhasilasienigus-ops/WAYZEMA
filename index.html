@@ -104,6 +104,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .contact-card a{display:inline-block;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .contact-card i{color:#946b12;font-size:1.2rem}
 @media(max-width:700px){.contact-card{padding:12px 14px}.contact-grid{gap:10px}}
+
+/* Gallery photos: show the complete image without cropping faces */
+.gallery-item{background:#061e34}
+.gallery-item img,
+.gallery-item .founder-gallery-slide img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;object-position:center;background:#061e34}
+.gallery-item:hover img{transform:none}
+.founder-gallery-slide img{height:auto!important;aspect-ratio:16/9;object-fit:contain!important;object-position:center!important}
+@media(max-width:700px){.gallery-item img{height:auto;aspect-ratio:16/9;object-fit:contain}}
+
 </style>
 </head>
 <body>

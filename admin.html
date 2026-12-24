@@ -749,6 +749,7 @@ async function downloadWordResultsWithPhotos(roundOverride=null){
    return ac.localeCompare(bc,'am')||String(ar?.name||'').localeCompare(String(br?.name||''),'am');
   });
   const children=[];
+  let previousDisciplineId=null;
   const textCell=(value,opts={})=>new TableCell({
    width:{size:opts.width||1000,type:WidthType.DXA},
    margins:{top:55,bottom:55,left:45,right:45},
@@ -762,6 +763,15 @@ async function downloadWordResultsWithPhotos(roundOverride=null){
    const course=cachedCourses.find(c=>c.id===round.course_id)||{};
    const courseName=round.courses?.name||course.name||'—',roundName=formatRoundName(round.name||'—');
    const rubric=Array.isArray(course.rubric)?course.rubric:[];
+   if(chosen==='all'&&previousDisciplineId!==round.course_id){
+    if(previousDisciplineId!==null)children.push(new Paragraph({pageBreakBefore:true,children:[new TextRun({text:' '})]}));
+    const disciplineRounds=orderedRounds.filter(id=>{const r=groups.get(id)?.[0]?.rounds||cachedRounds.find(x=>x.id===id);return r?.course_id===round.course_id;});
+    const disciplineTrainees=disciplineRounds.reduce((sum,id)=>sum+(groups.get(id)?.length||0),0);
+    children.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:240,after:100},children:[new TextRun({text:'የዘርፍ መግቢያ',bold:true,fontFace:'Noto Serif Ethiopic',size:25,color:'A17A2D'})]}));
+    children.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:120},children:[new TextRun({text:courseName,bold:true,fontFace:'Noto Serif Ethiopic',size:32,color:'123B5B'})]}));
+    children.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:180},children:[new TextRun({text:'የዚህ ዘርፍ የዙር ብዛት፦ '+disciplineRounds.length+' | የሠልጣኞች ብዛት፦ '+disciplineTrainees,fontFace:'Noto Sans Ethiopic',size:17})]}));
+    previousDisciplineId=round.course_id;
+   }
    const ranked=rows.filter(e=>e.assessment&&Number.isFinite(Number(e.assessment.total))).slice().sort((a,b)=>Number(b.assessment.total)-Number(a.assessment.total));
    const ranks=new Map();let prev=null,rank=0;
    ranked.forEach((e,index)=>{const score=Number(e.assessment.total);if(prev===null||score!==prev)rank=index+1;ranks.set(e.students?.id,rank);prev=score;});

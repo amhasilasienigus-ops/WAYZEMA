@@ -127,13 +127,27 @@ table th{background:rgba(224,204,164,.94) url('./ethiopian-parchment.svg') cente
 <div id="printArea"></div>
 </main>
 <footer>ዋይዜማ · ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
-if(!window.supabase){document.getElementById("loginMsg").textContent="የመግቢያ አገልግሎት አልተጫነም። ኢንተርኔትን ፈትሸው ገጹን ያድሱ።";throw new Error("Supabase client failed to load from both CDNs");}
 const SUPABASE_URL='https://vugnqnfixbyuzzypvzfj.supabase.co';
 const SUPABASE_KEY='sb_publishable_9ZtW_bsBOGvOw2izzB7mCA_ajVy_GXb';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+// Use the Supabase REST RPC endpoint directly so student sign-in does not depend on loading a third-party SDK.
+const db={rpc:async(name,args={})=>{
+ try{
+  const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+encodeURIComponent(name),{
+   method:'POST',
+   headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
+   body:JSON.stringify(args)
+  });
+  const raw=await response.text();
+  let data=null;
+  try{data=raw?JSON.parse(raw):null;}catch{data=raw;}
+  if(!response.ok){
+   const message=data&&typeof data==='object'?(data.message||data.details||data.hint||data.code):null;
+   return {data:null,error:{message:message||('HTTP '+response.status+' '+response.statusText)}};
+  }
+  return {data,error:null};
+ }catch(error){return {data:null,error:{message:error?.message||'የኢንተርኔት ግንኙነት ተቋርጧል።'}};}
+}};
 const $=id=>document.getElementById(id);
 const setMsg=(id,text,kind='')=>{const e=$(id);e.textContent=text;e.className='msg '+kind;};
 function showLogin(){ $('loginBox').classList.remove('hidden');$('activateBox').classList.add('hidden');}

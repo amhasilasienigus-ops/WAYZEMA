@@ -702,7 +702,7 @@ async function downloadWordResultsWithPhotos(roundOverride=null,courseOverride=n
   if(!window.docx)throw new Error('የWord DOCX መፍጠሪያ ሞጁሉ አልተጫነም። ኢንተርኔትን አረጋግጠው ገጹን አድስ።');
   const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,ImageRun,AlignmentType,WidthType,PageOrientation,ShadingType,BorderStyle}=window.docx;
   const chosen=roundOverride||$('wordExportRound').value;
-  const roundIds=chosen==='all'?cachedRounds.map(r=>r.id):[chosen];
+  const roundIds=chosen==='all'?(courseOverride?cachedRounds.filter(r=>r.course_id===courseOverride).map(r=>r.id):cachedRounds.map(r=>r.id)):[chosen];
   if(!roundIds.length)throw new Error('ዙሮች አልተገኙም።');
   let enrollments=[],from=0,batch=300;
   while(true){

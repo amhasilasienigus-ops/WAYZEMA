@@ -729,7 +729,7 @@ async function downloadWordResultsWithPhotos(roundOverride=null){
    const task=(async()=>{
     try{
      let url=path;
-     if(!/^https?:\\/\\//i.test(path)){
+     if(!path.startsWith('http://')&&!path.startsWith('https://')){
       const {data,error}=await db.storage.from('waizema-private-student-photos').createSignedUrl(path,600);
       if(error||!data?.signedUrl)return '';
       url=data.signedUrl;
@@ -737,7 +737,7 @@ async function downloadWordResultsWithPhotos(roundOverride=null){
      const response=await fetch(url);
      if(!response.ok)return '';
      const blob=await response.blob();
-     if(!/^image\\/(jpeg|png|webp)$/i.test(blob.type))return '';
+     if(!['image/jpeg','image/png','image/webp'].includes(blob.type))return '';
      return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>resolve('');reader.readAsDataURL(blob);});
     }catch(_){return '';}
    })();

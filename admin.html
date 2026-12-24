@@ -609,7 +609,7 @@ async function downloadWordResults(roundOverride=null){
  const btn=roundOverride?$('downloadRoundWordBtn'):$('downloadWordResultsBtn');
  const msg=roundOverride?$('rosterMsg'):$('wordExportMsg');
  if(!btn||!msg)return;
- btn.disabled=true;msg.textContent='ሙሉ የሠልጣኞች መረጃን በማዘጋጀት ላይ...';
+ btn.disabled=true;msg.textContent='ሙሉ መረጃና ፎቶዎችን በማዘጋጀት ላይ...';
  try{
   const chosen=roundOverride||$('wordExportRound').value;
   const roundIds=chosen==='all'?cachedRounds.map(r=>r.id):[chosen];
@@ -638,18 +638,42 @@ async function downloadWordResults(roundOverride=null){
   const assessMap=new Map(assessments.map(a=>[a.round_id+'|'+a.student_id,a]));
   const groups=new Map();
   enrollments.forEach(e=>{
-   const rid=e.rounds?.id||roundIds.find(id=>id===e.round_id);
+   const rid=e.rounds?.id||e.round_id;
    if(!groups.has(rid))groups.set(rid,[]);
    groups.get(rid).push({...e,assessment:assessMap.get(rid+'|'+e.students?.id)||null});
   });
+  const toDataUrl=blob=>new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);
+  });
+  const photoCache=new Map();
+  async function embeddedPhoto(path){
+   if(!path)return '';
+   if(photoCache.has(path))return photoCache.get(path);
+   const task=(async()=>{
+    try{
+     let url=path;
+     if(!/^https?:\\/\\//i.test(path)){
+      const {data,error}=await db.storage.from('waizema-private-student-photos').createSignedUrl(path,3600);
+      if(error||!data?.signedUrl)throw error||new Error('signed URL unavailable');
+      url=data.signedUrl;
+     }
+     const response=await fetch(url);
+     if(!response.ok)throw new Error('photo fetch failed');
+     const blob=await response.blob();
+     return await toDataUrl(blob);
+    }catch(err){console.warn('Word export photo unavailable',path,err);return '';}
+   })();
+   photoCache.set(path,task);return task;
+  }
+  let sections='';
   const orderedRounds=[...groups.keys()].sort((a,b)=>{
    const ar=cachedRounds.find(x=>x.id===a),br=cachedRounds.find(x=>x.id===b);
    const ac=cachedCourses.find(x=>x.id===ar?.course_id)?.name||'',bc=cachedCourses.find(x=>x.id===br?.course_id)?.name||'';
    return ac.localeCompare(bc,'am')||String(ar?.name||'').localeCompare(String(br?.name||''),'am');
   });
-  let sections='';
-  orderedRounds.forEach((roundId,roundIndex)=>{
-   const rows=groups.get(roundId);
+  let photoCount=0;
+  for(let roundIndex=0;roundIndex<orderedRounds.length;roundIndex++){
+   const roundId=orderedRounds[roundIndex],rows=groups.get(roundId);
    const round=rows[0]?.rounds||cachedRounds.find(x=>x.id===roundId)||{};
    const courseName=round.courses?.name||cachedCourses.find(c=>c.id===round.course_id)?.name||'—';
    const roundName=formatRoundName(round.name||'—');
@@ -661,28 +685,32 @@ async function downloadWordResults(roundOverride=null){
     if(ar&&br&&ar!==br)return ar-br;if(ar&&!br)return -1;if(!ar&&br)return 1;
     return String(a.students?.student_number||'').localeCompare(String(b.students?.student_number||''),'en',{numeric:true});
    });
-   const cards=sorted.map((e,index)=>{
-    const st=e.students||{},a=e.assessment,details=[
-     ['ሙሉ ስም',st.full_name],['ክርስትና ስም',st.christian_name],['የተማሪ ቁጥር',st.student_number],
-     ['ጾታ',st.gender],['ስልክ',st.phone],['ማዕረግ',st.title],['ሌላ አገልግሎት',st.service],
+   const photoData=await Promise.all(sorted.map(e=>embeddedPhoto(e.students?.photo_url)));
+   const studentRows=sorted.map((e,index)=>{
+    const st=e.students||{},a=e.assessment,photo=photoData[index];
+    if(photo)photoCount++;
+    const details=[
+     ['ክርስትና ስም',st.christian_name],['ማዕረግ',st.title],['ሌላ አገልግሎት',st.service],
      ['አገልግሎት ላይ?',st.active===true?'አዎ':st.active===false?'አይ':'—'],
-     ['ፎቶ መዝገብ',st.photo_url?'አለ':'የለም'],['የተማሪ ማስታወሻ',st.notes],['የዙር ሁኔታ',e.status],['የዙር ማስታወሻ',e.notes],
-     ['ጠቅላላ ውጤት /100',a&&Number.isFinite(Number(a.total))?Number(a.total).toFixed(2):'ውጤት የለም'],
-     ['ደረጃ (Rank)',a&&ranks.has(st.id)?ranks.get(st.id)+'ኛ':'—'],['የውጤት ሁኔታ',a?.status],
+     ['የተማሪ ማስታወሻ',st.notes],['የዙር ሁኔታ',e.status],['የዙር ማስታወሻ',e.notes],
      ['የመምህር ማስታወሻ',a?.remarks],['የውጤት ቀን',ethiopianDate(a?.created_at)]
     ];
-    const detailRows=details.map(([k,v])=>'<tr><th>'+wordEscape(k)+'</th><td>'+wordEscape(v)+'</td></tr>').join('');
+    const detailCells=details.map(([k,v])=>'<span class="detail"><b>'+wordEscape(k)+'፦</b> '+wordEscape(v||'—')+'</span>').join('');
     const scoreRows=a?.scores&&typeof a.scores==='object'?Object.entries(a.scores).map(([k,v])=>'<tr><td>'+wordEscape(k)+'</td><td>'+wordEscape(v)+'</td></tr>').join(''):'<tr><td colspan="2">የውጤት ዝርዝር አልተመዘገበም።</td></tr>';
-    return '<div class="student-card"><h3>'+(index+1)+'. '+wordEscape(st.full_name||'ስም የለም')+'</h3><table class="details"><tbody>'+detailRows+'</tbody></table><h4>የውጤት ክፍፍል</h4><table><thead><tr><th>መመዘኛ</th><th>ነጥብ</th></tr></thead><tbody>'+scoreRows+'</tbody></table></div>';
+    const photoHtml=photo?'<img class="student-photo" src="'+photo+'" alt="የሠልጣኙ ፎቶ">':'<div class="no-photo">ፎቶ<br>የለም</div>';
+    const main='<tr class="student-main"><td class="num">'+(index+1)+'</td><td class="photo-cell">'+photoHtml+'</td><td>'+wordEscape(st.full_name||'—')+'<small>'+wordEscape(st.student_number||'—')+'</small></td><td>'+wordEscape(st.gender||'—')+'</td><td>'+wordEscape(st.phone||'—')+'</td><td class="score">'+(a&&Number.isFinite(Number(a.total))?Number(a.total).toFixed(2):'—')+'</td><td class="rank">'+(ranks.has(st.id)?ranks.get(st.id)+'ኛ':'—')+'</td><td>'+wordEscape(a?.status||'—')+'</td><td>'+wordEscape(e.status||'—')+'</td></tr>';
+    const extra='<tr class="student-extra"><td colspan="9"><div class="detail-grid">'+detailCells+'</div><table class="scores"><thead><tr><th>የውጤት መመዘኛ</th><th>ነጥብ</th></tr></thead><tbody>'+scoreRows+'</tbody></table></td></tr>';
+    return main+extra;
    }).join('');
-   sections+='<section class="round-section '+(roundIndex?'page-break':'')+'"><h2>'+wordEscape(courseName)+' — '+wordEscape(roundName)+'</h2><p class="round-meta">የሥልጠና መጀመሪያ፦ '+wordEscape(ethiopianDate(round.starts_on))+'　|　የመጨረሻ ቀን፦ '+wordEscape(ethiopianDate(round.ends_on))+'　|　የሠልጣኞች ብዛት፦ '+rows.length+'</p>'+cards+'</section>';
-  });
-  const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>የዋይዜማ የሠልጣኞች መረጃ</title><style>@page{size:A4;margin:16mm}body{font-family:Arial,"Noto Sans Ethiopic",sans-serif;color:#242424;font-size:10.5pt}h1,h2{text-align:center;color:#123b5b}h2{margin:20px 0 6px;border-bottom:2px solid #c6a33b;padding-bottom:8px}.meta{text-align:center;line-height:1.8}.round-meta{text-align:center;background:#f5eedc;padding:8px}.student-card{margin:18px 0 24px;page-break-inside:avoid;border:1px solid #c9b98e;padding:10px}.student-card h3{color:#123b5b;margin:0 0 8px}.student-card h4{margin:10px 0 5px;color:#123b5b}table{border-collapse:collapse;width:100%;margin:6px 0 12px}th,td{border:1px solid #b8ad91;padding:5px 7px;vertical-align:top}th{background:#eee5d0;text-align:left;width:28%}.details td{width:72%}.page-break{page-break-before:always}.footer{text-align:right;margin-top:25px;font-size:9pt}</style></head><body><h1>ዋይዜማ</h1><p class="meta">የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል<br><b>የዙር ሠልጣኞች ሙሉ መረጃ</b></p>'+sections+'<p class="footer">የተዘጋጀበት ቀን፦ '+wordEscape(ethiopianDate(new Date().toISOString()))+'</p></body></html>';
-  const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});
+   sections+='<section class="round-section '+(roundIndex?'page-break':'')+'"><h2>'+wordEscape(courseName)+' — '+wordEscape(roundName)+'</h2><p class="round-meta">የሥልጠና መጀመሪያ፦ '+wordEscape(ethiopianDate(round.starts_on))+'　 | 　የመጨረሻ ቀን፦ '+wordEscape(ethiopianDate(round.ends_on))+'　 | 　የሠልጣኞች ብዛት፦ '+rows.length+'</p><table class="roster"><thead><tr><th>ተ.ቁ</th><th>ፎቶ</th><th>ሙሉ ስም / ቁጥር</th><th>ጾታ</th><th>ስልክ</th><th>ውጤት /100</th><th>Rank</th><th>የውጤት ሁኔታ</th><th>የዙር ሁኔታ</th></tr></thead><tbody>'+studentRows+'</tbody></table></section>';
+  }
+  const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>የዋይዜማ የሠልጣኞች መረጃ</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,"Noto Sans Ethiopic",sans-serif;color:#242424;font-size:9pt}h1,h2{text-align:center;color:#123b5b}h1{font-size:19pt;margin:0 0 4px}h2{font-size:14pt;margin:14px 0 5px;border-bottom:2px solid #c6a33b;padding-bottom:6px}.meta{text-align:center;line-height:1.5;margin:0 0 12px}.round-meta{text-align:center;background:#f5eedc;padding:6px;margin:5px 0 9px}.roster{border-collapse:collapse;width:100%;table-layout:fixed}.roster th,.roster td{border:1px solid #a99c7c;padding:4px 5px;vertical-align:middle;overflow-wrap:anywhere}.roster th{background:#eee5d0;text-align:center;color:#123b5b}.roster th:nth-child(1){width:4%}.roster th:nth-child(2){width:9%}.roster th:nth-child(3){width:19%}.roster th:nth-child(4){width:6%}.roster th:nth-child(5){width:11%}.roster th:nth-child(6){width:8%}.roster th:nth-child(7){width:6%}.roster th:nth-child(8){width:12%}.roster th:nth-child(9){width:12%}.student-main{page-break-inside:avoid}.student-main td{text-align:center}.student-main td:nth-child(3){text-align:left;font-weight:bold}.student-main small{display:block;font-weight:normal;color:#555}.student-photo{width:62px;height:76px;object-fit:contain;display:block;margin:auto}.no-photo{width:62px;height:76px;background:#f4efdf;color:#777;display:flex;align-items:center;justify-content:center;text-align:center;margin:auto}.photo-cell{padding:3px!important}.score,.rank{font-weight:bold}.student-extra td{background:#fbf8ef;padding:5px 8px}.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 12px;margin:2px 0 5px}.detail{font-size:8pt}.scores{border-collapse:collapse;width:45%;margin:4px 0 7px 0;font-size:8pt}.scores th,.scores td{border:1px solid #c8bea5;padding:3px 5px}.scores th{background:#f0e8d6;text-align:left}.page-break{page-break-before:always}.footer{text-align:right;margin-top:15px;font-size:8pt}</style></head><body><h1>ዋይዜማ</h1><p class="meta">የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል<br><b>የዙር ሠልጣኞች ሙሉ መረጃ</b></p>'+sections+'<p class="footer">የተዘጋጀበት ቀን፦ '+wordEscape(ethiopianDate(new Date().toISOString()))+'</p></body></html>';
+  const blob=new Blob(['\\ufeff',html],{type:'application/msword;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=chosen==='all'?'WAIZEMA_All_Rounds_Trainee_Details.doc':'WAIZEMA_Round_Trainee_Details.doc';
-  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  msg.textContent='የWord ሰነዱ ተዘጋጅቷል። ('+enrollments.length+' የዙር ምዝገባዎች)';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const missing=enrollments.filter(e=>e.students?.photo_url&&!photoCache.get(e.students.photo_url));
+  msg.textContent='Word ሰነዱ ተዘጋጅቷል። '+enrollments.length+' ሠልጣኞች፤ '+photoCount+' ፎቶዎች ተካተዋል።';
  }catch(err){msg.textContent=err.message||'የWord ሰነዱን ማዘጋጀት አልተቻለም።';}
  finally{btn.disabled=false;}
 }

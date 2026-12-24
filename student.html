@@ -256,7 +256,7 @@ $('profileChangeForm').addEventListener('submit',async e=>{e.preventDefault();co
 
 async function loadWithToken(token){
  const {data,error}=await db.rpc('waizema_student_portal_data',{p_token:token});
- if(error||!data?.ok){sessionStorage.removeItem('waizema_student_token');$('portal').classList.add('hidden');$('authPanel').classList.remove('hidden');showLogin();if(error)setMsg('loginMsg','መረጃውን ማምጣት አልተቻለም። '+error.message,'error');return false;}
+ if(error||!data?.ok){sessionStorage.removeItem('waizema_student_token');$('portal').classList.add('hidden');$('authPanel').classList.remove('hidden');showLogin();const reason=error?.message||data?.message||'የመግቢያ ፈቃድ አልተረጋገጠም። እባክዎ በPIN እንደገና ይግቡ።';setMsg('loginMsg','መለያውን ማስገባት አልተቻለም፦ '+reason,'error');return false;}
  window.waizemaStudentData=data;renderPortal(data);renderFeedbackHistory(data.feedback||[]);await loadTrainingOptions(token);return true;
 }
 $('showActivate').addEventListener('click',showActivate);

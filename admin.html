@@ -880,18 +880,19 @@ async function loadAdmissionApplications(){
 }
 $('refreshAdmissionApplicationsBtn')?.addEventListener('click',loadAdmissionApplications);
 async function refreshData(){
- message('dataMsg','መረጃዎችን በማውጣት ላይ...');
- const results=await Promise.all([
+ message('dataMsg','መረጃዎችን ከዳታቤዝ በማምጣት ላይ...');
+ const settled=await Promise.allSettled([
   db.from('students').select('id,student_number,full_name,phone,service,active',{count:'exact'}).eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(1000),
   db.from('rounds').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('status','open'),
   db.from('courses').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('active',true),
   db.from('courses').select('id,name,rubric').eq('center_id',CENTER_ID).eq('active',true).order('name'),
-  db.from('rounds').select('id,name,starts_on,ends_on,status,course_id,courses(name)').eq('center_id',CENTER_ID).order('created_at',{ascending:false}),
+  db.from('rounds').select('id,name,starts_on,ends_on,status,course_id').eq('center_id',CENTER_ID).order('created_at',{ascending:false}),
   db.from('round_enrollments').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('status','ተመርቋል'),
   db.from('round_enrollments').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).eq('status','ተመዝግቧል'),
   db.from('assessments').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID),
   db.from('student_feedback').select('id',{count:'exact',head:true}).eq('center_id',CENTER_ID).is('admin_reply',null)
  ]);
+ const results=settled.map((item,index)=>item.status==='fulfilled'?item.value:{data:null,count:null,error:{message:item.reason?.message||'የዳታቤዝ ጥያቄ አልተሳካም ('+(index+1)+')'}});
  const [s,r,c,courseList,roundList,graduates,activeTrainees,assessmentCount,pendingFeedback]=results;
  const setCount=(id,result,fallback=null)=>{
   const el=$(id);if(!el)return;
@@ -938,9 +939,10 @@ async function refreshData(){
  renderCourseRubrics();populateGradeSelectors();updateSelectedRoundSummary();
  await loadRoster();await loadResults();await loadFeedback();await loadAnnouncementsAdmin();await loadProfileRequests();
  if(errors.length){
-  const failed=errors.map(x=>x.error?.message).filter(Boolean);
-  message('dataMsg','አንዳንድ ቁጥሮች ሊጫኑ አልቻሉም፤ ሌሎቹ መረጃዎች ተጭነዋል። '+failed.join(' | '),'error');
- }else message('dataMsg','የዳሽቦርዱ መረጃዎች ተጭነዋል።','success');
+  const failed=errors.map((x,i)=>x.error?.message?'['+(i+1)+'] '+x.error.message:null).filter(Boolean);
+  message('dataMsg','ዳታቤዙ ተገናኝቷል፤ አንዳንድ መረጃዎች ግን አልተጫኑም። '+failed.join(' | '),'error');
+  if(courseList.error||roundList.error){$('roundsBody').innerHTML='<tr><td colspan="6">የዙር መረጃ ስህተት፦ '+(courseList.error?.message||roundList.error?.message||'ዳታቤዙ አልመለሰም')+'</td></tr>';}
+ }else message('dataMsg','የዳሽቦርዱ መረጃዎች ከዳታቤዝ ተጭነዋል።','success');
 }
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();$('loginBtn').disabled=true;message('loginMsg','በመግባት ላይ...');

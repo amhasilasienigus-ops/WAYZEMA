@@ -66,7 +66,7 @@ table th{background:rgba(224,204,164,.94) url('./ethiopian-parchment.svg') cente
 <form id="loginForm">
 <label for="loginPhone">ስልክ ቁጥር</label><input id="loginPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09........" required>
 <label for="loginPin">PIN (6 አሃዝ)</label><input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" placeholder="••••••" required>
-<div class="actions"><button id="loginBtn" type="submit">ግባ</button><button id="showActivate" type="button" class="secondary">የመጀመሪያ ጊዜ መግቢያ</button></div>
+<div class="actions"><button id="loginBtn" type="submit">ግባ</button><button id="showActivate" type="button" class="secondary" onclick="document.getElementById('loginBox').classList.add('hidden');document.getElementById('activateBox').classList.remove('hidden')">የመጀመሪያ ጊዜ መግቢያ</button></div>
 <p id="loginMsg" class="msg" role="status"></p>
 </form>
 </div>
@@ -83,7 +83,7 @@ table th{background:rgba(224,204,164,.94) url('./ethiopian-parchment.svg') cente
 <label for="activationCode">የአንድ ጊዜ የማግበሪያ ኮድ (10 አሃዝ)</label><input id="activationCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{10}" maxlength="10" placeholder="0000000000" required>
 <label for="newPin">የግል PIN (6 አሃዝ)</label><input id="newPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required>
 <label for="confirmPin">PIN እንደገና ያስገቡ</label><input id="confirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required>
-<div class="actions"><button id="activateBtn" type="submit">መለያዬን ክፈት</button><button id="showLogin" type="button" class="secondary">ወደ መግቢያ ተመለስ</button></div>
+<div class="actions"><button id="activateBtn" type="submit">መለያዬን ክፈት</button><button id="showLogin" type="button" class="secondary" onclick="document.getElementById('activateBox').classList.add('hidden');document.getElementById('loginBox').classList.remove('hidden')">ወደ መግቢያ ተመለስ</button></div>
 <p id="activateMsg" class="msg" role="status"></p>
 </form>
 

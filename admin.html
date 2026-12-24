@@ -279,20 +279,20 @@ try{initEthDate('roundEnd');}catch(error){console.warn('roundEnd Ethiopian date 
 window.switchView=function(id){
  const showRoster=id==='rosterPanel';
  const panelId=showRoster?'roundsPanel':id;
- const target=$(panelId);
- if(!target||!target.classList.contains('view-panel')){console.warn('Unknown admin view:',id);return false;}
- document.querySelectorAll('#dashboard .view-panel').forEach(el=>el.classList.toggle('hidden',el.id!==panelId));
+ const target=document.getElementById(panelId);
+ if(!target){const status=document.getElementById('dataMsg');if(status)status.textContent='የተመረጠው ክፍል አልተገኘም: '+id;return false;}
+ document.querySelectorAll('#dashboard .view-panel').forEach(el=>{el.classList.add('hidden');});
+ target.classList.remove('hidden');
  if(panelId==='roundsPanel'){
-  const list=$('roundsListView'),roster=$('rosterPanel');
+  const list=document.getElementById('roundsListView'),roster=document.getElementById('rosterPanel');
   if(list)list.classList.toggle('hidden',showRoster);
   if(roster)roster.classList.toggle('hidden',!showRoster);
  }
- document.querySelectorAll('#dashboard [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id||(!showRoster&&b.dataset.view===panelId)));
+ document.querySelectorAll('#dashboard [data-view]').forEach(b=>b.classList.toggle('active',b.getAttribute('data-view')===id));
  if(panelId==='admissionApplicationsPanel')loadAdmissionApplications();
  if(panelId==='galleryPanel'&&currentAdmin?.id===OWNER_USER_ID){resetGalleryAdminForm();loadGalleryAdmin();}
  return true;
 };
-// Bind each menu button directly. This avoids mobile event-delegation/touch issues.
 function bindAdminNavigation(){
  const buttons=document.querySelectorAll('#dashboard [data-view]');
  buttons.forEach(button=>{

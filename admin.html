@@ -729,7 +729,7 @@ async function downloadWordResultsWithPhotos(roundOverride=null){
    const task=(async()=>{
     try{
      let url=path;
-     if(!/^https?:\\/\\//i.test(path)){
+     if(!/^https?:\/\//i.test(path)){
       const {data,error}=await db.storage.from('waizema-private-student-photos').createSignedUrl(path,600);
       if(error||!data?.signedUrl)return '';
       url=data.signedUrl;
@@ -737,7 +737,7 @@ async function downloadWordResultsWithPhotos(roundOverride=null){
      const response=await fetch(url);
      if(!response.ok) return '';
      const blob=await response.blob();
-     if(!/^image\\/(jpeg|png|webp)$/i.test(blob.type))return '';
+     if(!/^image\/(jpeg|png|webp)$/i.test(blob.type))return '';
      return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>resolve('');reader.readAsDataURL(blob);});
     }catch(_){return '';}
    })();
@@ -776,7 +776,7 @@ async function downloadWordResultsWithPhotos(roundOverride=null){
    sections+='<section class="'+(roundIndex?'page-break':'')+'"><h2>'+wordEscape(courseName)+' — '+wordEscape(roundName)+'</h2><p class="meta">የሥልጠና መጀመሪያ፦ '+wordEscape(ethiopianDate(round.starts_on))+'　|　የመጨረሻ ቀን፦ '+wordEscape(ethiopianDate(round.ends_on))+'　|　የሠልጣኞች ብዛት፦ '+rows.length+'　|　የመመዘኛ ክብደት ድምር፦ '+rubricTotal+'%</p><table>'+head+'<tbody>'+bodyRows.join('')+'</tbody></table><p class="note">ማስታወሻ፦ የሌለ ፎቶ ወይም ያልተመዘገበ ውጤት በሰንጠረዡ ላይ ባዶ ምልክት (—) ይታያል።</p></section>';
   }
   const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ዋይዜማ የሠልጣኞች ውጤት</title><style>@page{size:A3 landscape;margin:10mm}body{font-family:Arial,"Noto Sans Ethiopic",sans-serif;color:#202020;font-size:9pt}h1,h2{text-align:center;color:#123b5b}h1{font-size:18pt;margin:0 0 4px}h2{font-size:14pt;border-bottom:2px solid #c6a33b;padding-bottom:6px;margin:12px 0 5px}.brand{text-align:center;line-height:1.6;margin-bottom:10px}.meta{text-align:center;background:#f4eedf;padding:7px;margin:5px 0 10px}table{border-collapse:collapse;width:100%;table-layout:auto}th,td{border:1px solid #7c7c7c;padding:4px 5px;text-align:center;vertical-align:middle}th{background:#e9e2d1;font-weight:bold}tbody tr:nth-child(even){background:#f8f8f8}.serial{font-weight:bold;font-size:11pt;width:9mm}.trainee-photo{width:19mm;height:22mm;object-fit:cover;display:block;margin:auto}.no-photo{font-size:7pt;color:#777}.score{min-width:12mm}.total{font-weight:bold;background:#f4eedf}.page-break{page-break-before:always}.note{font-size:8pt;color:#555;margin-top:7px}tr{page-break-inside:avoid}</style></head><body><h1>ዋይዜማ</h1><div class="brand">የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል<br><b>የሠልጣኞች ዝርዝርና የውጤት መመዘኛ ሰንጠረዥ</b></div>'+sections+'<p class="note">የተዘጋጀበት ቀን፦ '+wordEscape(ethiopianDate(new Date().toISOString()))+'</p></body></html>';
-  const blob=new Blob(['\\ufeff',html],{type:'application/msword;charset=utf-8'});
+  const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
   a.download=chosen==='all'?'WAIZEMA_All_Rounds_Photo_Grade_Table.doc':'WAIZEMA_Round_Photo_Grade_Table.doc';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);

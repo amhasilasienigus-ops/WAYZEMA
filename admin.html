@@ -98,7 +98,12 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
 </section>
 <section id="dashboard">
 <div class="panel top dashboard-heading"><div><h2>የአስተዳዳሪ ዳሽቦርድ</h2><div class="dashboard-motto"><span class="motto-rule"></span><p>ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</p><span class="motto-rule"></span></div><div id="welcome" class="muted"></div></div><div class="actions"><button id="refreshDataBtn" type="button">መረጃ አድስ</button><button id="logoutBtn" type="button">ከመለያ ውጣ</button></div></div>
-<nav class="main-nav" aria-label="ዋና ምናሌ"><button type="button" class="active" data-view="homePanel">ዳሽቦርድ</button><button type="button" data-view="feedbackPanel">የተማሪ አስተያየቶች</button><button type="button" data-view="admissionApplicationsPanel">የድረ-ገጽ ምዝገባ</button><button type="button" data-view="announcementsPanel">ማስታወቂያዎች</button><button type="button" data-view="profileRequestsPanel">የመረጃ ጥያቄዎች</button><button type="button" data-view="studentsPanel">ሠልጣኞች</button><button type="button" data-view="coursesPanel">ዘርፎችና መመዘኛ</button><button type="button" data-view="roundsPanel">ዙሮችና የዙር ሠልጣኞች</button><button type="button" id="galleryNavBtn" data-view="galleryPanel" hidden>የዋና ገጽ ስላይድ ፎቶዎች</button></nav>
+<nav class="main-nav" aria-label="ዋና ምናሌ"><button type="button" class="active" data-view="homePanel">ዳሽቦርድ</button><button type="button" data-view="feedbackPanel">የተማሪ አስተያየቶች</button><button type="button" data-view="admissionApplicationsPanel">የድረ-ገጽ ምዝገባ</button><button type="button" data-view="announcementsPanel">ማስታወቂያዎች</button><button type="button" data-view="profileRequestsPanel">የመረጃ ጥያቄዎች</button><button type="button" data-view="certificateRequestsPanel">የሠርቲፊኬት ጥያቄዎች</button><button type="button" data-view="studentsPanel">ሠልጣኞች</button><button type="button" data-view="coursesPanel">ዘርፎችና መመዘኛ</button><button type="button" data-view="roundsPanel">ዙሮችና የዙር ሠልጣኞች</button><button type="button" id="galleryNavBtn" data-view="galleryPanel" hidden>የዋና ገጽ ስላይድ ፎቶዎች</button></nav>
+<div id="certificateRequestsPanel" class="view-panel panel hidden">
+ <div class="top"><div><h2>የሠርቲፊኬት ጥያቄዎች</h2><p class="muted">ተማሪው ያቀረበውን ጥያቄ ይመልከቱ። ሠርቲፊኬቱን አይተው ካተሙ በኋላ ብቻ ይስጡት።</p></div><button id="refreshCertificateRequestsBtn" type="button">አድስ</button></div>
+ <p id="certificateRequestsMsg" class="muted" role="status"></p>
+ <div class="table-wrap"><table><thead><tr><th>ጊዜ</th><th>ተማሪ</th><th>ቁጥር</th><th>ዘርፍ</th><th>ዙር</th><th>ውጤት</th><th>ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="certificateRequestsBody"><tr><td colspan="8">ጥያቄዎችን ለማየት አድስን ይጫኑ።</td></tr></tbody></table></div>
+</div>
 <div id="galleryPanel" class="view-panel panel hidden"><div class="top"><div><h2>የዋና ገጽ ስላይድ ፎቶዎች</h2><p class="muted">ፎቶ ይጨምሩ፣ ያሉትን ይቀይሩ ወይም ያስወግዱ። ይህን ክፍል የማዕከሉ ባለቤት ብቻ ያስተዳድራል።</p></div><button id="refreshGalleryAdminBtn" type="button">አድስ</button></div><form id="galleryAdminForm" class="student-form"><input id="galleryEditId" type="hidden"><div><label for="galleryTitle">የፎቶ ርዕስ *</label><input id="galleryTitle" maxlength="180" required></div><div><label for="galleryCaption">አጭር መግለጫ (አማራጭ)</label><input id="galleryCaption" maxlength="220"></div><div><label for="galleryCategory">የምስል ዘርፍ</label><select id="galleryCategory"><option value="begena">በገና</option><option value="art">ሥነ-ሥዕልና ቅርጻቅርጽ</option><option value="other">ሌሎች</option></select></div><div><label for="gallerySortOrder">የስላይድ ቅደም ተከተል</label><input id="gallerySortOrder" type="number" min="1" max="9999" value="10"></div><div class="wide"><label for="galleryPhotoFile">ፎቶ ይምረጡ (JPG/PNG/WEBP · ከ5MB በታች)</label><input id="galleryPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="galleryPhotoPreview" class="hidden" alt="የስላይድ ፎቶ ቅድመ እይታ" style="display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:10px;margin-top:10px"><p class="muted">ነባር ፎቶ ለመቀየር አዲሱን ፎቶ ይምረጡ፤ ፎቶ ሳይመርጡ ርዕሱንና ቅደም ተከተሉን ብቻ ማስተካከል ይቻላል።</p></div><div class="wide actions"><button id="saveGalleryItemBtn" type="submit">ፎቶውን አስቀምጥ</button><button id="cancelGalleryEditBtn" type="button">አዲስ ጀምር</button></div></form><p id="galleryAdminMsg" class="muted" role="status"></p><div id="galleryAdminList" class="gallery-admin-list"></div></div>
 <div id="homePanel" class="view-panel"><div class="stats">
 <div class="stat">ጠቅላላ ተማሪዎች<strong id="studentCount">—</strong></div>
@@ -293,7 +298,7 @@ function switchView(id){
  }
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
 }
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{switchView(b.dataset.view);if(b.dataset.view==='admissionApplicationsPanel')loadAdmissionApplications();if(b.dataset.view==='galleryPanel'&&currentAdmin?.id===OWNER_USER_ID){resetGalleryAdminForm();loadGalleryAdmin();}}));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{switchView(b.dataset.view);if(b.dataset.view==='admissionApplicationsPanel')loadAdmissionApplications();if(b.dataset.view==='certificateRequestsPanel')loadCertificateRequests();if(b.dataset.view==='galleryPanel'&&currentAdmin?.id===OWNER_USER_ID){resetGalleryAdminForm();loadGalleryAdmin();}}));
 
 async function loadRoster(){
   updateSelectedRoundSummary();
@@ -920,6 +925,51 @@ $('refreshGalleryAdminBtn').addEventListener('click',loadGalleryAdmin);
 
 function adminSafe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function adminPrintCertificate(student,round,course,assessment){const p=$('adminPrintArea'),code=(student.student_number||'WAIZEMA')+'-'+String(round.id||'').slice(0,8).toUpperCase();p.innerHTML='<div class="certificate"><div style="text-align:center"><img src="/logo-waizema.jpg" alt="ዋይዜማ" style="width:105px;height:105px;object-fit:contain;border-radius:50%"></div><h2>ዋይዜማ</h2><p style="text-align:center">የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</p><p style="text-align:center;color:#9b761c">ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</p><h1>የምረቃ ማረጋገጫ</h1><p style="text-align:center">በሚከተለው የሥልጠና ዘርፍ በስኬት መመረቃቸው በዚህ ይረጋገጣል።</p><h1 style="color:#9b761c">'+adminSafe(student.full_name)+'</h1><p style="text-align:center">የተማሪ ቁጥር፡ '+adminSafe(student.student_number||'—')+'</p><h2>'+adminSafe(course?.name||'')+' · '+adminSafe(round.name)+'</h2><h2>ጠቅላላ ውጤት፡ '+(assessment?.total==null?'—':Number(assessment.total).toFixed(2)+' / 100')+'</h2><p style="text-align:center">የምረቃ ቀን፡ '+adminSafe(formatDualDate(round.ends_on))+'</p><p style="text-align:center">የማረጋገጫ መለያ፡ '+adminSafe(code)+'</p><div class="admin-sign"><span>የማዕከሉ ኃላፊ ፊርማ፡ __________</span><span>ማኅተም፡ __________</span></div></div>';document.title='የምረቃ ማረጋገጫ';window.print();p.innerHTML='';}
+
+async function loadCertificateRequests(){
+ const body=$('certificateRequestsBody');if(!body)return;
+ body.innerHTML='<tr><td colspan="8">በመጫን ላይ...</td></tr>';
+ const {data,error}=await db.rpc('waizema_admin_list_certificate_requests');
+ if(error){body.innerHTML='<tr><td colspan="8">መረጃውን ማምጣት አልተቻለም።</td></tr>';message('certificateRequestsMsg',error.message,'error');return;}
+ const rows=Array.isArray(data)?data:[];
+ if(!rows.length){body.innerHTML='<tr><td colspan="8">ገና የሠርቲፊኬት ጥያቄ አልደረሰም።</td></tr>';message('certificateRequestsMsg','0 ጥያቄዎች');return;}
+ body.innerHTML='';
+ rows.forEach(item=>{
+  const tr=document.createElement('tr'),dt=new Date(item.requested_at);
+  const date=Number.isNaN(dt.getTime())?'—':new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(dt);
+  [date,item.student_name||'—',item.student_number||'—',item.course_name||'—',item.round_name||'—',item.total==null?'—':Number(item.total).toFixed(2)+'/100',item.status==='issued'?'ተሰጥቷል':item.status==='rejected'?'ውድቅ ተደርጓል':'በመጠባበቅ ላይ'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+  const action=document.createElement('td');
+  if(item.status==='pending'){
+   const btn=document.createElement('button');btn.type='button';btn.textContent='ሠርቲፊኬት አይቼ አትም / ስጥ';
+   btn.addEventListener('click',()=>adminPrintAndIssueCertificate(item,btn));action.appendChild(btn);
+  }else if(item.status==='issued'){const code=document.createElement('span');code.textContent=item.certificate_code||'ተሰጥቷል';action.appendChild(code);}
+  tr.appendChild(action);body.appendChild(tr);
+ });
+ message('certificateRequestsMsg',rows.length+' ጥያቄዎች');
+}
+async function adminPrintAndIssueCertificate(item,button){
+ if(!confirm((item.student_name||'ተማሪ')+' · '+(item.course_name||'')+' · '+(item.round_name||'')+'\nሠርቲፊኬቱን አይተው ለማተም ይቀጥሉ?'))return;
+ const area=$('adminPrintArea');if(!area)return;
+ const wrap=document.createElement('div');wrap.className='certificate';
+ const paper=document.createElement('div');paper.style.cssText='position:relative;width:100%;max-width:1100px;margin:auto;aspect-ratio:1470/1024;overflow:hidden;line-height:1;background:#f6e8c8';
+ const bg=document.createElement('img');bg.src='/waizema-certificate-master.png';bg.alt='የዋይዜማ ሠርቲፊኬት';bg.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:fill';paper.appendChild(bg);
+ let photoUrl=item.photo_url||'';
+ if(photoUrl&&!/^https?:\/\//i.test(photoUrl)){try{const signed=await db.storage.from('waizema-student-photos').createSignedUrl(photoUrl,300);photoUrl=signed.data?.signedUrl||'';}catch{photoUrl='';}}
+ if(photoUrl){const photo=document.createElement('img');photo.src=photoUrl;photo.alt='የተማሪ ፎቶ';photo.style.cssText='position:absolute;left:6.3%;top:4.4%;width:11.2%;height:20.2%;object-fit:cover;border:2px solid #c9a75c;background:#fff';paper.appendChild(photo);}
+ const name=document.createElement('div');name.textContent=item.student_name||'';name.style.cssText='position:absolute;left:15.5%;top:32.6%;width:27%;height:4.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden';paper.appendChild(name);
+ const date=document.createElement('div');date.textContent=item.ends_on?new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'long',day:'numeric'}).format(new Date(item.ends_on+'T00:00:00')):'—';date.style.cssText='position:absolute;left:23%;top:67.5%;width:13%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:15px;font-weight:700;white-space:nowrap';paper.appendChild(date);
+ wrap.appendChild(paper);area.innerHTML='';area.appendChild(wrap);
+ button.disabled=true;
+ try{
+  window.print();
+  if(!confirm('ሠርቲፊኬቱን አይተው አትመዋል? እሺ ካሉ ብቻ በተማሪው ገጽ ላይ ይታያል።')){button.disabled=false;return;}
+  const {data,error}=await db.rpc('waizema_admin_issue_certificate',{p_request_id:item.id});
+  if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ሠርቲፊኬቱን መስጠት አልተሳካም።');
+  message('certificateRequestsMsg',data.message||'ሠርቲፊኬቱ ተሰጥቷል።','success');await loadCertificateRequests();
+ }catch(err){message('certificateRequestsMsg',err.message||'ስህተት ተፈጥሯል።','error');button.disabled=false;}
+ finally{area.innerHTML='';}
+}
+$('refreshCertificateRequestsBtn')?.addEventListener('click',loadCertificateRequests);
 
 async function loadFeedback(){
  const body=$('feedbackAdminBody');if(!body)return;body.innerHTML='<tr><td colspan="6">በመጫን ላይ...</td></tr>';

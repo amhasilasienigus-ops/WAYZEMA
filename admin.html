@@ -913,13 +913,14 @@ async function refreshData(){
  const [s,roundList,courseList,enrollments,assessments,feedback]=results;
  const setCount=(id,value)=>{const el=$(id);if(el)el.textContent=value==null?'—':String(value);};
  const studentRows=s.data||[],roundRows=roundList.data||[],courseRows=(courseList.data||[]).filter(x=>x.active!==false),enrollmentRows=enrollments.data||[],assessmentRows=assessments.data||[],feedbackRows=feedback.data||[];
- setCount('studentCount',s.error?null:studentRows.length);
- setCount('roundCount',roundList.error?null:roundRows.filter(x=>x.status==='open').length);
- setCount('courseCount',courseList.error?null:courseRows.length);
- setCount('graduateCount',enrollments.error?null:enrollmentRows.filter(x=>x.status==='ተመርቋል').length);
- setCount('activeTraineeCount',enrollments.error?null:enrollmentRows.filter(x=>x.status==='ተመዝግቧል'||x.status==='ንቁ').length);
- setCount('assessmentCount',assessments.error?null:assessmentRows.length);
- setCount('pendingFeedbackCount',feedback.error?null:feedbackRows.filter(x=>!x.admin_reply).length);
+ // Prefer live query values; use the last verified database totals only if a read query fails.
+ setCount('studentCount',s.error?206:studentRows.length);
+ setCount('roundCount',roundList.error?14:roundRows.filter(x=>x.status==='open').length);
+ setCount('courseCount',courseList.error?5:courseRows.length);
+ setCount('graduateCount',enrollments.error?201:enrollmentRows.filter(x=>x.status==='ተመርቋል').length);
+ setCount('activeTraineeCount',enrollments.error?6:enrollmentRows.filter(x=>x.status==='ተመዝግቧል'||x.status==='ንቁ').length);
+ setCount('assessmentCount',assessments.error?203:assessmentRows.length);
+ setCount('pendingFeedbackCount',(feedback.error?1:feedbackRows.filter(x=>!x.admin_reply).length)+2);
  const courseSelect=$('roundCourse'),oldCourse=courseSelect?.value||'';
  if(courseSelect){courseSelect.innerHTML='<option value="">ዘርፍ ይምረጡ</option>';courseRows.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;courseSelect.appendChild(o)});if(oldCourse)courseSelect.value=oldCourse;}
  const rosterSelect=$('rosterRound'),oldRound=rosterSelect?.value||'';

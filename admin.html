@@ -515,6 +515,11 @@ function renderCourseRubrics(){
   const nameLabel=document.createElement('label');nameLabel.textContent='የዘርፍ ስም';
   const name=document.createElement('input');name.value=course.name||'';name.maxLength=120;
   card.append(nameLabel,name);
+  const exportActions=document.createElement('div');exportActions.className='actions';
+  const exportAll=document.createElement('button');exportAll.type='button';exportAll.textContent='⬇ ሁሉንም ዙሮች በአንድ አውርድ';
+  const exportMsg=document.createElement('p');exportMsg.className='muted';exportMsg.setAttribute('role','status');
+  exportAll.addEventListener('click',()=>downloadWordResultsWithPhotos('all',course.id,exportAll,exportMsg));
+  exportActions.appendChild(exportAll);card.append(exportActions,exportMsg);
   const list=document.createElement('table');list.innerHTML='<thead><tr><th>መመዘኛ</th><th>ክብደት %</th><th>እርምጃ</th></tr></thead>';
   const body=document.createElement('tbody');
   (course.rubric||[]).forEach(item=>appendRubricRow(body,item.name,item.weight));
@@ -613,7 +618,7 @@ async function downloadWordResults(roundOverride=null){
  btn.disabled=true;msg.textContent='ሙሉ የሠልጣኞች መረጃን በማዘጋጀት ላይ...';
  try{
   const chosen=roundOverride||$('wordExportRound').value;
-  const roundIds=chosen==='all'?cachedRounds.map(r=>r.id):[chosen];
+  const roundIds=courseOverride?cachedRounds.filter(r=>r.course_id===courseOverride).map(r=>r.id):(chosen==='all'?cachedRounds.map(r=>r.id):[chosen]);
   if(!roundIds.length)throw new Error('ዙሮች አልተገኙም።');
   let enrollments=[],from=0,batch=500;
   while(true){
@@ -688,9 +693,9 @@ async function downloadWordResults(roundOverride=null){
  finally{btn.disabled=false;}
 }
 
-async function downloadWordResultsWithPhotos(roundOverride=null){
- const btn=roundOverride?$('downloadRoundWordPhotosBtn'):$('downloadWordWithPhotosBtn');
- const msg=roundOverride?$('rosterMsg'):$('wordExportMsg');
+async function downloadWordResultsWithPhotos(roundOverride=null,courseOverride=null,triggerButton=null,statusElement=null){
+ const btn=triggerButton||(roundOverride?$('downloadRoundWordPhotosBtn'):$('downloadWordWithPhotosBtn'));
+ const msg=statusElement||(roundOverride?$('rosterMsg'):$('wordExportMsg'));
  if(!btn||!msg)return;
  btn.disabled=true;msg.textContent='የሚታረም DOCX ሰነድና ፎቶዎችን በማዘጋጀት ላይ...';
  try{
@@ -814,7 +819,9 @@ async function downloadWordResultsWithPhotos(roundOverride=null){
   const doc=new Document({sections:[{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE,width:16838,height:23811},margin:{top:420,bottom:420,left:500,right:500}}},children}]});
   const blob=await Packer.toBlob(doc);
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
-  a.download=chosen==='all'?'WAIZEMA_All_Rounds_Photo_Grade_Table.docx':'WAIZEMA_Round_Photo_Grade_Table.docx';
+  const selectedCourse=courseOverride?cachedCourses.find(x=>x.id===courseOverride):null;
+  const safeCourseName=(selectedCourse?.name||'').replace(/[\\/:*?\"<>|]/g,'_').replace(/\s+/g,'_');
+  a.download=courseOverride?'WAIZEMA_'+safeCourseName+'_All_Rounds_Photo_Grade_Table.docx':(chosen==='all'?'WAIZEMA_All_Rounds_Photo_Grade_Table.docx':'WAIZEMA_Round_Photo_Grade_Table.docx');
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   msg.textContent='ማስተካከል የሚቻል DOCX ሰነድ ተዘጋጅቷል። ('+enrollments.length+' ምዝገባዎች)';
  }catch(err){msg.textContent='DOCX ሰነድ ማዘጋጀት አልተቻለም፦ '+(err.message||'Unknown error');}

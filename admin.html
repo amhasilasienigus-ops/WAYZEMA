@@ -294,22 +294,14 @@ window.switchView=function(id){
  return true;
 };
 function bindAdminNavigation(){
- const buttons=document.querySelectorAll('#dashboard [data-view]');
- buttons.forEach(button=>{
-  button.onclick=null;
-  button.addEventListener('click',function(event){
+ document.querySelectorAll('#dashboard [data-view]').forEach(button=>{
+  button.onclick=function(event){
    event.preventDefault();
-   event.stopImmediatePropagation();
-   const view=this.getAttribute('data-view');
-   const ok=window.switchView(view);
-   if(!ok){
-    const status=$('dataMsg');
-    if(status)status.textContent='ይህን ምናሌ መክፈት አልተቻለም። እባክዎ ገጹን አድስ።';
-    return;
-   }
-   const panel=$(view==='rosterPanel'?'roundsPanel':view);
+   const view=button.getAttribute('data-view');
+   if(!window.switchView(view))return;
+   const panel=document.getElementById(view==='rosterPanel'?'roundsPanel':view);
    if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
-  },{passive:false});
+  };
  });
 }
 bindAdminNavigation();

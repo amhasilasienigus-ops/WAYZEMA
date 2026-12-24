@@ -362,9 +362,9 @@ function renderRoster(){
   const courseLabel=document.createElement('p');courseLabel.textContent='ዘርፍ፡ '+(course?.name||'—')+' | ዙር፡ '+formatRoundName(round?.name||'');detailTd.appendChild(courseLabel);
   if(rubric.length){
    const table=document.createElement('table');table.style.width='100%';const thead=document.createElement('thead');const headRow=document.createElement('tr');
-   ['ተ.ቁ','የመመዘኛ ዘርፍ','ክብደት','የሠልጣኙ ውጤት /100','የተገኘ ነጥብ'].forEach(v=>{const th=document.createElement('th');th.textContent=v;headRow.appendChild(th)});thead.appendChild(headRow);table.appendChild(thead);
-   const tbody=document.createElement('tbody');let weightedTotal=0;
-   rubric.forEach((item,idx)=>{const weight=Number(item.weight)||0,raw=a?.scores?.[item.name],hasScore=raw!==undefined&&raw!==null&&raw!=='';const weighted=hasScore?(Number(raw)/100)*weight:0;if(hasScore)weightedTotal+=weighted;const row=document.createElement('tr');[idx+1,item.name,weight+'%',hasScore?Number(raw).toFixed(2):'አልተመዘገበም',hasScore?weighted.toFixed(2):'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;row.appendChild(td)});tbody.appendChild(row);});
+   ['ተ.ቁ','የመመዘኛ ዘርፍ','ክብደት','የሠልጣኙ ውጤት /100'].forEach(v=>{const th=document.createElement('th');th.textContent=v;headRow.appendChild(th)});thead.appendChild(headRow);table.appendChild(thead);
+   const tbody=document.createElement('tbody');
+   rubric.forEach((item,idx)=>{const weight=Number(item.weight)||0,raw=a?.scores?.[item.name],hasScore=raw!==undefined&&raw!==null&&raw!=='';const row=document.createElement('tr');[idx+1,item.name,weight+'%',hasScore?Number(raw).toFixed(2):'አልተመዘገበም'].forEach(v=>{const td=document.createElement('td');td.textContent=v;row.appendChild(td)});tbody.appendChild(row);});
    table.appendChild(tbody);detailTd.appendChild(table);
    const totalLine=document.createElement('p');totalLine.style.fontWeight='bold';totalLine.textContent='ጠቅላላ ውጤት፡ '+(a?Number(a.total).toFixed(2):'ገና አልተመዘገበም')+' / 100';detailTd.appendChild(totalLine);
   }else{const empty=document.createElement('p');empty.textContent='ለዚህ ዘርፍ የመመዘኛ ዝርዝር አልተገኘም።';detailTd.appendChild(empty);}

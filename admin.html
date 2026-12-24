@@ -785,7 +785,7 @@ async function downloadWordResultsWithPhotos(roundOverride=null){
     const cells=[textCell(i+1,{width:widths[0],bold:true}),photoCell,
      textCell(st.full_name||'—',{width:widths[2]}),textCell(st.christian_name||'—',{width:widths[3]}),
      textCell(st.student_number||'—',{width:widths[4]}),textCell(st.gender||'—',{width:widths[5]}),textCell(st.phone||'—',{width:widths[6]})];
-    rubric.forEach((item,j)=>{const raw=scores[item.name],weight=Number(item.weight)||0;const weighted=raw===undefined||raw===null||raw===''?'—':((Number(raw)/100)*weight).toFixed(2);cells.push(textCell(weighted,{width:widths[7+j]}));});
+    rubric.forEach((item,j)=>{const raw=scores[item.name];const traineeScore=raw===undefined||raw===null||raw===''?'—':Number(raw).toFixed(2);cells.push(textCell(traineeScore,{width:widths[7+j]}));});
     const bonus=scores['ልዩ አሳይመንት ቦነስ'];
     cells.push(textCell(bonus===undefined||bonus===null||bonus===''?'—':Number(bonus).toFixed(2),{width:widths[7+rubric.length]}));
     cells.push(textCell(a&&Number.isFinite(Number(a.total))?Number(a.total).toFixed(2):'—',{width:widths[8+rubric.length],bold:true,total:true}));

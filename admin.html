@@ -292,18 +292,27 @@ window.switchView=function(id){
  if(panelId==='galleryPanel'&&currentAdmin?.id===OWNER_USER_ID){resetGalleryAdminForm();loadGalleryAdmin();}
  return true;
 };
-// Capture navigation taps before other dashboard handlers; this works for touch and mouse.
-document.addEventListener('click',event=>{
- const button=event.target.closest('#dashboard [data-view]');
- if(!button)return;
- const view=button.dataset.view;
- if(window.switchView(view)){
-  event.preventDefault();
-  event.stopPropagation();
-  const panel=$(view==='rosterPanel'?'roundsPanel':view);
-  if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
- }
-},true);
+// Bind each menu button directly. This avoids mobile event-delegation/touch issues.
+function bindAdminNavigation(){
+ const buttons=document.querySelectorAll('#dashboard [data-view]');
+ buttons.forEach(button=>{
+  button.onclick=null;
+  button.addEventListener('click',function(event){
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   const view=this.getAttribute('data-view');
+   const ok=window.switchView(view);
+   if(!ok){
+    const status=$('dataMsg');
+    if(status)status.textContent='ይህን ምናሌ መክፈት አልተቻለም። እባክዎ ገጹን አድስ።';
+    return;
+   }
+   const panel=$(view==='rosterPanel'?'roundsPanel':view);
+   if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+  },{passive:false});
+ });
+}
+bindAdminNavigation();
 
 async function loadRoster(){
   updateSelectedRoundSummary();

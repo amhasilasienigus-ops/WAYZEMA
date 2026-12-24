@@ -767,7 +767,7 @@ async function downloadWordResultsWithPhotos(roundOverride=null){
    ranked.forEach((e,index)=>{const score=Number(e.assessment.total);if(prev===null||score!==prev)rank=index+1;ranks.set(e.students?.id,rank);prev=score;});
    const sorted=rows.slice().sort((a,b)=>{const ar=ranks.get(a.students?.id),br=ranks.get(b.students?.id);if(ar&&br&&ar!==br)return ar-br;if(ar&&!br)return -1;if(!ar&&br)return 1;return String(a.students?.student_number||'').localeCompare(String(b.students?.student_number||''),'en',{numeric:true});});
    const heads=['ተ.ቁ','ፎቶ','ሙሉ ስም','ክርስትና ስም','የተማሪ ቁጥር','ጾታ','ስልክ',...rubric.map(x=>String(x.name||'መመዘኛ')+' ('+(Number(x.weight)||0)+'%)'),'ልዩ አሳይመንት ቦነስ','ጠቅላላ /100','ደረጃ'];
-   const colCount=heads.length,tableWidth=15838,photoWidth=1050,serialWidth=500,otherWidth=Math.floor((tableWidth-photoWidth-serialWidth)/(colCount-2));
+   const colCount=heads.length,tableWidth=22811,photoWidth=1350,serialWidth=600,otherWidth=Math.floor((tableWidth-photoWidth-serialWidth)/(colCount-2));
    const widths=heads.map((_,i)=>i===0?serialWidth:i===1?photoWidth:otherWidth);
    widths[widths.length-1]+=tableWidth-widths.reduce((a,b)=>a+b,0);
    const tableRows=[new TableRow({tableHeader:true,cantSplit:true,children:heads.map((h,i)=>textCell(h,{header:true,width:widths[i]}))})];
@@ -801,7 +801,7 @@ async function downloadWordResultsWithPhotos(roundOverride=null){
    children.push(new Paragraph({spacing:{before:90},children:[new TextRun({text:'ማስታወሻ፦ የሌለ ፎቶ ወይም ያልተመዘገበ ውጤት በሰንጠረዡ ላይ — ይታያል።',fontFace:'Noto Sans Ethiopic',size:12,color:'666666'})]}));
   }
   children.push(new Paragraph({alignment:AlignmentType.RIGHT,spacing:{before:120},children:[new TextRun({text:'የተዘጋጀበት ቀን፦ '+ethiopianDate(new Date().toISOString()),fontFace:'Noto Sans Ethiopic',size:13})]}));
-  const doc=new Document({sections:[{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE,width:16838,height:11906},margin:{top:420,bottom:420,left:500,right:500}}},children}]});
+  const doc=new Document({sections:[{properties:{page:{size:{orientation:PageOrientation.LANDSCAPE,width:23811,height:16838},margin:{top:420,bottom:420,left:500,right:500}}},children}]});
   const blob=await Packer.toBlob(doc);
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
   a.download=chosen==='all'?'WAIZEMA_All_Rounds_Photo_Grade_Table.docx':'WAIZEMA_Round_Photo_Grade_Table.docx';

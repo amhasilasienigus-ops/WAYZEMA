@@ -140,6 +140,7 @@ function dateLabel(value){if(!value)return '—';const d=new Date(value+'T00:00:
 function make(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function renderPortal(data){
  const s=data.student||{},records=Array.isArray(data.records)?data.records:[],announcements=Array.isArray(data.announcements)?data.announcements:[],requests=Array.isArray(data.profile_requests)?data.profile_requests:[];
+ const certificateRequests=Array.isArray(data.certificate_requests)?data.certificate_requests:[];
  $('studentName').textContent=s.full_name||'ተማሪ';
  $('studentInfo').textContent=[s.student_number?'ቁጥር፡ '+s.student_number:'',s.christian_name?'ክርስትና ስም፡ '+s.christian_name:'',s.service?'ዘርፍ፡ '+s.service:'',s.phone?'ስልክ፡ '+s.phone:''].filter(Boolean).join('  ·  ');
  const avatar=$('avatar');avatar.textContent=(s.full_name||'ዋ').trim().slice(0,1);if(s.photo_url){const photo=document.createElement('img');photo.alt=(s.full_name||'የተማሪ')+' ፎቶ';photo.loading='lazy';photo.onerror=()=>photo.remove();avatar.appendChild(photo);if(s.photo_url.startsWith('http://')||s.photo_url.startsWith('https://')){photo.src=s.photo_url;}else{const token=sessionStorage.getItem('waizema_student_token');const form=new FormData();form.append('action','sign');form.append('token',token||'');fetch('https://vugnqnfixbyuzzypvzfj.supabase.co/functions/v1/student-photo-upload',{method:'POST',body:form}).then(r=>r.json()).then(result=>{if(result?.ok&&result.signed_url)photo.src=result.signed_url;else photo.remove();}).catch(()=>photo.remove());}}
@@ -171,18 +172,27 @@ function renderPortal(data){
   }
   if(r.enrollment_status==='ተመርቋል'&&r.total!==null&&r.total!==undefined){
    const certificateActions=make('div','actions');
-   const certificateButton=make('button','secondary','የሠርቲፊኬት አሳይ');
-   certificateButton.type='button';
-   certificateButton.addEventListener('click',()=>showCertificate(s,r,card));
-   const permissionButton=make('button','secondary','ለማውረድ ፈቃድ ጠይቅ');
-   permissionButton.type='button';
-   const requestPanel=make('div','remarks');
-   requestPanel.hidden=true;
-   requestPanel.innerHTML='<strong>የሠርቲፊኬት ማውረድ በአስተዳዳሪ ፈቃድ ብቻ ይፈቀዳል።</strong><p>ለማውረድ ባለ10 አሃዝ የፈቃድ ኮድ ከአድሚን ይጠይቁ።</p><p><a href="tel:0918486017">0918486017</a> · <a href="https://t.me/Autezrama21" target="_blank" rel="noopener">@Autezrama21</a></p>';
-   permissionButton.addEventListener('click',()=>{requestPanel.hidden=!requestPanel.hidden;});
-   certificateActions.append(certificateButton,permissionButton);
+   const certificate=certificateRequests.find(q=>q.round_id===r.round_id);
+   if(certificate?.status==='issued'){
+    const certificateButton=make('button','secondary','የተፈቀደውን ሠርቲፊኬት አሳይ / PDF');
+    certificateButton.type='button';
+    certificateButton.addEventListener('click',()=>showCertificate(s,r,card,certificate));
+    certificateActions.appendChild(certificateButton);
+    card.appendChild(make('p','note','ሠርቲፊኬት ቁጥር፡ '+(certificate.certificate_code||'—')+' · ተፈቅዷል'));
+   }else{
+    const requestButton=make('button','secondary',certificate?.status==='pending'?'ጥያቄው ተልኳል · በመጠባበቅ ላይ':'ሠርቲፊኬት ጠይቅ');
+    requestButton.type='button';requestButton.disabled=certificate?.status==='pending';
+    requestButton.addEventListener('click',async()=>{
+     const token=sessionStorage.getItem('waizema_student_token');requestButton.disabled=true;
+     try{const {data,error}=await db.rpc('waizema_student_request_certificate',{p_token:token,p_round_id:r.round_id});
+      if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ጥያቄው አልተላከም።');
+      setMsg('profileChangeMsg',data.message||'የሠርቲፊኬት ጥያቄዎ ተልኳል።','success');await loadWithToken(token);
+     }catch(err){requestButton.disabled=false;setMsg('profileChangeMsg',err.message||'ጥያቄው አልተላከም።','error');}
+    });
+    certificateActions.appendChild(requestButton);
+    card.appendChild(make('p','note',certificate?.status==='pending'?'ጥያቄዎ ወደ አስተዳዳሪው ደርሷል። ሲፈቀድ ሠርቲፊኬቱን እዚህ ያያሉ።':'ተመርቀዋል። ሠርቲፊኬት ለማግኘት ጥያቄ ያቅርቡ።'));
+   }
    card.appendChild(certificateActions);
-   card.appendChild(requestPanel);
   }
   if(Array.isArray(r.rubric)&&r.rubric.length){
    const wrap=make('div','table-wrap'),table=make('table',''),thead=make('thead',''),hr=make('tr','');
@@ -231,7 +241,7 @@ function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 function printHtml(title,html){const p=$('printArea');p.innerHTML=html;document.title=title;window.print();p.innerHTML='';}
 function printResultsReport(){const data=window.waizemaStudentData||{},s=data.student||{},records=data.records||[];let html='<h1>የዋይዜማ የተማሪ ውጤት ሪፖርት</h1><p>ሙሉ ስም፡ '+safeText(s.full_name)+' · ተማሪ ቁጥር፡ '+safeText(s.student_number)+'</p>';records.forEach(r=>{html+='<h2>'+safeText(r.course_name)+' · '+safeText(r.round_name)+'</h2><p>የተማሪ ሁኔታ፡ '+safeText(r.enrollment_status)+' · ጠቅላላ ውጤት፡ '+(r.total==null?'—':Number(r.total).toFixed(2)+' / 100')+'</p><table><thead><tr><th>መመዘኛ</th><th>ክብደት</th><th>ውጤት</th></tr></thead><tbody>';(r.rubric||[]).forEach(it=>{const v=r.scores?.[it.name];html+='<tr><td>'+safeText(it.name)+'</td><td>'+safeText(it.weight)+'%</td><td>'+(v==null?'—':safeText(v))+'</td></tr>';});if(r.scores?.['ቦነስ']!=null)html+='<tr><td>ቦነስ</td><td>—</td><td>'+safeText(r.scores['ቦነስ'])+'</td></tr>';html+='</tbody></table>';if(r.remarks)html+='<p>የአስተማሪ አስተያየት፡ '+safeText(r.remarks)+'</p>';});printHtml('የውጤት ሪፖርት',html);}
 async function resolveCertificatePhoto(s){if(!s?.photo_url)return '';if(/^https?:\/\//i.test(s.photo_url))return s.photo_url;const token=sessionStorage.getItem('waizema_student_token');if(!token)return '';try{const form=new FormData();form.append('action','sign');form.append('token',token);const res=await fetch('https://vugnqnfixbyuzzypvzfj.supabase.co/functions/v1/student-photo-upload',{method:'POST',body:form});const out=await res.json();return out?.ok?out.signed_url||'':'';}catch{return '';}}
-async function showCertificate(s,r,card){if(r.enrollment_status!=='ተመርቋል')return;const photoUrl=await resolveCertificatePhoto(s);const host=make('div','certificate-preview');host.setAttribute('role','dialog');host.setAttribute('aria-label','የምረቃ ሠርቲፊኬት');const paper=make('div','certificate-paper');const img=make('img','certificate-base');img.src='/waizema-certificate-master.png';img.alt='የዋይዜማ የበገና ምረቃ ሠርቲፊኬት';paper.appendChild(img);if(photoUrl){const photo=make('img','certificate-student-photo');photo.src=photoUrl;photo.alt='የሠልጣኙ ፎቶ';paper.appendChild(photo);}const name=make('div','certificate-student-name',s.full_name||'');paper.appendChild(name);const date=make('div','certificate-graduation-date',dateLabel(r.ends_on));paper.appendChild(date);host.appendChild(paper);const actions=make('div','actions no-print');const close=make('button','secondary','ዝጋ');close.type='button';close.addEventListener('click',()=>host.remove());actions.appendChild(close);host.appendChild(actions);card.appendChild(host);host.scrollIntoView({behavior:'smooth',block:'center'});}
+async function showCertificate(s,r,card,certificate){if(r.enrollment_status!=='ተመርቋል'||certificate?.status!=='issued')return;const photoUrl=await resolveCertificatePhoto(s);const host=make('div','certificate-preview');host.setAttribute('role','dialog');host.setAttribute('aria-label','የምረቃ ሠርቲፊኬት');const paper=make('div','certificate-paper');const img=make('img','certificate-base');img.src='/waizema-certificate-master.png';img.alt='የዋይዜማ የበገና ምረቃ ሠርቲፊኬት';paper.appendChild(img);if(photoUrl){const photo=make('img','certificate-student-photo');photo.src=photoUrl;photo.alt='የሠልጣኙ ፎቶ';paper.appendChild(photo);}paper.appendChild(make('div','certificate-student-name',s.full_name||''));paper.appendChild(make('div','certificate-graduation-date',dateLabel(r.ends_on)));host.appendChild(paper);const actions=make('div','actions no-print');const print=make('button','secondary','አትም / PDF አውርድ');print.type='button';print.addEventListener('click',()=>{const area=document.getElementById('printArea');if(!area)return;area.innerHTML='';area.appendChild(paper.cloneNode(true));window.print();area.innerHTML='';});const close=make('button','secondary','ዝጋ');close.type='button';close.addEventListener('click',()=>host.remove());actions.append(print,close);host.appendChild(actions);card.appendChild(host);host.scrollIntoView({behavior:'smooth',block:'center'});}
 $('downloadResultsBtn').addEventListener('click',printResultsReport);
 $('studentPhotoInput').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;const token=sessionStorage.getItem('waizema_student_token'),studentId=window.waizemaStudentData?.student?.id;if(!token||!studentId){setMsg('profileChangeMsg','እንደገና ይግቡ።','error');return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setMsg('profileChangeMsg','JPG፣ PNG ወይም WEBP ፎቶ ብቻ ይፈቀዳል።','error');e.target.value='';return;}if(file.size>5*1024*1024){setMsg('profileChangeMsg','ፎቶው ከ5MB በላይ ነው።','error');e.target.value='';return;}const input=e.target;const label=document.querySelector('label[for="studentPhotoInput"]');label.style.opacity='.5';label.style.pointerEvents='none';setMsg('profileChangeMsg','ፎቶዎን በመጫን ላይ...');try{const form=new FormData();form.append('token',token);form.append('file',file);const uploadResponse=await fetch('https://vugnqnfixbyuzzypvzfj.supabase.co/functions/v1/student-photo-upload',{method:'POST',body:form});const data=await uploadResponse.json();if(!uploadResponse.ok||!data?.ok)throw new Error(data?.message||'ፎቶው አልተቀመጠም።');setMsg('profileChangeMsg',data.message,'success');await loadWithToken(token);}catch(err){setMsg('profileChangeMsg','ፎቶውን ማስቀመጥ አልተቻለም፦ '+(err.message||''),'error');}finally{label.style.opacity='1';label.style.pointerEvents='auto';input.value='';}});
 $('profileChangeForm').addEventListener('submit',async e=>{e.preventDefault();const token=sessionStorage.getItem('waizema_student_token'),btn=$('profileChangeBtn');btn.disabled=true;setMsg('profileChangeMsg','ጥያቄውን በመላክ ላይ...');try{const {data,error}=await db.rpc('waizema_student_submit_profile_change',{p_token:token,p_full_name:$('changeFullName').value.trim()||null,p_christian_name:$('changeChristianName').value.trim()||null,p_phone:$('changePhone').value.trim()||null,p_message:$('changeMessage').value.trim()||null});if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ጥያቄው አልተላከም።');$('profileChangeForm').reset();setMsg('profileChangeMsg',data.message,'success');await loadWithToken(token);}catch(err){setMsg('profileChangeMsg',err.message||'ጥያቄው አልተላከም።','error');}finally{btn.disabled=false;}});

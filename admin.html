@@ -975,7 +975,7 @@ $('magicLinkBtn').addEventListener('click',async()=>{
   if(email!==ADMIN_EMAIL){message('loginMsg','የWAIZEMA አድሚን ኢሜይል ብቻ ይፈቀዳል።','error');return;}
   const btn=$('magicLinkBtn');btn.disabled=true;message('loginMsg','የደህንነት የመግቢያ ሊንክ በኢሜይል እየተላከ ነው...');
   try{
-   const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:'https://waizema-center-portal.vercel.app/admin.html',shouldCreateUser:false}});
+   const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:'https://wayziema.vercel.app/admin.html',shouldCreateUser:false}});
    if(error)throw error;
    message('loginMsg','የመግቢያ ሊንኩ ከተላከ በኋላ ኢሜይልዎን ይክፈቱና ሊንኩን ይጫኑ። ከገቡ በኋላ ክፍለ-ጊዜዎ በዚህ መሣሪያ ይጠበቃል።','success');
   }catch(err){message('loginMsg',err.message||'የመግቢያ ሊንኩን መላክ አልተቻለም።','error');}
@@ -985,7 +985,7 @@ $('resetBtn').addEventListener('click',async()=>{
  const email=$('email').value.trim();
  if(!email){message('loginMsg','ኢሜይል ያስገቡ።','error');return;}
  $('resetBtn').disabled=true;
- const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://waizema-center-portal.vercel.app/admin.html'});
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://wayziema.vercel.app/admin.html'});
  message('loginMsg',error?error.message:'የይለፍ ቃል መቀየሪያ ሊንክ ወደ ኢሜይልዎ ተልኳል።',error?'error':'success');
  $('resetBtn').disabled=false;
 });

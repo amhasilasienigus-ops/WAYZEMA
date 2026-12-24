@@ -118,6 +118,10 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
 <div class="table-wrap"><table><thead><tr><th>ቀን</th><th>ርዕስ</th><th>ፎቶ</th><th>ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="announcementsAdminBody"></tbody></table></div></div>
 <div id="profileRequestsPanel" class="view-panel panel hidden"><div class="top"><div><h2>የተማሪ መረጃ ማስተካከያ ጥያቄዎች</h2><p class="muted">የተማሪው የቀረበ ጥያቄ ከተረጋገጠ ብቻ ይፍቀዱ።</p></div><button id="refreshProfileRequestsBtn" type="button">አድስ</button></div><p id="profileRequestsMsg" class="muted" role="status"></p><div class="table-wrap"><table><thead><tr><th>ቀን</th><th>ተማሪ</th><th>የተጠየቀ ሙሉ ስም</th><th>ክርስትና ስም</th><th>ስልክ</th><th>ማብራሪያ</th><th>ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="profileRequestsBody"></tbody></table></div></div>
 <div id="studentsPanel" class="view-panel panel hidden">
+<h2>የሠልጣኞች ሙሉ ዝርዝር</h2>
+<div class="filter-row"><div><label for="allStudentsSearch">ስም / ቁጥር / ስልክ ፈልግ</label><input id="allStudentsSearch" placeholder="ሠልጣኝ ፈልግ..."></div><div class="muted">ጠቅላላ፦ <strong id="allStudentsCount">—</strong></div></div>
+<div class="table-wrap"><table><thead><tr><th>ተ.ቁ</th><th>የተማሪ ቁጥር</th><th>ሙሉ ስም</th><th>ክርስትና ስም</th><th>ጾታ</th><th>ስልክ</th><th>ዘርፍ</th><th>ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="allStudentsBody"><tr><td colspan="9">መረጃ በመጫን ላይ...</td></tr></tbody></table></div>
+<hr style="margin:24px 0;border:0;border-top:1px solid #dfd2ad">
 <h2>አዲስ ተማሪ መመዝገቢያ</h2>
 <form id="studentForm" class="student-form">
 <div><label for="studentNumber">የተማሪ ቁጥር (ካለ)</label><input id="studentNumber" maxlength="40"></div>
@@ -403,6 +407,19 @@ function fillCourseSelect(selectId){
  cachedCourses.forEach(course=>{const o=document.createElement('option');o.value=course.name;o.textContent=course.name;el.appendChild(o);});
  if(keep)el.value=keep;
 }
+function renderAllStudents(){
+ const body=$('allStudentsBody');if(!body)return;
+ const q=String($('allStudentsSearch')?.value||'').trim().toLowerCase();
+ const rows=cachedStudents.filter(st=>[st.student_number,st.full_name,st.christian_name,st.phone,st.service].some(v=>String(v||'').toLowerCase().includes(q)));
+ $('allStudentsCount').textContent=cachedStudents.length+' / 206';body.innerHTML='';
+ if(!rows.length){body.innerHTML='<tr><td colspan="9">የሚፈለገው ሠልጣኝ አልተገኘም።</td></tr>';return;}
+ rows.forEach((st,index)=>{
+  const tr=document.createElement('tr');
+  [index+1,st.student_number||'—',st.full_name||'—',st.christian_name||'—',st.gender||'—',st.phone||'—',st.service||'—',st.active===false?'ያልነቃ':'ንቁ'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+  const action=document.createElement('td'),edit=document.createElement('button');edit.type='button';edit.textContent='አስተካክል';edit.addEventListener('click',()=>openStudentEdit(st));action.appendChild(edit);tr.appendChild(action);body.appendChild(tr);
+ });
+}
+$('allStudentsSearch')?.addEventListener('input',renderAllStudents);
 function fillStudentRoundSelect(selectId,courseName,selectedId=''){
  const el=$(selectId);if(!el)return;el.innerHTML='<option value="">ዙር ይምረጡ</option>';
  cachedRounds.filter(r=>!courseName||cachedCourses.some(c=>c.id===r.course_id&&c.name===courseName)).forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=(r.courses?.name||cachedCourses.find(c=>c.id===r.course_id)?.name||'')+' · '+r.name+(r.status==='closed'?' (ዝግ)':'');el.appendChild(o);});
@@ -905,8 +922,11 @@ async function refreshData(){
  setCount('pendingFeedbackCount',feedback.error?null:feedbackRows.filter(x=>!x.admin_reply).length);
  const courseSelect=$('roundCourse'),oldCourse=courseSelect?.value||'';
  if(courseSelect){courseSelect.innerHTML='<option value="">ዘርፍ ይምረጡ</option>';courseRows.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;courseSelect.appendChild(o)});if(oldCourse)courseSelect.value=oldCourse;}
+ const rosterSelect=$('rosterRound'),oldRound=rosterSelect?.value||'';
+ if(rosterSelect){rosterSelect.innerHTML='<option value="">ዙር ይምረጡ</option>';roundRows.forEach(r=>{const c=courseRows.find(x=>x.id===r.course_id);const o=document.createElement('option');o.value=r.id;o.textContent=(c?.name||'')+' · '+formatRoundName(r.name);rosterSelect.appendChild(o);});if(oldRound&&roundRows.some(r=>r.id===oldRound))rosterSelect.value=oldRound;}
  ['studentService','editService'].forEach(id=>{const el=$(id);if(!el)return;const keep=el.value;el.innerHTML='<option value="">ይምረጡ</option>';courseRows.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;el.appendChild(o);});if(keep)el.value=keep;});
  cachedCourses=courseRows;cachedRounds=roundRows;cachedStudents=studentRows;
+ renderAllStudents();
  if($('studentService'))fillStudentRoundSelect('studentRound',$('studentService').value);
  if($('editService'))fillStudentRoundSelect('editRound',$('editService').value);
  const roundsBody=$('roundsBody');if(roundsBody){
@@ -935,7 +955,7 @@ async function refreshData(){
   if(preferred)rosterSelect.value=preferred.id;
  }
  updateSelectedRoundSummary();
- const followups=[['የዙር ሠልጣኞች',()=>loadRoster()],['ውጤቶች',()=>loadResults()],['አስተያየቶች',()=>loadFeedback()],['ማስታወቂያዎች',()=>loadAnnouncementsAdmin()],['የመረጃ ጥያቄዎች',()=>loadProfileRequests()]];
+ const followups=[['የዙር ሠልጣኞች',()=>loadRoster()],['ውጤቶች',()=>loadResults()],['የድረ-ገጽ ምዝገባ',()=>loadAdmissionApplications()],['አስተያየቶች',()=>loadFeedback()],['ማስታወቂያዎች',()=>loadAnnouncementsAdmin()],['የመረጃ ጥያቄዎች',()=>loadProfileRequests()]];
  const followupResults=await Promise.allSettled(followups.map(([,fn])=>fn()));
  const failures=[];
  results.forEach((r,i)=>{if(r.error)failures.push(labels[i]+': '+r.error.message);});

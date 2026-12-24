@@ -147,7 +147,7 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
 <div class="table-wrap rounds-table-wrap" style="overflow-x:auto"><table class="rounds-table" aria-label="የዙሮች ዝርዝር"><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="roundsBody"><tr><td colspan="6">በመጫን ላይ...</td></tr></tbody></table></div>
 </div>
 <div id="rosterPanel" class="panel hidden" style="margin-top:22px">
- <div class="top"><div><h2>የዙር ሠልጣኞች</h2><p id="activeRoundLabel" class="muted"></p></div><div class="actions"><button id="backToRoundsBtn" type="button">ወደ ዙሮች ተመለስ</button><button id="refreshRosterBtn" type="button">መረጃ አድስ</button></div></div>
+ <div class="top"><div><h2>የዙር ሠልጣኞች</h2><p id="activeRoundLabel" class="muted"></p></div><div class="actions"><button id="backToRoundsBtn" type="button">ወደ ዙሮች ተመለስ</button><button id="refreshRosterBtn" type="button">መረጃ አድስ</button><button id="downloadRoundWordBtn" type="button">⬇ የዚህን ዙር Word አውርድ</button></div></div>
  <div class="filter-row">
   <div><label for="rosterRound">ዙር ቀይር</label><select id="rosterRound"><option value="">ዙር ይምረጡ</option></select></div>
   <div><label for="rosterSearch">ስም / ቁጥር / ስልክ ፈልግ</label><input id="rosterSearch" placeholder="ፈልግ..."></div>
@@ -605,54 +605,89 @@ function ethiopianDate(value){
  const date=new Date(value);if(Number.isNaN(date.getTime()))return '—';
  return new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'long',day:'numeric'}).format(date);
 }
-async function downloadWordResults(){
- const btn=$('downloadWordResultsBtn'),msg=$('wordExportMsg');
- btn.disabled=true;msg.textContent='ውጤቶችን በማዘጋጀት ላይ...';
+async function downloadWordResults(roundOverride=null){
+ const btn=roundOverride?$('downloadRoundWordBtn'):$('downloadWordResultsBtn');
+ const msg=roundOverride?$('rosterMsg'):$('wordExportMsg');
+ if(!btn||!msg)return;
+ btn.disabled=true;msg.textContent='ሙሉ የሠልጣኞች መረጃን በማዘጋጀት ላይ...';
  try{
-  const chosen=$('wordExportRound').value;
-  let allRows=[],from=0,batch=500;
+  const chosen=roundOverride||$('wordExportRound').value;
+  const roundIds=chosen==='all'?cachedRounds.map(r=>r.id):[chosen];
+  if(!roundIds.length)throw new Error('ዙሮች አልተገኙም።');
+  let enrollments=[],from=0,batch=500;
   while(true){
-   let query=db.from('assessments').select('id,student_id,round_id,total,status,created_at,students(full_name,student_number),rounds(name,course_id,courses(name))').eq('center_id',CENTER_ID).order('round_id',{ascending:true}).order('total',{ascending:false}).range(from,from+batch-1);
-   if(chosen!=='all')query=query.eq('round_id',chosen);
-   const {data,error}=await query;
+   const {data,error}=await db.from('round_enrollments')
+    .select('id,status,notes,created_at,students(id,student_number,full_name,christian_name,gender,title,phone,service,active,notes),rounds(id,name,course_id,starts_on,ends_on,courses(name))')
+    .eq('center_id',CENTER_ID).in('round_id',roundIds).order('created_at',{ascending:true}).range(from,from+batch-1);
    if(error)throw error;
-   allRows=allRows.concat(data||[]);
+   enrollments=enrollments.concat(data||[]);
    if(!data||data.length<batch)break;
    from+=batch;
   }
-  if(!allRows.length)throw new Error('ለዚህ ምርጫ የተመዘገበ ውጤት የለም።');
+  if(!enrollments.length)throw new Error('በተመረጠው ዙር የተመዘገቡ ሠልጣኞች የሉም።');
+  let assessments=[],afrom=0;
+  while(true){
+   const {data,error}=await db.from('assessments')
+    .select('student_id,round_id,total,status,scores,remarks,created_at')
+    .eq('center_id',CENTER_ID).in('round_id',roundIds).order('round_id',{ascending:true}).range(afrom,afrom+batch-1);
+   if(error)throw error;
+   assessments=assessments.concat(data||[]);
+   if(!data||data.length<batch)break;
+   afrom+=batch;
+  }
+  const assessMap=new Map(assessments.map(a=>[a.round_id+'|'+a.student_id,a]));
   const groups=new Map();
-  allRows.forEach(row=>{
-   if(!groups.has(row.round_id))groups.set(row.round_id,[]);
-   groups.get(row.round_id).push(row);
+  enrollments.forEach(e=>{
+   const rid=e.rounds?.id||roundIds.find(id=>id===e.round_id);
+   if(!groups.has(rid))groups.set(rid,[]);
+   groups.get(rid).push({...e,assessment:assessMap.get(rid+'|'+e.students?.id)||null});
   });
-  let sections='';
   const orderedRounds=[...groups.keys()].sort((a,b)=>{
    const ar=cachedRounds.find(x=>x.id===a),br=cachedRounds.find(x=>x.id===b);
-   return String(ar?.name||'').localeCompare(String(br?.name||''),'am');
+   const ac=cachedCourses.find(x=>x.id===ar?.course_id)?.name||'',bc=cachedCourses.find(x=>x.id===br?.course_id)?.name||'';
+   return ac.localeCompare(bc,'am')||String(ar?.name||'').localeCompare(String(br?.name||''),'am');
   });
-  orderedRounds.forEach(roundId=>{
-   const rows=groups.get(roundId).slice().sort((a,b)=>Number(b.total)-Number(a.total));
-   const round=rows[0]?.rounds,courseName=round?.courses?.name||'—',roundName=round?.name||'—';
-   let prev=null,rank=0;
-   const tableRows=rows.map((row,index)=>{
-    const score=Number(row.total);
-    if(prev===null||score!==prev)rank=index+1;
-    prev=score;
-    return '<tr><td>'+ (index+1) +'</td><td>'+wordEscape(row.students?.full_name)+'</td><td>'+wordEscape(row.students?.student_number||'—')+'</td><td>'+score.toFixed(2)+'</td><td>'+rank+'ኛ</td><td>'+wordEscape(row.status||'—')+'</td><td>'+wordEscape(ethiopianDate(row.created_at))+'</td></tr>';
+  let sections='';
+  orderedRounds.forEach((roundId,roundIndex)=>{
+   const rows=groups.get(roundId);
+   const round=rows[0]?.rounds||cachedRounds.find(x=>x.id===roundId)||{};
+   const courseName=round.courses?.name||cachedCourses.find(c=>c.id===round.course_id)?.name||'—';
+   const roundName=formatRoundName(round.name||'—');
+   const ranked=rows.filter(e=>e.assessment&&Number.isFinite(Number(e.assessment.total))).slice().sort((a,b)=>Number(b.assessment.total)-Number(a.assessment.total));
+   const ranks=new Map();let prev=null,rank=0;
+   ranked.forEach((e,index)=>{const score=Number(e.assessment.total);if(prev===null||score!==prev)rank=index+1;ranks.set(e.students?.id,rank);prev=score;});
+   const sorted=rows.slice().sort((a,b)=>{
+    const ar=ranks.get(a.students?.id),br=ranks.get(b.students?.id);
+    if(ar&&br&&ar!==br)return ar-br;if(ar&&!br)return -1;if(!ar&&br)return 1;
+    return String(a.students?.student_number||'').localeCompare(String(b.students?.student_number||''),'en',{numeric:true});
+   });
+   const cards=sorted.map((e,index)=>{
+    const st=e.students||{},a=e.assessment,details=[
+     ['ሙሉ ስም',st.full_name],['ክርስትና ስም',st.christian_name],['የተማሪ ቁጥር',st.student_number],
+     ['ጾታ',st.gender],['ስልክ',st.phone],['ማዕረግ',st.title],['ሌላ አገልግሎት',st.service],
+     ['አገልግሎት ላይ?',st.active===true?'አዎ':st.active===false?'አይ':'—'],
+     ['የተማሪ ማስታወሻ',st.notes],['የዙር ሁኔታ',e.status],['የዙር ማስታወሻ',e.notes],
+     ['ጠቅላላ ውጤት /100',a&&Number.isFinite(Number(a.total))?Number(a.total).toFixed(2):'ውጤት የለም'],
+     ['ደረጃ (Rank)',a&&ranks.has(st.id)?ranks.get(st.id)+'ኛ':'—'],['የውጤት ሁኔታ',a?.status],
+     ['የመምህር ማስታወሻ',a?.remarks],['የውጤት ቀን',ethiopianDate(a?.created_at)]
+    ];
+    const detailRows=details.map(([k,v])=>'<tr><th>'+wordEscape(k)+'</th><td>'+wordEscape(v)+'</td></tr>').join('');
+    const scoreRows=a?.scores&&typeof a.scores==='object'?Object.entries(a.scores).map(([k,v])=>'<tr><td>'+wordEscape(k)+'</td><td>'+wordEscape(v)+'</td></tr>').join(''):'<tr><td colspan="2">የውጤት ዝርዝር አልተመዘገበም።</td></tr>';
+    return '<div class="student-card"><h3>'+(index+1)+'. '+wordEscape(st.full_name||'ስም የለም')+'</h3><table class="details"><tbody>'+detailRows+'</tbody></table><h4>የውጤት ክፍፍል</h4><table><thead><tr><th>መመዘኛ</th><th>ነጥብ</th></tr></thead><tbody>'+scoreRows+'</tbody></table></div>';
    }).join('');
-   sections+='<h2>'+wordEscape(courseName)+' — '+wordEscape(roundName)+'</h2><table><thead><tr><th>ተ.ቁ</th><th>የሠልጣኝ ሙሉ ስም</th><th>የተማሪ ቁጥር</th><th>ውጤት /100</th><th>ደረጃ (Rank)</th><th>ሁኔታ</th><th>ቀን</th></tr></thead><tbody>'+tableRows+'</tbody></table><p>የውጤት ብዛት፦ '+rows.length+'</p>';
+   sections+='<section class="round-section '+(roundIndex?'page-break':'')+'"><h2>'+wordEscape(courseName)+' — '+wordEscape(roundName)+'</h2><p class="round-meta">የሥልጠና መጀመሪያ፦ '+wordEscape(ethiopianDate(round.starts_on))+'　|　የመጨረሻ ቀን፦ '+wordEscape(ethiopianDate(round.ends_on))+'　|　የሠልጣኞች ብዛት፦ '+rows.length+'</p>'+cards+'</section>';
   });
-  const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>የዋይዜማ ውጤት ሪፖርት</title><style>body{font-family:Arial,"Noto Sans Ethiopic",sans-serif;color:#222}h1,h2{text-align:center;color:#123b5b}h2{margin-top:28px}p{text-align:right}table{border-collapse:collapse;width:100%;margin:12px 0 22px}th,td{border:1px solid #777;padding:7px;text-align:center}th{background:#e9dfc5}td:nth-child(2){text-align:left}.meta{text-align:center;margin-bottom:24px}</style></head><body><h1>ዋይዜማ</h1><p class="meta">የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል<br>የሠልጣኞች የውጤት ሪፖርት</p>'+sections+'<p>የተዘጋጀበት ቀን፦ '+wordEscape(ethiopianDate(new Date().toISOString()))+'</p></body></html>';
+  const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>የዋይዜማ የሠልጣኞች መረጃ</title><style>@page{size:A4;margin:16mm}body{font-family:Arial,"Noto Sans Ethiopic",sans-serif;color:#242424;font-size:10.5pt}h1,h2{text-align:center;color:#123b5b}h2{margin:20px 0 6px;border-bottom:2px solid #c6a33b;padding-bottom:8px}.meta{text-align:center;line-height:1.8}.round-meta{text-align:center;background:#f5eedc;padding:8px}.student-card{margin:18px 0 24px;page-break-inside:avoid;border:1px solid #c9b98e;padding:10px}.student-card h3{color:#123b5b;margin:0 0 8px}.student-card h4{margin:10px 0 5px;color:#123b5b}table{border-collapse:collapse;width:100%;margin:6px 0 12px}th,td{border:1px solid #b8ad91;padding:5px 7px;vertical-align:top}th{background:#eee5d0;text-align:left;width:28%}.details td{width:72%}.page-break{page-break-before:always}.footer{text-align:right;margin-top:25px;font-size:9pt}</style></head><body><h1>ዋይዜማ</h1><p class="meta">የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል<br><b>የዙር ሠልጣኞች ሙሉ መረጃ</b></p>'+sections+'<p class="footer">የተዘጋጀበት ቀን፦ '+wordEscape(ethiopianDate(new Date().toISOString()))+'</p></body></html>';
   const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
-  const filename=chosen==='all'?'WAIZEMA_All_Rounds_Results.doc':'WAIZEMA_Round_Results.doc';
-  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  msg.textContent='የWord ሪፖርቱ ተዘጋጅቷል። ('+allRows.length+' ውጤቶች)';
- }catch(err){msg.textContent=err.message||'ሪፖርቱን ማዘጋጀት አልተቻለም።';}
+  a.href=url;a.download=chosen==='all'?'WAIZEMA_All_Rounds_Trainee_Details.doc':'WAIZEMA_Round_Trainee_Details.doc';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  msg.textContent='የWord ሰነዱ ተዘጋጅቷል። ('+enrollments.length+' የዙር ምዝገባዎች)';
+ }catch(err){msg.textContent=err.message||'የWord ሰነዱን ማዘጋጀት አልተቻለም።';}
  finally{btn.disabled=false;}
 }
-$('downloadWordResultsBtn')?.addEventListener('click',downloadWordResults);
+$('downloadWordResultsBtn')?.addEventListener('click',()=>downloadWordResults());
+$('downloadRoundWordBtn')?.addEventListener('click',()=>downloadWordResults($('rosterRound').value));
 async function loadResults(){
  const body=$('resultsBody');if(!body)return;body.innerHTML='<tr><td colspan="8">በመጫን ላይ...</td></tr>';
  const {data,error}=await db.from('assessments').select('id,student_id,round_id,total,status,created_at,students(full_name,student_number),rounds(name,courses(name))').eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(500);

@@ -235,6 +235,14 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
 </div>
 <div id="resultsPanel" class="view-panel panel hidden">
 <div class="top"><h2>የሠልጣኞች ውጤት ሠንጠረዥ</h2><button id="refreshResultsBtn" type="button">አድስ</button></div>
+<div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0">
+ <label for="wordExportRound">የሪፖርት ዙር</label>
+ <select id="wordExportRound" style="min-width:220px;padding:10px;border:1px solid #c9b98e;border-radius:8px;font:inherit">
+  <option value="all">ሁሉንም ዙሮች በአንድ</option>
+ </select>
+ <button id="downloadWordResultsBtn" type="button">⬇ Word አውርድ</button>
+ <span id="wordExportMsg" class="muted" role="status"></span>
+</div>
 <div class="table-wrap"><table><thead><tr><th>ተ.ቁ</th><th>ሠልጣኝ</th><th>የሥልጠና ዘርፍ</th><th>ዙር</th><th>ጠቅላላ /100</th><th>ሁኔታ</th><th>ቀን</th><th>እርምጃ</th></tr></thead><tbody id="resultsBody"><tr><td colspan="7">በመጫን ላይ...</td></tr></tbody></table></div>
 <p id="resultsMsg" class="muted"></p>
 </div>
@@ -577,6 +585,74 @@ async function loadExistingAssessment(){
  $('gradeStatus').value=data?.status||'ተመዝግቧል';$('gradeRemarks').value=data?.remarks||'';
  $('gradeMsg').textContent=data?'የቀድሞ ውጤት ተጭኗል፤ ማሻሻል ይችላሉ。':'አዲስ ውጤት እየተመዘገበ ነው።';
 }
+function fillWordExportRounds(){
+ const select=$('wordExportRound');if(!select)return;
+ const current=select.value||'all';
+ select.innerHTML='<option value="all">ሁሉንም ዙሮች በአንድ</option>';
+ cachedRounds.forEach(round=>{
+  const course=cachedCourses.find(c=>c.id===round.course_id);
+  const option=document.createElement('option');option.value=round.id;
+  option.textContent=(course?.name?course.name+' · ':'')+formatRoundName(round.name);
+  select.appendChild(option);
+ });
+ select.value=[...select.options].some(o=>o.value===current)?current:'all';
+}
+function wordEscape(value){
+ return String(value??'—').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+}
+function ethiopianDate(value){
+ if(!value)return '—';
+ const date=new Date(value);if(Number.isNaN(date.getTime()))return '—';
+ return new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'long',day:'numeric'}).format(date);
+}
+async function downloadWordResults(){
+ const btn=$('downloadWordResultsBtn'),msg=$('wordExportMsg');
+ btn.disabled=true;msg.textContent='ውጤቶችን በማዘጋጀት ላይ...';
+ try{
+  const chosen=$('wordExportRound').value;
+  let allRows=[],from=0,batch=500;
+  while(true){
+   let query=db.from('assessments').select('id,student_id,round_id,total,status,created_at,students(full_name,student_number),rounds(name,course_id,courses(name))').eq('center_id',CENTER_ID).order('round_id',{ascending:true}).order('total',{ascending:false}).range(from,from+batch-1);
+   if(chosen!=='all')query=query.eq('round_id',chosen);
+   const {data,error}=await query;
+   if(error)throw error;
+   allRows=allRows.concat(data||[]);
+   if(!data||data.length<batch)break;
+   from+=batch;
+  }
+  if(!allRows.length)throw new Error('ለዚህ ምርጫ የተመዘገበ ውጤት የለም።');
+  const groups=new Map();
+  allRows.forEach(row=>{
+   if(!groups.has(row.round_id))groups.set(row.round_id,[]);
+   groups.get(row.round_id).push(row);
+  });
+  let sections='';
+  const orderedRounds=[...groups.keys()].sort((a,b)=>{
+   const ar=cachedRounds.find(x=>x.id===a),br=cachedRounds.find(x=>x.id===b);
+   return String(ar?.name||'').localeCompare(String(br?.name||''),'am');
+  });
+  orderedRounds.forEach(roundId=>{
+   const rows=groups.get(roundId).slice().sort((a,b)=>Number(b.total)-Number(a.total));
+   const round=rows[0]?.rounds,courseName=round?.courses?.name||'—',roundName=round?.name||'—';
+   let prev=null,rank=0;
+   const tableRows=rows.map((row,index)=>{
+    const score=Number(row.total);
+    if(prev===null||score!==prev)rank=index+1;
+    prev=score;
+    return '<tr><td>'+ (index+1) +'</td><td>'+wordEscape(row.students?.full_name)+'</td><td>'+wordEscape(row.students?.student_number||'—')+'</td><td>'+score.toFixed(2)+'</td><td>'+rank+'ኛ</td><td>'+wordEscape(row.status||'—')+'</td><td>'+wordEscape(ethiopianDate(row.created_at))+'</td></tr>';
+   }).join('');
+   sections+='<h2>'+wordEscape(courseName)+' — '+wordEscape(roundName)+'</h2><table><thead><tr><th>ተ.ቁ</th><th>የሠልጣኝ ሙሉ ስም</th><th>የተማሪ ቁጥር</th><th>ውጤት /100</th><th>ደረጃ (Rank)</th><th>ሁኔታ</th><th>ቀን</th></tr></thead><tbody>'+tableRows+'</tbody></table><p>የውጤት ብዛት፦ '+rows.length+'</p>';
+  });
+  const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>የዋይዜማ ውጤት ሪፖርት</title><style>body{font-family:Arial,"Noto Sans Ethiopic",sans-serif;color:#222}h1,h2{text-align:center;color:#123b5b}h2{margin-top:28px}p{text-align:right}table{border-collapse:collapse;width:100%;margin:12px 0 22px}th,td{border:1px solid #777;padding:7px;text-align:center}th{background:#e9dfc5}td:nth-child(2){text-align:left}.meta{text-align:center;margin-bottom:24px}</style></head><body><h1>ዋይዜማ</h1><p class="meta">የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል<br>የሠልጣኞች የውጤት ሪፖርት</p>'+sections+'<p>የተዘጋጀበት ቀን፦ '+wordEscape(ethiopianDate(new Date().toISOString()))+'</p></body></html>';
+  const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  const filename=chosen==='all'?'WAIZEMA_All_Rounds_Results.doc':'WAIZEMA_Round_Results.doc';
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  msg.textContent='የWord ሪፖርቱ ተዘጋጅቷል። ('+allRows.length+' ውጤቶች)';
+ }catch(err){msg.textContent=err.message||'ሪፖርቱን ማዘጋጀት አልተቻለም።';}
+ finally{btn.disabled=false;}
+}
+$('downloadWordResultsBtn')?.addEventListener('click',downloadWordResults);
 async function loadResults(){
  const body=$('resultsBody');if(!body)return;body.innerHTML='<tr><td colspan="8">በመጫን ላይ...</td></tr>';
  const {data,error}=await db.from('assessments').select('id,student_id,round_id,total,status,created_at,students(full_name,student_number),rounds(name,courses(name))').eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(500);
@@ -771,7 +847,7 @@ async function refreshData(){
   toggle.addEventListener('click',()=>{const opening=children.length>0&&children[0].classList.contains('hidden');children.forEach(row=>row.classList.toggle('hidden',!opening));toggle.textContent=(opening?'▼ ':'＋ ')+course.name+' ('+groupRounds.length+' ዙሮች)';});
   groupCell.appendChild(toggle);groupRow.appendChild(groupCell);$('roundsBody').appendChild(groupRow);children.forEach(row=>$('roundsBody').appendChild(row));
  });
- cachedCourses=courseList.data||[]; cachedRounds=roundList.data||[]; cachedStudents=s.data||[];
+ cachedCourses=courseList.data||[]; cachedRounds=roundList.data||[]; cachedStudents=s.data||[]; fillWordExportRounds();
  renderCourseRubrics(); populateGradeSelectors(); updateSelectedRoundSummary(); await loadRoster(); await loadResults(); await loadFeedback(); await loadAnnouncementsAdmin(); await loadProfileRequests();
  message('dataMsg','የተማሪዎች ዝርዝር ተጭኗል።','success');
 }

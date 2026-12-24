@@ -411,7 +411,7 @@ function renderAllStudents(){
  const body=$('allStudentsBody');if(!body)return;
  const q=String($('allStudentsSearch')?.value||'').trim().toLowerCase();
  const rows=cachedStudents.filter(st=>[st.student_number,st.full_name,st.christian_name,st.phone,st.service].some(v=>String(v||'').toLowerCase().includes(q)));
- $('allStudentsCount').textContent=cachedStudents.length+' / 206';body.innerHTML='';
+ $('allStudentsCount').textContent=String(cachedStudents.length)+' ሠልጣኞች';body.innerHTML='';
  if(!rows.length){body.innerHTML='<tr><td colspan="9">የሚፈለገው ሠልጣኝ አልተገኘም።</td></tr>';return;}
  rows.forEach((st,index)=>{
   const tr=document.createElement('tr');
@@ -900,7 +900,7 @@ async function refreshData(){
  const statusEl=$('dataMsg');
  message('dataMsg','የማዕከሉን መረጃ ከዳታቤዝ በማምጣት ላይ...');
  const jobs=[
-  db.from('students').select('id,student_number,full_name,phone,service,active,created_at').eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(1000),
+  db.from('students').select('id,student_number,full_name,christian_name,gender,title,phone,service,active,notes,photo_url,created_at').eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(1000),
   db.from('rounds').select('id,name,starts_on,ends_on,status,course_id,created_at').eq('center_id',CENTER_ID).order('created_at',{ascending:false}),
   db.from('courses').select('id,name,rubric,active').eq('center_id',CENTER_ID).order('name'),
   db.from('round_enrollments').select('id,status,round_id,student_id').eq('center_id',CENTER_ID).limit(2000),

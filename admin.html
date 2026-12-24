@@ -273,31 +273,37 @@ function gregorianToEthiopian(iso){if(!iso)return null;const [y,m,d]=iso.split('
 function ethiopianToGregorian(y,m,d){if(!y||!m||!d||m<1||m>13||d<1||d>(m===13?(y%4===3?6:5):30))return null;const jd=1724221+365*(y-1)+Math.floor(y/4)+30*(m-1)+d-1;let lo=1,hi=9999;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(gregorianJdn(mid,1,1)<=jd)lo=mid;else hi=mid-1;}let gy=lo,gm=1;while(gm<12&&gregorianJdn(gy,gm+1,1)<=jd)gm++;const gd=jd-gregorianJdn(gy,gm,1)+1;return String(gy).padStart(4,'0')+'-'+String(gm).padStart(2,'0')+'-'+String(gd).padStart(2,'0');}
 function initEthDate(prefix){const y=$(prefix+'EthYear'),m=$(prefix+'EthMonth'),d=$(prefix+'EthDay'),greg=$(prefix);const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=k=>parts.find(x=>x.type===k)?.value;const todayISO=[part('year'),part('month'),part('day')].join('-');const now=gregorianToEthiopian(todayISO)||gregorianToEthiopian(new Date().toISOString().slice(0,10));for(let v=now.year-10;v<=now.year+15;v++){const o=document.createElement('option');o.value=v;o.textContent=v+' ዓ.ም';y.appendChild(o);}ETH_MONTHS.forEach((name,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=name;m.appendChild(o);});function days(preferred){const max=Number(m.value)===13?(Number(y.value)%4===3?6:5):30;d.innerHTML='';for(let v=1;v<=max;v++){const o=document.createElement('option');o.value=v;o.textContent=v+' ቀን';d.appendChild(o);}d.value=String(Math.min(Number(preferred)||1,max));}function setEth(e){if(!e)return;y.value=String(e.year);m.value=String(e.month);days(e.day);}function sync(){if(!y.value||!m.value||!d.value)return;const iso=ethiopianToGregorian(Number(y.value),Number(m.value),Number(d.value));if(iso){greg.value=iso;greg.dispatchEvent(new Event('input',{bubbles:true}));}}function onYear(){const previous=Number(d.value)||1;days(previous);sync();}function onMonth(){const previous=Number(d.value)||1;days(previous);sync();}y.addEventListener('change',onYear);m.addEventListener('change',onMonth);d.addEventListener('change',sync);y.addEventListener('input',onYear);m.addEventListener('input',onMonth);d.addEventListener('input',sync);greg.addEventListener('change',()=>setEth(gregorianToEthiopian(greg.value)));setEth(now);greg.value='';}
 function formatDualDate(iso){if(!iso)return '—';const e=gregorianToEthiopian(iso);return e?iso+' / '+e.day+' '+ETH_MONTHS[e.month-1]+' '+e.year+' ዓ.ም':iso;}
-initEthDate('roundStart');initEthDate('roundEnd');
+// Keep navigation available even if an optional date widget fails on a mobile browser.
+try{initEthDate('roundStart');}catch(error){console.warn('roundStart Ethiopian date widget:',error);}
+try{initEthDate('roundEnd');}catch(error){console.warn('roundEnd Ethiopian date widget:',error);}
 window.switchView=function(id){
  const showRoster=id==='rosterPanel';
- if(showRoster)id='roundsPanel';
- const target=$(id);
- if(!target||!target.classList.contains('view-panel'))return false;
- document.querySelectorAll('#dashboard .view-panel').forEach(el=>el.classList.toggle('hidden',el.id!==id));
- if(id==='roundsPanel'){
-  $('roundsListView').classList.toggle('hidden',showRoster);
-  $('rosterPanel').classList.toggle('hidden',!showRoster);
+ const panelId=showRoster?'roundsPanel':id;
+ const target=$(panelId);
+ if(!target||!target.classList.contains('view-panel')){console.warn('Unknown admin view:',id);return false;}
+ document.querySelectorAll('#dashboard .view-panel').forEach(el=>el.classList.toggle('hidden',el.id!==panelId));
+ if(panelId==='roundsPanel'){
+  const list=$('roundsListView'),roster=$('rosterPanel');
+  if(list)list.classList.toggle('hidden',showRoster);
+  if(roster)roster.classList.toggle('hidden',!showRoster);
  }
- document.querySelectorAll('#dashboard [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+ document.querySelectorAll('#dashboard [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id||(!showRoster&&b.dataset.view===panelId)));
+ if(panelId==='admissionApplicationsPanel')loadAdmissionApplications();
+ if(panelId==='galleryPanel'&&currentAdmin?.id===OWNER_USER_ID){resetGalleryAdminForm();loadGalleryAdmin();}
  return true;
 };
-$('dashboard').addEventListener('click',event=>{
- const button=event.target.closest('[data-view]');
- if(!button||!$('dashboard').contains(button))return;
+// Capture navigation taps before other dashboard handlers; this works for touch and mouse.
+document.addEventListener('click',event=>{
+ const button=event.target.closest('#dashboard [data-view]');
+ if(!button)return;
  const view=button.dataset.view;
- if(!switchView(view))return;
- event.preventDefault();
- if(view==='admissionApplicationsPanel')loadAdmissionApplications();
- if(view==='galleryPanel'&&currentAdmin?.id===OWNER_USER_ID){resetGalleryAdminForm();loadGalleryAdmin();}
- const panel=$(view==='rosterPanel'?'roundsPanel':view);
- if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
-});
+ if(window.switchView(view)){
+  event.preventDefault();
+  event.stopPropagation();
+  const panel=$(view==='rosterPanel'?'roundsPanel':view);
+  if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+},true);
 
 async function loadRoster(){
   updateSelectedRoundSummary();

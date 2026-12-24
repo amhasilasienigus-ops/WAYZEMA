@@ -617,7 +617,7 @@ async function downloadWordResults(roundOverride=null){
   let enrollments=[],from=0,batch=500;
   while(true){
    const {data,error}=await db.from('round_enrollments')
-    .select('id,status,notes,created_at,students(id,student_number,full_name,christian_name,gender,title,phone,service,active,notes),rounds(id,name,course_id,starts_on,ends_on,courses(name))')
+    .select('id,round_id,status,notes,created_at,students(id,student_number,full_name,christian_name,gender,title,phone,service,active,notes,photo_url),rounds(id,name,course_id,starts_on,ends_on,courses(name))')
     .eq('center_id',CENTER_ID).in('round_id',roundIds).order('created_at',{ascending:true}).range(from,from+batch-1);
    if(error)throw error;
    enrollments=enrollments.concat(data||[]);
@@ -666,7 +666,7 @@ async function downloadWordResults(roundOverride=null){
      ['ሙሉ ስም',st.full_name],['ክርስትና ስም',st.christian_name],['የተማሪ ቁጥር',st.student_number],
      ['ጾታ',st.gender],['ስልክ',st.phone],['ማዕረግ',st.title],['ሌላ አገልግሎት',st.service],
      ['አገልግሎት ላይ?',st.active===true?'አዎ':st.active===false?'አይ':'—'],
-     ['የተማሪ ማስታወሻ',st.notes],['የዙር ሁኔታ',e.status],['የዙር ማስታወሻ',e.notes],
+     ['ፎቶ መዝገብ',st.photo_url?'አለ':'የለም'],['የተማሪ ማስታወሻ',st.notes],['የዙር ሁኔታ',e.status],['የዙር ማስታወሻ',e.notes],
      ['ጠቅላላ ውጤት /100',a&&Number.isFinite(Number(a.total))?Number(a.total).toFixed(2):'ውጤት የለም'],
      ['ደረጃ (Rank)',a&&ranks.has(st.id)?ranks.get(st.id)+'ኛ':'—'],['የውጤት ሁኔታ',a?.status],
      ['የመምህር ማስታወሻ',a?.remarks],['የውጤት ቀን',ethiopianDate(a?.created_at)]

@@ -155,7 +155,7 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
 <div class="table-wrap rounds-table-wrap" style="overflow-x:auto"><table class="rounds-table" aria-label="የዙሮች ዝርዝር"><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="roundsBody"><tr><td colspan="6">በመጫን ላይ...</td></tr></tbody></table></div>
 </div>
 <div id="rosterPanel" class="panel hidden" style="margin-top:22px">
- <div class="top"><div><h2>የዙር ሠልጣኞች</h2><p id="activeRoundLabel" class="muted"></p></div><div class="actions"><button id="backToRoundsBtn" type="button">ወደ ዙሮች ተመለስ</button><button id="refreshRosterBtn" type="button">መረጃ አድስ</button><button id="downloadRoundWordPhotosBtn" type="button">⬇ የዚህን ዙር Word ከፎቶ ጋር</button></div></div>
+ <div class="top"><div><h2>የዙር ሠልጣኞች</h2><p id="activeRoundLabel" class="muted"></p></div><div class="actions"><button id="backToRoundsBtn" type="button">ወደ ዙሮች ተመለስ</button><button id="refreshRosterBtn" type="button">መረጃ አድስ</button><button id="editCurrentRoundDatesBtn" type="button">📅 የዙር ቀን አስተካክል</button><button id="downloadRoundWordPhotosBtn" type="button">⬇ የዚህን ዙር Word ከፎቶ ጋር</button></div></div>
  <div class="filter-row">
   <div><label for="rosterRound">ዙር ቀይር</label><select id="rosterRound"><option value="">ዙር ይምረጡ</option></select></div>
   <div><label for="rosterSearch">ስም / ቁጥር / ስልክ ፈልግ</label><input id="rosterSearch" placeholder="ፈልግ..."></div>
@@ -449,6 +449,7 @@ function renderStudentDirectorySearch(){
 $('studentDirectorySearch').addEventListener('input',renderStudentDirectorySearch);
 $('rosterPrevBtn').addEventListener('click',()=>{rosterPage=Math.max(0,rosterPage-1);renderRoster();});$('rosterNextBtn').addEventListener('click',()=>{rosterPage++;renderRoster();});
 $('refreshRosterBtn').addEventListener('click',loadRoster);
+$('editCurrentRoundDatesBtn').addEventListener('click',()=>{const round=cachedRounds.find(x=>x.id===$('rosterRound').value);if(!round){message('rosterMsg','መጀመሪያ ዙር ይምረጡ።','error');return;}openRoundEdit(round);});
 $('enrollStudentBtn').addEventListener('click',async()=>{
  const roundId=$('rosterRound').value,studentId=$('enrollStudent').value;
  if(!roundId||!studentId){message('rosterMsg','ዙርና ሠልጣኝ ይምረጡ።','error');return;}
@@ -1099,8 +1100,8 @@ function resetRoundEditor(){
 }
 function openRoundEdit(round){
  $('editRoundId').value=round.id;$('roundCourse').value=round.course_id||'';
- $('roundName').value=round.name||'';$('roundStart').value=round.starts_on||'';
- $('roundEnd').value=round.ends_on||'';$('roundStatus').value=round.status==='closed'?'closed':'open';
+ $('roundName').value=round.name||'';$('roundStart').value=round.starts_on||'';$('roundStart').dispatchEvent(new Event('change',{bubbles:true}));
+ $('roundEnd').value=round.ends_on||'';$('roundEnd').dispatchEvent(new Event('change',{bubbles:true}));$('roundStatus').value=round.status==='closed'?'closed':'open';
  $('saveRoundBtn').textContent='ለውጡን አስቀምጥ';$('toggleRoundFormBtn').textContent='የዙር መረጃ';
  $('roundForm').classList.remove('hidden');$('roundForm').scrollIntoView({behavior:'smooth',block:'center'});
 }

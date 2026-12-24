@@ -927,7 +927,14 @@ async function refreshData(){
    groupCell.appendChild(toggle);groupRow.appendChild(groupCell);roundsBody.appendChild(groupRow);children.forEach(row=>roundsBody.appendChild(row));
   });
  }
- fillWordExportRounds();renderCourseRubrics();populateGradeSelectors();updateSelectedRoundSummary();
+ fillWordExportRounds();renderCourseRubrics();populateGradeSelectors();
+ const rosterSelect=$('rosterRound');
+ if(rosterSelect&&!rosterSelect.value&&roundRows.length){
+  const enrollmentCounts=new Map();enrollmentRows.forEach(e=>enrollmentCounts.set(e.round_id,(enrollmentCounts.get(e.round_id)||0)+1));
+  const preferred=[...roundRows].sort((a,b)=>(enrollmentCounts.get(b.id)||0)-(enrollmentCounts.get(a.id)||0))[0];
+  if(preferred)rosterSelect.value=preferred.id;
+ }
+ updateSelectedRoundSummary();
  const followups=[['የዙር ሠልጣኞች',()=>loadRoster()],['ውጤቶች',()=>loadResults()],['አስተያየቶች',()=>loadFeedback()],['ማስታወቂያዎች',()=>loadAnnouncementsAdmin()],['የመረጃ ጥያቄዎች',()=>loadProfileRequests()]];
  const followupResults=await Promise.allSettled(followups.map(([,fn])=>fn()));
  const failures=[];

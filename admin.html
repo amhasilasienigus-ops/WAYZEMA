@@ -34,7 +34,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}th,td
 @media(max-width:600px){.roster-table{min-width:1450px;font-size:.88rem}.roster-table th,.roster-table td{padding:9px 12px}}
 
 /* WAIZEMA animated welcome introduction */
-#welcomeIntro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;background:radial-gradient(circle at center,#174d79 0%,#073763 58%,#031d35 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .8s ease,visibility .8s ease}
+#welcomeIntro{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;background:radial-gradient(circle at center,#174d79 0%,#073763 58%,#031d35 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .8s ease,visibility .8s ease}
 #welcomeIntro.dismiss{opacity:0;visibility:hidden;pointer-events:none}
 .welcome-inner{max-width:760px;animation:welcomeRise 1.1s ease both}
 .welcome-mark{width:clamp(150px,34vw,230px);height:clamp(150px,34vw,230px);margin:0 auto 18px;animation:welcomeGlow 2s ease-in-out infinite alternate}.welcome-mark img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 16px #e5c45b88)}
@@ -276,15 +276,28 @@ function formatDualDate(iso){if(!iso)return '—';const e=gregorianToEthiopian(i
 initEthDate('roundStart');initEthDate('roundEnd');
 function switchView(id){
  const showRoster=id==='rosterPanel';
- if(showRoster) id='roundsPanel';
- document.querySelectorAll('.view-panel').forEach(el=>el.classList.toggle('hidden',el.id!==id));
+ if(showRoster)id='roundsPanel';
+ const target=$(id);
+ if(!target||!target.classList.contains('view-panel'))return false;
+ document.querySelectorAll('#dashboard .view-panel').forEach(el=>el.classList.toggle('hidden',el.id!==id));
  if(id==='roundsPanel'){
   $('roundsListView').classList.toggle('hidden',showRoster);
   $('rosterPanel').classList.toggle('hidden',!showRoster);
  }
- document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+ document.querySelectorAll('#dashboard [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+ return true;
 }
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{switchView(b.dataset.view);if(b.dataset.view==='admissionApplicationsPanel')loadAdmissionApplications();if(b.dataset.view==='galleryPanel'&&currentAdmin?.id===OWNER_USER_ID){resetGalleryAdminForm();loadGalleryAdmin();}}));
+$('dashboard').addEventListener('click',event=>{
+ const button=event.target.closest('[data-view]');
+ if(!button||!$('dashboard').contains(button))return;
+ const view=button.dataset.view;
+ if(!switchView(view))return;
+ event.preventDefault();
+ if(view==='admissionApplicationsPanel')loadAdmissionApplications();
+ if(view==='galleryPanel'&&currentAdmin?.id===OWNER_USER_ID){resetGalleryAdminForm();loadGalleryAdmin();}
+ const panel=$(view==='rosterPanel'?'roundsPanel':view);
+ if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+});
 
 async function loadRoster(){
   updateSelectedRoundSummary();

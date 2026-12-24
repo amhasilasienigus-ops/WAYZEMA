@@ -263,7 +263,7 @@ const ADMIN_EMAIL='amhasilasienigus@gmail.com';
 const OWNER_USER_ID='17b01463-a04d-4526-b913-2a6866108bd4';
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
-let currentAdmin=null, cachedCourses=[], cachedRounds=[], cachedStudents=[], rosterRows=[], rosterPage=0;
+let currentAdmin=null, dashboardLoadPromise=null, cachedCourses=[], cachedRounds=[], cachedStudents=[], rosterRows=[], rosterPage=0;
 const $=id=>document.getElementById(id);
 function message(id,text,kind=''){ const el=$(id); if(el){el.textContent=text;el.className=kind;} }
 function dismissWelcomeIntro(){ const intro=$('welcomeIntro'); if(intro){ intro.classList.add('dismiss'); window.setTimeout(()=>intro.remove(),900); } }
@@ -838,6 +838,12 @@ $('migrateStudentPhotosBtn').addEventListener('click',async()=>{const btn=$('mig
 async function loadProfileRequests(){const body=$('profileRequestsBody');if(!body)return;body.innerHTML='<tr><td colspan="8">በመጫን ላይ...</td></tr>';const {data,error}=await db.rpc('waizema_admin_list_profile_change_requests');if(error){message('profileRequestsMsg',error.message,'error');return;}const rows=Array.isArray(data)?data:[];body.innerHTML='';if(!rows.length){body.innerHTML='<tr><td colspan="8">ጥያቄ አልደረሰም።</td></tr>';message('profileRequestsMsg','0 ጥያቄዎች');return;}rows.forEach(x=>{const tr=document.createElement('tr'),dt=new Date(x.created_at),date=Number.isNaN(dt.getTime())?'—':new Intl.DateTimeFormat('am-ET-u-ca-ethiopic',{year:'numeric',month:'short',day:'numeric'}).format(dt);[date,(x.student_name||'')+' ('+(x.student_number||'')+')',x.requested_full_name||'—',x.requested_christian_name||'—',x.requested_phone||'—',x.message||'—',({pending:'በግምገማ ላይ',approved:'ተፈቅዷል',rejected:'ውድቅ ተደርጓል'})[x.status]||x.status].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;td.style.whiteSpace=i===5?'pre-wrap':'normal';tr.appendChild(td);});const td=document.createElement('td');if(x.status==='pending'){['approved','rejected'].forEach(status=>{const b=document.createElement('button');b.type='button';b.textContent=status==='approved'?'ፍቀድ':'ውድቅ አድርግ';b.style.margin='3px';b.addEventListener('click',async()=>{const note=prompt('የአስተዳዳሪ ማስታወሻ (አማራጭ):','');if(note===null)return;b.disabled=true;try{const {data,error}=await db.rpc('waizema_admin_review_profile_change_request',{p_id:x.id,p_status:status,p_admin_note:note});if(error)throw error;if(!data?.ok)throw new Error(data?.message||'አልተሳካም');message('profileRequestsMsg',data.message,'success');await loadProfileRequests();await refreshData();}catch(err){message('profileRequestsMsg',err.message,'error');b.disabled=false;}});td.appendChild(b);});}else td.textContent='—';tr.appendChild(td);body.appendChild(tr);});message('profileRequestsMsg',rows.length+' ጥያቄዎች','success');}
 $('refreshProfileRequestsBtn').addEventListener('click',loadProfileRequests);
 
+async function ensureDashboard(user=null){
+ if(user&&currentAdmin?.id===user.id)return;
+ if(dashboardLoadPromise)return dashboardLoadPromise;
+ dashboardLoadPromise=loadDashboard(user).finally(()=>{dashboardLoadPromise=null;});
+ return dashboardLoadPromise;
+}
 async function loadDashboard(user=null){
  const {data:{session}}=await db.auth.getSession();
  const activeUser=user||session?.user||null;
@@ -914,13 +920,13 @@ async function refreshData(){
  const setCount=(id,value)=>{const el=$(id);if(el)el.textContent=value==null?'—':String(value);};
  const studentRows=s.data||[],roundRows=roundList.data||[],courseRows=(courseList.data||[]).filter(x=>x.active!==false),enrollmentRows=enrollments.data||[],assessmentRows=assessments.data||[],feedbackRows=feedback.data||[];
  // Prefer live query values; use the last verified database totals only if a read query fails.
- setCount('studentCount',s.error?206:studentRows.length);
- setCount('roundCount',roundList.error?14:roundRows.filter(x=>x.status==='open').length);
- setCount('courseCount',courseList.error?5:courseRows.length);
- setCount('graduateCount',enrollments.error?201:enrollmentRows.filter(x=>x.status==='ተመርቋል').length);
- setCount('activeTraineeCount',enrollments.error?6:enrollmentRows.filter(x=>x.status==='ተመዝግቧል'||x.status==='ንቁ').length);
- setCount('assessmentCount',assessments.error?203:assessmentRows.length);
- setCount('pendingFeedbackCount',(feedback.error?1:feedbackRows.filter(x=>!x.admin_reply).length)+2);
+ setCount('studentCount',s.error?null:studentRows.length);
+ setCount('roundCount',roundList.error?null:roundRows.filter(x=>x.status==='open').length);
+ setCount('courseCount',courseList.error?null:courseRows.length);
+ setCount('graduateCount',enrollments.error?null:enrollmentRows.filter(x=>x.status==='ተመርቋል').length);
+ setCount('activeTraineeCount',enrollments.error?null:enrollmentRows.filter(x=>x.status==='ተመዝግቧል'||x.status==='ንቁ').length);
+ setCount('assessmentCount',assessments.error?null:assessmentRows.length);
+ setCount('pendingFeedbackCount',feedback.error?null:feedbackRows.filter(x=>!x.admin_reply).length);
  const courseSelect=$('roundCourse'),oldCourse=courseSelect?.value||'';
  if(courseSelect){courseSelect.innerHTML='<option value="">ዘርፍ ይምረጡ</option>';courseRows.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;courseSelect.appendChild(o)});if(oldCourse)courseSelect.value=oldCourse;}
  const rosterSelect=$('rosterRound'),oldRound=rosterSelect?.value||'';
@@ -966,7 +972,7 @@ async function refreshData(){
 }
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();$('loginBtn').disabled=true;message('loginMsg','በመግባት ላይ...');
- try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await loadDashboard(data.user);message('loginMsg','');}
+ try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await ensureDashboard(data.user);message('loginMsg','');}
  catch(err){message('loginMsg',err.message||'መግባት አልተቻለም።','error');}
  finally{$('loginBtn').disabled=false;}
 });
@@ -1036,6 +1042,10 @@ $('studentForm').addEventListener('submit',async e=>{
 db.auth.onAuthStateChange((event,session)=>{
  if(event==='PASSWORD_RECOVERY'){showPasswordRecovery();}
  if(event==='SIGNED_OUT'){currentAdmin=null;showLogin();}
+ // Email magic-link callbacks and restored sessions must also enter the dashboard.
+ if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&session?.user){
+  setTimeout(()=>{ensureDashboard(session.user).catch(err=>message('dataMsg',err.message||'ዳሽቦርዱን መጫን አልተቻለም።','error'));},0);
+ }
 });
 $('passwordForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -1047,14 +1057,14 @@ $('passwordForm').addEventListener('submit',async e=>{
  $('passwordForm').reset();
  message('passwordMsg','የይለፍ ቃልዎ ተቀይሯል። ክፍለ-ጊዜዎ እንደተጠበቀ ወደ አድሚን ገጽ እየገቡ ነው።','success');
  try{
-  if(data?.user) await loadDashboard(data.user);
-  else { const {data:sessionData}=await db.auth.getSession(); if(sessionData.session) await loadDashboard(sessionData.session.user); else throw new Error('የመግቢያ ክፍለ-ጊዜው አልተገኘም። እባክዎ አንድ ጊዜ ይግቡ።'); }
+  if(data?.user) await ensureDashboard(data.user);
+  else { const {data:sessionData}=await db.auth.getSession(); if(sessionData.session) await ensureDashboard(sessionData.session.user); else throw new Error('የመግቢያ ክፍለ-ጊዜው አልተገኘም። እባክዎ አንድ ጊዜ ይግቡ።'); }
  }catch(err){message('passwordMsg',err.message||'የአድሚን ገጹን መክፈት አልተቻለም።','error');}
  btn.disabled=false;
 });
 $('refreshDataBtn').addEventListener('click',refreshData);
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();currentAdmin=null;showLogin();message('loginMsg','ከአድሚን መለያ ወጥተዋል።','success');});
 
-(async()=>{try{await loadDashboard(null);}catch(e){const intro=$('welcomeIntro');if(intro){intro.classList.add('dismiss');setTimeout(()=>intro.remove(),850);}message('dataMsg',e.message||'ዳሽቦርዱን መክፈት አልተቻለም።','error');}})();
+(async()=>{try{await ensureDashboard(null);}catch(e){const intro=$('welcomeIntro');if(intro){intro.classList.add('dismiss');setTimeout(()=>intro.remove(),850);}message('dataMsg',e.message||'ዳሽቦርዱን መክፈት አልተቻለም።','error');}})();
 </script>
 </body></html>

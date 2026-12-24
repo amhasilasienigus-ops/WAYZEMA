@@ -418,6 +418,7 @@ function updateSelectedRoundSummary(){ /* Round details are shown in the rounds 
 $('backToRoundsBtn').addEventListener('click',()=>{$('rosterPanel').classList.add('hidden');$('roundsListView').classList.remove('hidden');$('roundsListView').scrollIntoView({behavior:'smooth',block:'start'});});
 $('toggleRoundFormBtn').addEventListener('click',()=>{const form=$('roundForm');if(form.classList.contains('hidden')){resetRoundEditor();form.classList.remove('hidden');$('toggleRoundFormBtn').textContent='ዝጋ';form.scrollIntoView({behavior:'smooth',block:'center'});}else{form.classList.add('hidden');$('toggleRoundFormBtn').textContent='ዙር ጨምር';}});
 $('rosterRound').addEventListener('change',()=>{updateSelectedRoundSummary();loadRoster();});
+$('editCurrentRoundDatesBtn').addEventListener('click',()=>{const roundId=$('rosterRound').value;const round=cachedRounds.find(item=>item.id===roundId);if(!round){message('rosterMsg','እባክዎ መጀመሪያ ዙር ይምረጡ።','error');return;}switchView('roundsPanel');openRoundEdit(round);});
 $('rosterSearch').addEventListener('input',()=>{rosterPage=0;renderRoster();});
 function renderStudentDirectorySearch(){
  const query=$('studentDirectorySearch').value.trim().toLocaleLowerCase();

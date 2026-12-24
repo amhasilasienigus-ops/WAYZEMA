@@ -147,7 +147,7 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
 <div class="table-wrap rounds-table-wrap" style="overflow-x:auto"><table class="rounds-table" aria-label="የዙሮች ዝርዝር"><thead><tr><th>ዘርፍ</th><th>የዙር ስም</th><th>መጀመሪያ</th><th>መጨረሻ</th><th>ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="roundsBody"><tr><td colspan="6">በመጫን ላይ...</td></tr></tbody></table></div>
 </div>
 <div id="rosterPanel" class="panel hidden" style="margin-top:22px">
- <div class="top"><div><h2>የዙር ሠልጣኞች</h2><p id="activeRoundLabel" class="muted"></p></div><div class="actions"><button id="backToRoundsBtn" type="button">ወደ ዙሮች ተመለስ</button><button id="refreshRosterBtn" type="button">መረጃ አድስ</button><button id="downloadRoundWordBtn" type="button">⬇ የዚህን ዙር Word አውርድ</button></div></div>
+ <div class="top"><div><h2>የዙር ሠልጣኞች</h2><p id="activeRoundLabel" class="muted"></p></div><div class="actions"><button id="backToRoundsBtn" type="button">ወደ ዙሮች ተመለስ</button><button id="refreshRosterBtn" type="button">መረጃ አድስ</button><button id="downloadRoundWordBtn" type="button">⬇ የዚህን ዙር Word አውርድ</button><button id="downloadRoundWordPhotosBtn" type="button">⬇ የዚህን ዙር Word ከፎቶ ጋር</button></div></div>
  <div class="filter-row">
   <div><label for="rosterRound">ዙር ቀይር</label><select id="rosterRound"><option value="">ዙር ይምረጡ</option></select></div>
   <div><label for="rosterSearch">ስም / ቁጥር / ስልክ ፈልግ</label><input id="rosterSearch" placeholder="ፈልግ..."></div>
@@ -241,6 +241,7 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
   <option value="all">ሁሉንም ዙሮች በአንድ</option>
  </select>
  <button id="downloadWordResultsBtn" type="button">⬇ Word አውርድ</button>
+ <button id="downloadWordWithPhotosBtn" type="button">⬇ Word ከፎቶ ጋር (ሰንጠረዥ)</button>
  <span id="wordExportMsg" class="muted" role="status"></span>
 </div>
 <div class="table-wrap"><table><thead><tr><th>ተ.ቁ</th><th>ሠልጣኝ</th><th>የሥልጠና ዘርፍ</th><th>ዙር</th><th>ጠቅላላ /100</th><th>ሁኔታ</th><th>ቀን</th><th>እርምጃ</th></tr></thead><tbody id="resultsBody"><tr><td colspan="7">በመጫን ላይ...</td></tr></tbody></table></div>
@@ -688,6 +689,104 @@ async function downloadWordResults(roundOverride=null){
 }
 $('downloadWordResultsBtn')?.addEventListener('click',()=>downloadWordResults());
 $('downloadRoundWordBtn')?.addEventListener('click',()=>downloadWordResults($('rosterRound').value));
+
+async function downloadWordResultsWithPhotos(roundOverride=null){
+ const btn=roundOverride?$('downloadRoundWordPhotosBtn'):$('downloadWordWithPhotosBtn');
+ const msg=roundOverride?$('rosterMsg'):$('wordExportMsg');
+ if(!btn||!msg)return;
+ btn.disabled=true;msg.textContent='ፎቶዎችንና የመመዘኛ ሰንጠረዡን በማዘጋጀት ላይ...';
+ try{
+  const chosen=roundOverride||$('wordExportRound').value;
+  const roundIds=chosen==='all'?cachedRounds.map(r=>r.id):[chosen];
+  if(!roundIds.length)throw new Error('ዙሮች አልተገኙም።');
+  let enrollments=[],from=0,batch=300;
+  while(true){
+   const {data,error}=await db.from('round_enrollments')
+    .select('id,round_id,status,notes,created_at,students(id,student_number,full_name,christian_name,gender,title,phone,service,active,notes,photo_url),rounds(id,name,course_id,starts_on,ends_on,courses(name))')
+    .eq('center_id',CENTER_ID).in('round_id',roundIds).order('created_at',{ascending:true}).range(from,from+batch-1);
+   if(error)throw error;
+   enrollments=enrollments.concat(data||[]);
+   if(!data||data.length<batch)break;
+   from+=batch;
+  }
+  if(!enrollments.length)throw new Error('በተመረጠው ዙር የተመዘገቡ ሠልጣኞች የሉም።');
+  let assessments=[],afrom=0;
+  while(true){
+   const {data,error}=await db.from('assessments').select('student_id,round_id,total,status,scores,remarks,created_at')
+    .eq('center_id',CENTER_ID).in('round_id',roundIds).range(afrom,afrom+batch-1);
+   if(error)throw error;
+   assessments=assessments.concat(data||[]);
+   if(!data||data.length<batch)break;
+   afrom+=batch;
+  }
+  const assessMap=new Map(assessments.map(a=>[a.round_id+'|'+a.student_id,a]));
+  const groups=new Map();
+  enrollments.forEach(e=>{const rid=e.rounds?.id||e.round_id;if(!groups.has(rid))groups.set(rid,[]);groups.get(rid).push({...e,assessment:assessMap.get(rid+'|'+e.students?.id)||null});});
+  const imageCache=new Map();
+  async function photoData(path){
+   if(!path)return '';
+   if(imageCache.has(path))return imageCache.get(path);
+   const task=(async()=>{
+    try{
+     let url=path;
+     if(!/^https?:\\/\\//i.test(path)){
+      const {data,error}=await db.storage.from('waizema-private-student-photos').createSignedUrl(path,600);
+      if(error||!data?.signedUrl)return '';
+      url=data.signedUrl;
+     }
+     const response=await fetch(url);
+     if(!response.ok) return '';
+     const blob=await response.blob();
+     if(!/^image\\/(jpeg|png|webp)$/i.test(blob.type))return '';
+     return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>resolve('');reader.readAsDataURL(blob);});
+    }catch(_){return '';}
+   })();
+   imageCache.set(path,task);return task;
+  }
+  const orderedRounds=[...groups.keys()].sort((a,b)=>{
+   const ar=cachedRounds.find(x=>x.id===a),br=cachedRounds.find(x=>x.id===b);
+   const ac=cachedCourses.find(x=>x.id===ar?.course_id)?.name||'',bc=cachedCourses.find(x=>x.id===br?.course_id)?.name||'';
+   return ac.localeCompare(bc,'am')||String(ar?.name||'').localeCompare(String(br?.name||''),'am');
+  });
+  let sections='';
+  for(let roundIndex=0;roundIndex<orderedRounds.length;roundIndex++){
+   const roundId=orderedRounds[roundIndex],rows=groups.get(roundId);
+   const round=rows[0]?.rounds||cachedRounds.find(x=>x.id===roundId)||{};
+   const course=cachedCourses.find(c=>c.id===round.course_id)||{};
+   const courseName=round.courses?.name||course.name||'—',roundName=formatRoundName(round.name||'—');
+   const rubric=Array.isArray(course.rubric)?course.rubric:[];
+   const ranked=rows.filter(e=>e.assessment&&Number.isFinite(Number(e.assessment.total))).slice().sort((a,b)=>Number(b.assessment.total)-Number(a.assessment.total));
+   const ranks=new Map();let prev=null,rank=0;
+   ranked.forEach((e,index)=>{const score=Number(e.assessment.total);if(prev===null||score!==prev)rank=index+1;ranks.set(e.students?.id,rank);prev=score;});
+   const sorted=rows.slice().sort((a,b)=>{const ar=ranks.get(a.students?.id),br=ranks.get(b.students?.id);if(ar&&br&&ar!==br)return ar-br;if(ar&&!br)return -1;if(!ar&&br)return 1;return String(a.students?.student_number||'').localeCompare(String(b.students?.student_number||''),'en',{numeric:true});});
+   const heads=['ተ.ቁ','ፎቶ','ሙሉ ስም','ክርስትና ስም','የተማሪ ቁጥር','ጾታ','ስልክ',...rubric.map(x=>String(x.name||'መመዘኛ')+' ('+(Number(x.weight)||0)+'%)'),'ጠቅላላ /100','ደረጃ'];
+   const head='<thead><tr>'+heads.map(x=>'<th>'+wordEscape(x)+'</th>').join('')+'</tr></thead>';
+   const bodyRows=[];
+   for(let i=0;i<sorted.length;i++){
+    const e=sorted[i],st=e.students||{},a=e.assessment,scores=a?.scores||{};
+    const img=await photoData(st.photo_url);
+    const photoCell=img?'<img class="trainee-photo" src="'+img+'" alt="የሠልጣኝ ፎቶ">':'<span class="no-photo">ፎቶ<br>የለም</span>';
+    const vals=[String(i+1),photoCell,st.full_name||'—',st.christian_name||'—',st.student_number||'—',st.gender||'—',st.phone||'—'];
+    const cells=vals.map((v,j)=>'<td class="'+(j===0?'serial':'')+'">'+(j===1?v:wordEscape(v))+'</td>').join('');
+    const scoreCells=rubric.map(item=>{const raw=scores[item.name];return '<td class="score">'+(raw===undefined||raw===null||raw===''?'—':wordEscape(Number(raw).toFixed(2)))+'</td>';}).join('');
+    const total=a&&Number.isFinite(Number(a.total))?Number(a.total).toFixed(2):'—';
+    bodyRows.push('<tr>'+cells+scoreCells+'<td class="total">'+wordEscape(total)+'</td><td>'+wordEscape(ranks.has(st.id)?ranks.get(st.id)+'ኛ':'—')+'</td></tr>');
+   }
+   const rubricTotal=rubric.reduce((sum,x)=>sum+(Number(x.weight)||0),0);
+   sections+='<section class="'+(roundIndex?'page-break':'')+'"><h2>'+wordEscape(courseName)+' — '+wordEscape(roundName)+'</h2><p class="meta">የሥልጠና መጀመሪያ፦ '+wordEscape(ethiopianDate(round.starts_on))+'　|　የመጨረሻ ቀን፦ '+wordEscape(ethiopianDate(round.ends_on))+'　|　የሠልጣኞች ብዛት፦ '+rows.length+'　|　የመመዘኛ ክብደት ድምር፦ '+rubricTotal+'%</p><table>'+head+'<tbody>'+bodyRows.join('')+'</tbody></table><p class="note">ማስታወሻ፦ የሌለ ፎቶ ወይም ያልተመዘገበ ውጤት በሰንጠረዡ ላይ ባዶ ምልክት (—) ይታያል።</p></section>';
+  }
+  const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ዋይዜማ የሠልጣኞች ውጤት</title><style>@page{size:A3 landscape;margin:10mm}body{font-family:Arial,"Noto Sans Ethiopic",sans-serif;color:#202020;font-size:9pt}h1,h2{text-align:center;color:#123b5b}h1{font-size:18pt;margin:0 0 4px}h2{font-size:14pt;border-bottom:2px solid #c6a33b;padding-bottom:6px;margin:12px 0 5px}.brand{text-align:center;line-height:1.6;margin-bottom:10px}.meta{text-align:center;background:#f4eedf;padding:7px;margin:5px 0 10px}table{border-collapse:collapse;width:100%;table-layout:auto}th,td{border:1px solid #7c7c7c;padding:4px 5px;text-align:center;vertical-align:middle}th{background:#e9e2d1;font-weight:bold}tbody tr:nth-child(even){background:#f8f8f8}.serial{font-weight:bold;font-size:11pt;width:9mm}.trainee-photo{width:19mm;height:22mm;object-fit:cover;display:block;margin:auto}.no-photo{font-size:7pt;color:#777}.score{min-width:12mm}.total{font-weight:bold;background:#f4eedf}.page-break{page-break-before:always}.note{font-size:8pt;color:#555;margin-top:7px}tr{page-break-inside:avoid}</style></head><body><h1>ዋይዜማ</h1><div class="brand">የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል<br><b>የሠልጣኞች ዝርዝርና የውጤት መመዘኛ ሰንጠረዥ</b></div>'+sections+'<p class="note">የተዘጋጀበት ቀን፦ '+wordEscape(ethiopianDate(new Date().toISOString()))+'</p></body></html>';
+  const blob=new Blob(['\\ufeff',html],{type:'application/msword;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
+  a.download=chosen==='all'?'WAIZEMA_All_Rounds_Photo_Grade_Table.doc':'WAIZEMA_Round_Photo_Grade_Table.doc';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  msg.textContent='የፎቶና የውጤት ሰንጠረዥ Word ተዘጋጅቷል። ('+enrollments.length+' ምዝገባዎች)';
+ }catch(err){msg.textContent='የፎቶ ሰንጠረዥ Word ማዘጋጀት አልተቻለም፦ '+(err.message||'Unknown error');}
+ finally{btn.disabled=false;}
+}
+$('downloadWordWithPhotosBtn')?.addEventListener('click',()=>downloadWordResultsWithPhotos());
+$('downloadRoundWordPhotosBtn')?.addEventListener('click',()=>downloadWordResultsWithPhotos($('rosterRound').value));
+
 async function loadResults(){
  const body=$('resultsBody');if(!body)return;body.innerHTML='<tr><td colspan="8">በመጫን ላይ...</td></tr>';
  const {data,error}=await db.from('assessments').select('id,student_id,round_id,total,status,created_at,students(full_name,student_number),rounds(name,courses(name))').eq('center_id',CENTER_ID).order('created_at',{ascending:false}).limit(500);

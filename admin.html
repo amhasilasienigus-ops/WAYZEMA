@@ -156,7 +156,7 @@ window.setTimeout(()=>{const intro=document.getElementById("welcomeIntro");if(in
  </div>
  <p id="rosterMsg" class="muted" role="status"></p>
  <div class="stats" style="margin:12px 0"><div class="stat">በዙሩ የተመዘገቡ<strong id="rosterCount">0</strong></div><div class="stat">ውጤት ያላቸው<strong id="rosterGraded">0</strong></div><div class="stat">ውጤት ያልተመዘገበ<strong id="rosterPending">0</strong></div></div>
- <div class="table-wrap roster-table-wrap"><table class="roster-table" aria-label="የዙር ሠልጣኞች ሰንጠረዥ"><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>ክርስትና ስም</th><th>ተማሪ ቁጥር</th><th>ጾታ</th><th>ስልክ</th><th>ማዕረግ</th><th>ሌላ አገልግሎት</th><th>ማስታወሻ</th><th>አገልግሎት ላይ?</th><th>የዙር ሁኔታ</th><th>ውጤት /100</th><th>የውጤት ሁኔታ</th><th>እርምጃ</th></tr></thead><tbody id="rosterBody"><tr><td colspan="14">ዙር ይምረጡ።</td></tr></tbody></table></div>
+ <div class="table-wrap roster-table-wrap"><table class="roster-table" aria-label="የዙር ሠልጣኞች ሰንጠረዥ"><thead><tr><th>ተ.ቁ</th><th>ሙሉ ስም</th><th>ክርስትና ስም</th><th>ተማሪ ቁጥር</th><th>ጾታ</th><th>ስልክ</th><th>ማዕረግ</th><th>ሌላ አገልግሎት</th><th>ማስታወሻ</th><th>አገልግሎት ላይ?</th><th>የዙር ሁኔታ</th><th>ውጤት /100</th><th>የውጤት ሁኔታ (Grade)</th><th>እርምጃ</th></tr></thead><tbody id="rosterBody"><tr><td colspan="14">ዙር ይምረጡ።</td></tr></tbody></table></div>
  <div class="top" style="margin-top:12px"><p id="rosterPageInfo" class="muted">በአንድ ገጽ 50 ሠልጣኞች</p><div class="actions"><button id="rosterPrevBtn" type="button">ቀዳሚ</button><button id="rosterNextBtn" type="button">ቀጣይ</button></div></div>
 </div>
 </div>
@@ -291,6 +291,20 @@ async function loadRoster(){
  rosterRows=(enroll.data||[]).map(e=>({...e,student:e.students||{},assessment:byStudent.get(e.students?.id)||null})).sort((a,b)=>{const an=String(a.student.student_number||''),bn=String(b.student.student_number||'');if(!an&&!bn)return 0;if(!an)return 1;if(!bn)return -1;return an.localeCompare(bn,'en',{numeric:true,sensitivity:'base'});});
  renderRoster();
 }
+function scoreToGrade(score){
+ const n=Number(score);
+ if(!Number.isFinite(n)||n<0||n>100)return '—';
+ if(n>=90)return 'A+';
+ if(n>=85)return 'A';
+ if(n>=80)return 'A−';
+ if(n>=75)return 'B+';
+ if(n>=70)return 'B';
+ if(n>=65)return 'B−';
+ if(n>=60)return 'C+';
+ if(n>=50)return 'C';
+ if(n>=45)return 'D';
+ return 'F';
+}
 function renderRoster(){
  const q=$('rosterSearch').value.trim().toLowerCase(),body=$('rosterBody');
  const rows=rosterRows.filter(e=>[e.student.full_name,e.student.christian_name,e.student.student_number,e.student.phone].some(v=>String(v||'').toLowerCase().includes(q)));
@@ -309,7 +323,7 @@ function renderRoster(){
   ['ተመዝግቧል','ንቁ','ተቋርጧል','ተመርቋል'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});sel.value=e.status||'ተመዝግቧል';
   sel.addEventListener('change',()=>updateEnrollment(e.id,sel.value));statusTd.appendChild(sel);tr.appendChild(statusTd);
   const total=document.createElement('td');total.textContent=a?Number(a.total).toFixed(2):'—';tr.appendChild(total);
-  const gradeStatus=document.createElement('td');gradeStatus.textContent=a?.status||'ውጤት የለም';tr.appendChild(gradeStatus);
+  const gradeStatus=document.createElement('td');gradeStatus.textContent=a&&Number.isFinite(Number(a.total))?scoreToGrade(a.total):(a?.status||'ውጤት የለም');gradeStatus.style.fontWeight='700';gradeStatus.style.textAlign='center';tr.appendChild(gradeStatus);
   const action=document.createElement('td'),wrap=document.createElement('div');wrap.className='roster-actions';
   const activation=document.createElement('button');activation.type='button';activation.textContent='የመግቢያ ኮድ ፍጠር';activation.addEventListener('click',async()=>{
    if(!s.phone){message('rosterMsg','ለዚህ ተማሪ የስልክ ቁጥር አልተመዘገበም።','error');return;}

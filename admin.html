@@ -997,6 +997,12 @@ async function adminPrintAndIssueCertificate(item,button){
   finally{area.innerHTML='';}
  };
  area.appendChild(printBtn);
+ area.style.display='block';
+ area.style.position='relative';
+ area.style.width='100%';
+ area.style.maxWidth='1100px';
+ area.style.margin='18px auto';
+ area.scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('refreshCertificateRequestsBtn')?.addEventListener('click',loadCertificateRequests);
 

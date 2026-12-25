@@ -217,28 +217,31 @@ function renderPortal(data){
    card.appendChild(make('div','score-caption','የተገኘ ውጤት')); 
   }
   if(isGraduated&&r.total!==null&&r.total!==undefined){
-   const certificateActions=make('div','actions');
    const certificate=certificateRequests.find(q=>q.round_id===r.round_id);
    if(certificate?.status==='issued'){
-    const certificateButton=make('button','secondary','የተፈቀደውን ሠርቲፊኬት አሳይ / PDF');
-    certificateButton.type='button';
-    certificateButton.addEventListener('click',()=>showCertificate(s,r,card,certificate));
-    certificateActions.appendChild(certificateButton);
-    card.appendChild(make('p','note','ሠርቲፊኬት ቁጥር፡ '+(certificate.certificate_code||'—')+' · ተፈቅዷል'));
+    const certificateActions=make('div','actions');
+    const validLayout=certificate.certificate_layout&&
+     ['name','issue','given'].every(key=>{
+      const v=certificate.certificate_layout[key];
+      return v&&Number.isFinite(Number(v.left))&&Number.isFinite(Number(v.top))&&Number.isFinite(Number(v.fontSize));
+     });
+    const completeIssuedRecord=!!certificate.certificate_code&&
+     !!certificate.certificate_recipient_name?.trim()&&
+     !!certificate.certificate_issue_date?.trim()&&
+     !!certificate.certificate_given_date?.trim()&&validLayout;
+    if(completeIssuedRecord){
+     const certificateButton=make('button','secondary','የአድሚን የሰጠውን ሠርቲፊኬት አሳይ / PDF');
+     certificateButton.type='button';
+     certificateButton.addEventListener('click',()=>showCertificate(s,r,card,certificate));
+     certificateActions.appendChild(certificateButton);
+     card.appendChild(make('p','note','ሠርቲፊኬት ቁጥር፡ '+certificate.certificate_code+' · በአድሚን ተሰጥቷል'));
+    }else{
+     card.appendChild(make('p','note','የአድሚን የሰጠው የሠርቲፊኬት መረጃ ያልተሟላ ነው። እባክዎ አድሚኑ ያረጋግጥ።'));
+    }
+    if(certificateActions.childNodes.length)card.appendChild(certificateActions);
    }else{
-    const requestButton=make('button','secondary',certificate?.status==='pending'?'ጥያቄው ተልኳል · በመጠባበቅ ላይ':'ሠርቲፊኬት ጠይቅ');
-    requestButton.type='button';requestButton.disabled=certificate?.status==='pending';
-    requestButton.addEventListener('click',async()=>{
-     const token=sessionStorage.getItem('waizema_student_token');requestButton.disabled=true;
-     try{const {data,error}=await db.rpc('waizema_student_request_certificate',{p_token:token,p_round_id:r.round_id});
-      if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ጥያቄው አልተላከም።');
-      setMsg('profileChangeMsg',data.message||'የሠርቲፊኬት ጥያቄዎ ተልኳል።','success');await loadWithToken(token);
-     }catch(err){requestButton.disabled=false;setMsg('profileChangeMsg',err.message||'ጥያቄው አልተላከም።','error');}
-    });
-    certificateActions.appendChild(requestButton);
-    card.appendChild(make('p','note',certificate?.status==='pending'?'ጥያቄዎ ወደ አስተዳዳሪው ደርሷል። ሲፈቀድ ሠርቲፊኬቱን እዚህ ያያሉ።':'ተመርቀዋል። ሠርቲፊኬት ለማግኘት ጥያቄ ያቅርቡ።'));
+    card.appendChild(make('p','note',certificate?.status==='pending'?'የሠርቲፊኬት ጥያቄው በአድሚን እየተገመገመ ነው።':'ሠርቲፊኬት ገና በአድሚን አልተሰጠም። ሲሰጥ እዚህ ይታያል።'));
    }
-   card.appendChild(certificateActions);
   }
   if(Array.isArray(r.rubric)&&r.rubric.length){
    const wrap=make('div','table-wrap'),table=make('table',''),thead=make('thead',''),hr=make('tr','');
@@ -288,8 +291,8 @@ function printHtml(title,html){const p=$('printArea');p.innerHTML=html;document.
 function printResultsReport(){const data=window.waizemaStudentData||{},s=data.student||{},records=data.records||[];let html='<h1>የዋይዜማ የተማሪ ውጤት ሪፖርት</h1><p>ሙሉ ስም፡ '+safeText(s.full_name)+' · ተማሪ ቁጥር፡ '+safeText(s.student_number)+'</p>';records.forEach(r=>{html+='<h2>'+safeText(r.course_name)+' · '+safeText(r.round_name)+'</h2><p>የተማሪ ሁኔታ፡ '+safeText(r.enrollment_status)+' · ጠቅላላ ውጤት፡ '+(r.total==null?'—':Number(r.total).toFixed(2)+' / 100')+'</p><table><thead><tr><th>መመዘኛ</th><th>ክብደት</th><th>ውጤት</th></tr></thead><tbody>';(r.rubric||[]).forEach(it=>{const v=r.scores?.[it.name];html+='<tr><td>'+safeText(it.name)+'</td><td>'+safeText(it.weight)+'%</td><td>'+(v==null?'—':safeText(v))+'</td></tr>';});if(r.scores?.['ቦነስ']!=null)html+='<tr><td>ቦነስ</td><td>—</td><td>'+safeText(r.scores['ቦነስ'])+'</td></tr>';html+='</tbody></table>';if(r.remarks)html+='<p>የአስተማሪ አስተያየት፡ '+safeText(r.remarks)+'</p>';});printHtml('የውጤት ሪፖርት',html);}
 async function resolveCertificatePhoto(s){if(!s?.photo_url)return '';if(/^https?:\/\//i.test(s.photo_url))return s.photo_url;const token=sessionStorage.getItem('waizema_student_token');if(!token)return '';try{const form=new FormData();form.append('action','sign');form.append('token',token);const res=await fetch('https://vugnqnfixbyuzzypvzfj.supabase.co/functions/v1/student-photo-upload',{method:'POST',body:form});const out=await res.json();return out?.ok?out.signed_url||'':'';}catch{return '';}}
 async function showCertificate(s,r,card,certificate){
- if(!(r.is_graduated===true||r.enrollment_status==='ተመርቋል')||certificate?.status!=='issued')return;
- const layout=certificate.certificate_layout&&typeof certificate.certificate_layout==='object'?certificate.certificate_layout:{};
+ if(!(r.is_graduated===true||r.enrollment_status==='ተመርቋል')||certificate?.status!=='issued'||!certificate.certificate_code||!certificate.certificate_recipient_name?.trim()||!certificate.certificate_issue_date?.trim()||!certificate.certificate_given_date?.trim())return;
+ const layout=certificate.certificate_layout;\n if(!layout||!['name','issue','given'].every(key=>layout[key]&&Number.isFinite(Number(layout[key].left))&&Number.isFinite(Number(layout[key].top))&&Number.isFinite(Number(layout[key].fontSize))))return;
  const photoUrl=await resolveCertificatePhoto(s);
  const host=make('div','certificate-preview');host.setAttribute('role','dialog');host.setAttribute('aria-label','የምረቃ ሠርቲፊኬት');
  const paper=make('div','certificate-paper');
@@ -308,9 +311,9 @@ async function showCertificate(s,r,card,certificate){
   el.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;width:'+fallback.width+'%;height:'+fallback.height+'%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:'+size+'px;font-weight:700;white-space:nowrap;overflow:visible;text-decoration:none;background:transparent;border:0';
   paper.appendChild(el);return el;
  };
- addIssuedText(certificate.certificate_recipient_name||s.full_name||'',layout.name,{left:15.5,top:32.6,width:27,height:4.5,fontSize:34},'የተማሪ ስም');
- addIssuedText(certificate.certificate_issue_date||'',layout.issue,{left:23,top:67.5,width:19,height:3.5,fontSize:28},'የተሰጠበት ቀን');
- addIssuedText(certificate.certificate_given_date||'',layout.given,{left:67,top:69.5,width:13,height:3.5,fontSize:35},'ዘተውህበ ቦቱ ዕለት');
+ addIssuedText(certificate.certificate_recipient_name,layout.name,{width:27,height:4.5},'የተማሪ ስም');
+ addIssuedText(certificate.certificate_issue_date,layout.issue,{width:19,height:3.5},'የተሰጠበት ቀን');
+ addIssuedText(certificate.certificate_given_date,layout.given,{width:13,height:3.5},'ዘተውህበ ቦቱ ዕለት');
  host.appendChild(paper);
  const actions=make('div','actions no-print');const print=make('button','secondary','አትም / PDF አውርድ');print.type='button';
  print.addEventListener('click',async()=>{

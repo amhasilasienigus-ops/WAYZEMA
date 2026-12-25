@@ -980,7 +980,7 @@ async function adminPrintAndIssueCertificate(item,button){
  const issue=addEditable(issueDate.trim(),'position:absolute;left:23%;top:67.5%;width:19%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none;background:transparent;border:0','የተሰጠበት ቀን');
  const given=addEditable(givenDate.trim(),'position:absolute;left:67%;top:69.5%;width:13%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none;background:transparent;border:0','ዘተውህበ ቦቱ ዕለት');
  wrap.appendChild(paper);area.innerHTML='';area.appendChild(wrap);
- const note=document.createElement('p');note.textContent='ስሙንና ቀኖቹን በሠርቲፊኬቱ ላይ በቀጥታ ይንኩና ያስተካክሉ፤ ከዚያ አትም ይጫኑ።';note.style.cssText='text-align:center;font-weight:700;color:#073763;padding:10px';area.prepend(note);
+ const note=document.createElement('p');note.textContent='የሠርቲፊኬት መረጃ መሙያ፦ «ለ...» — የተማሪው ስም። «የተሰጠበት ቀን ...» — ቀኑ። «ዘተውህበ ቦቱ ዕለት ...» — ቀኑ። በሠርቲፊኬቱ ላይ የሚታዩትን ሦስቱን መስኮች በቀጥታ ይንኩና ያስተካክሉ፤ ከዚያ አትም ይጫኑ።';note.style.cssText='text-align:center;font-weight:700;color:#073763;padding:10px';area.prepend(note);
  const printBtn=document.createElement('button');printBtn.type='button';printBtn.textContent='አትም እና ሠርቲፊኬቱን ስጥ';printBtn.style.cssText='display:block;margin:12px auto;padding:12px 22px;border:0;border-radius:8px;background:#073763;color:white;font-weight:700;font-size:16px';
  printBtn.onclick=async()=>{
   const finalName=name.textContent.trim(),finalIssue=issue.textContent.trim(),finalGiven=given.textContent.trim();

@@ -239,8 +239,28 @@ function renderPortal(data){
      card.appendChild(make('p','note','የአድሚን የሰጠው የሠርቲፊኬት መረጃ ያልተሟላ ነው። እባክዎ አድሚኑ ያረጋግጥ።'));
     }
     if(certificateActions.childNodes.length)card.appendChild(certificateActions);
+   }else if(certificate?.status==='pending'){
+    card.appendChild(make('p','note','የሠርቲፊኬት ጥያቄዎ ወደ አድሚን ተልኳል፤ ምላሹን ይጠብቁ።'));
    }else{
-    card.appendChild(make('p','note',certificate?.status==='pending'?'የሠርቲፊኬት ጥያቄው በአድሚን እየተገመገመ ነው።':'ሠርቲፊኬት ገና በአድሚን አልተሰጠም። ሲሰጥ እዚህ ይታያል።'));
+    const requestButton=make('button','secondary',certificate?.status==='rejected'?'የሠርቲፊኬት ጥያቄውን እንደገና ላክ':'የሠርቲፊኬት ጠይቅ');
+    requestButton.type='button';
+    requestButton.addEventListener('click',async()=>{
+     const token=sessionStorage.getItem('waizema_student_token');
+     if(!token){setMsg('loginMsg','እንደገና በPIN ይግቡ።','error');return;}
+     requestButton.disabled=true;
+     try{
+      const {data,error}=await db.rpc('waizema_student_request_certificate',{p_token:token,p_round_id:r.round_id});
+      if(error)throw error;
+      if(!data?.ok)throw new Error(data?.message||'ጥያቄው አልተላከም።');
+      await loadWithToken(token);
+     }catch(err){
+      requestButton.disabled=false;
+      const msg=make('p','msg error',err.message||'ጥያቄውን መላክ አልተቻለም።');
+      card.appendChild(msg);
+     }
+    });
+    const requestActions=make('div','actions');requestActions.appendChild(requestButton);card.appendChild(requestActions);
+    card.appendChild(make('p','note','ጥያቄው ወደ አድሚን ይላካል። ሠርቲፊኬቱን መፍጠርና መስጠት አድሚኑ ብቻ ያደርጋል።'));
    }
   }
   if(Array.isArray(r.rubric)&&r.rubric.length){

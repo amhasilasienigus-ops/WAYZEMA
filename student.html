@@ -81,6 +81,19 @@ table th{background:rgba(224,204,164,.94) url('./ethiopian-parchment.svg') cente
  #printArea .certificate-student-name,#printArea .certificate-graduation-date{-webkit-text-size-adjust:none!important;text-size-adjust:none!important}
  .no-print{display:none!important}
 }
+
+/* Match the admin-issued certificate's exact A4 landscape print frame. */
+@page{size:A4 landscape;margin:0}
+@media print{
+ html,body{width:297mm!important;height:210mm!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+ body *{visibility:hidden!important}
+ #printArea,#printArea *{visibility:visible!important}
+ #printArea{display:block!important;position:fixed!important;inset:0!important;width:297mm!important;height:210mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
+ #printArea .certificate{display:block!important;width:297mm!important;height:210mm!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #printArea .certificate-paper{display:block!important;position:relative!important;width:297mm!important;height:197.9mm!important;max-width:none!important;aspect-ratio:2048/1365!important;margin:6.05mm auto 0!important;padding:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #printArea img{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ .no-print{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -280,43 +293,35 @@ async function showCertificate(s,r,card,certificate){
  const photoUrl=await resolveCertificatePhoto(s);
  const host=make('div','certificate-preview');host.setAttribute('role','dialog');host.setAttribute('aria-label','የምረቃ ሠርቲፊኬት');
  const paper=make('div','certificate-paper');
- const img=make('img','certificate-base');img.src='https://vugnqnfixbyuzzypvzfj.supabase.co/storage/v1/object/public/waizema-certificates/waizema_certificate_clean_base%20%281%29.png';img.alt='የዋይዜማ ሠርቲፊኬት';paper.appendChild(img);
+ paper.style.cssText='position:relative;width:100%;max-width:1100px;margin:auto;aspect-ratio:2048/1365;overflow:hidden;line-height:1;background:#f6e8c8';
+ const img=make('img','certificate-base');img.src='https://vugnqnfixbyuzzypvzfj.supabase.co/storage/v1/object/public/waizema-certificates/waizema_certificate_clean_base%20%281%29.png';img.alt='የዋይዜማ ሠርቲፊኬት';img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:fill';paper.appendChild(img);
  img.onerror=()=>{host.remove();setMsg('profileChangeMsg','የሠርቲፊኬቱ መሠረታዊ ምስል አልተከፈተም።','error');};
- if(photoUrl){const photo=make('img','certificate-student-photo');photo.src=photoUrl;photo.alt='የሠልጣኙ ፎቶ';paper.appendChild(photo);}
- const applySavedLayout=(el,saved,fallback)=>{
-  const value=saved&&typeof saved==='object'?saved:{};
-  const left=Number(value.left),top=Number(value.top),fontSize=Number(value.fontSize);
-  el.style.left=(Number.isFinite(left)&&left>=0&&left<=100?left:fallback.left)+'%';
-  el.style.top=(Number.isFinite(top)&&top>=0&&top<=100?top:fallback.top)+'%';
-  el.style.fontSize=(Number.isFinite(fontSize)&&fontSize>=8&&fontSize<=100?fontSize:fallback.fontSize)+'px';
+ if(photoUrl){const photo=make('img','certificate-student-photo');photo.src=photoUrl;photo.alt='የሠልጣኙ ፎቶ';photo.style.cssText='position:absolute;left:6.3%;top:4.4%;width:11.2%;height:20.2%;object-fit:cover;border:2px solid #c9a75c;background:#fff';paper.appendChild(photo);}
+ const addIssuedText=(value,saved,fallback,label)=>{
+  const el=make('div','',value||'');
+  el.setAttribute('aria-label',label);
+  const v=saved&&typeof saved==='object'?saved:{};
+  const left=Number(v.left),top=Number(v.top),fontSize=Number(v.fontSize);
+  const x=Number.isFinite(left)&&left>=0&&left<=100?left:fallback.left;
+  const y=Number.isFinite(top)&&top>=0&&top<=100?top:fallback.top;
+  const size=Number.isFinite(fontSize)&&fontSize>=8&&fontSize<=100?fontSize:fallback.fontSize;
+  el.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;width:'+fallback.width+'%;height:'+fallback.height+'%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:'+size+'px;font-weight:700;white-space:nowrap;overflow:visible;text-decoration:none;background:transparent;border:0';
+  paper.appendChild(el);return el;
  };
- const name=make('div','certificate-student-name',certificate.certificate_recipient_name||s.full_name||'');
- applySavedLayout(name,layout.name,{left:15.5,top:32.6,fontSize:34});paper.appendChild(name);
- const issue=make('div','certificate-graduation-date certificate-issue-date',certificate.certificate_issue_date||'');
- applySavedLayout(issue,layout.issue,{left:23,top:67.5,fontSize:28});paper.appendChild(issue);
- const given=make('div','certificate-graduation-date certificate-given-date',certificate.certificate_given_date||'');
- applySavedLayout(given,layout.given,{left:67,top:69.5,fontSize:35});paper.appendChild(given);
+ addIssuedText(certificate.certificate_recipient_name||s.full_name||'',layout.name,{left:15.5,top:32.6,width:27,height:4.5,fontSize:34},'የተማሪ ስም');
+ addIssuedText(certificate.certificate_issue_date||'',layout.issue,{left:23,top:67.5,width:19,height:3.5,fontSize:28},'የተሰጠበት ቀን');
+ addIssuedText(certificate.certificate_given_date||'',layout.given,{left:67,top:69.5,width:13,height:3.5,fontSize:35},'ዘተውህበ ቦቱ ዕለት');
  host.appendChild(paper);
  const actions=make('div','actions no-print');const print=make('button','secondary','አትም / PDF አውርድ');print.type='button';
  print.addEventListener('click',async()=>{
   const area=document.getElementById('printArea');if(!area)return;
-  const wrap=document.createElement('div');wrap.className='certificate';
-  const copy=paper.cloneNode(true);wrap.appendChild(copy);area.replaceChildren(wrap);
+  const wrap=document.createElement('div');wrap.className='certificate';const copy=paper.cloneNode(true);wrap.appendChild(copy);area.replaceChildren(wrap);
   try{
-   await document.fonts.load('700 34px "Noto Serif Ethiopic"');
-   await document.fonts.load('700 28px "Noto Serif Ethiopic"');
-   await document.fonts.load('700 35px "Noto Serif Ethiopic"');
-   await document.fonts.ready;
-   const editorPaperWidth=paper.getBoundingClientRect().width;
-   const printPaperWidth=297*96/25.4;
-   if(!editorPaperWidth)throw new Error('የሠርቲፊኬቱ መጠን ሊነበብ አልቻለም።');
-   const scale=printPaperWidth/editorPaperWidth;
-   copy.querySelectorAll('.certificate-student-name,.certificate-graduation-date').forEach(el=>{
-    const size=parseFloat(getComputedStyle(el).fontSize);
-    if(Number.isFinite(size))el.style.setProperty('font-size',(size*scale)+'px','important');
-   });
-   const images=[...copy.querySelectorAll('img')];
-   await Promise.all(images.map(image=>image.complete?Promise.resolve():new Promise(resolve=>{image.onload=resolve;image.onerror=resolve;})));
+   await document.fonts.load('700 34px "Noto Serif Ethiopic"');await document.fonts.load('700 28px "Noto Serif Ethiopic"');await document.fonts.load('700 35px "Noto Serif Ethiopic"');await document.fonts.ready;
+   const width=paper.getBoundingClientRect().width;if(!width)throw new Error('የሠርቲፊኬቱ መጠን ሊነበብ አልቻለም።');
+   const scale=(297*96/25.4)/width;
+   [...copy.querySelectorAll('div[aria-label]')].forEach(el=>{const n=parseFloat(getComputedStyle(el).fontSize);if(Number.isFinite(n))el.style.setProperty('font-size',(n*scale)+'px','important');});
+   const images=[...copy.querySelectorAll('img')];await Promise.all(images.map(im=>im.complete?Promise.resolve():new Promise(resolve=>{im.onload=resolve;im.onerror=resolve;})));
    window.print();
   }finally{area.replaceChildren();}
  });

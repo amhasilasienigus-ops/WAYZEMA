@@ -985,18 +985,23 @@ async function adminPrintAndIssueCertificate(item,button){
  addSizeControl('የስም መጠን (px)',name,34);addSizeControl('የመጀመሪያ ቀን (px)',issue,28);addSizeControl('የሁለተኛ ቀን (px)',given,35);
  const addPositionControl=(label,el,initialLeft,initialTop)=>{
   const box=document.createElement('fieldset');
-  box.style.cssText='display:grid;grid-template-columns:1fr;gap:7px;min-width:220px;max-width:100%;margin:0;padding:9px 11px;border:1px solid #c9ad68;border-radius:8px;background:#fffaf0';
+  box.style.cssText='display:grid;grid-template-columns:1fr;gap:9px;min-width:min(280px,100%);max-width:100%;flex:1 1 280px;margin:0;padding:10px 12px;border:1px solid #c9ad68;border-radius:8px;background:#fffaf0';
   const legend=document.createElement('legend');legend.textContent=label;legend.style.cssText='font-weight:700;font-size:14px;padding:0 5px;color:#073763';box.appendChild(legend);
   const makeAxis=(axis,title,initial)=>{
-   const row=document.createElement('label');row.style.cssText='display:grid;grid-template-columns:58px minmax(90px,1fr) 52px;gap:6px;align-items:center;margin:0;font-size:13px;font-weight:700';
+   const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:58px minmax(80px,1fr) 76px;gap:7px;align-items:center;margin:0;font-size:13px;font-weight:700';
    const caption=document.createElement('span');caption.textContent=title;
-   const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.step='0.1';slider.value=String(initial);slider.style.cssText='width:100%;padding:0;margin:0;accent-color:#073763';
-   const value=document.createElement('output');value.textContent=Number(initial).toFixed(1)+'%';value.style.cssText='font-variant-numeric:tabular-nums;text-align:end';
-   slider.setAttribute('aria-label',label+' '+title);
-   slider.addEventListener('input',()=>{el.style[axis]=slider.value+'%';value.textContent=Number(slider.value).toFixed(1)+'%';});
-   row.append(caption,slider,value);box.appendChild(row);
+   const slider=document.createElement('input');slider.type='range';slider.min='-10';slider.max='110';slider.step='0.1';slider.value=String(initial);slider.style.cssText='width:100%;padding:0;margin:0;accent-color:#073763;touch-action:pan-y';
+   const number=document.createElement('input');number.type='number';number.min='-10';number.max='110';number.step='0.1';number.value=Number(initial).toFixed(1);number.setAttribute('aria-label',label+' '+title+' በመቶ');number.style.cssText='width:76px;box-sizing:border-box;padding:7px 4px;border:1px solid #b99b4c;border-radius:6px;font-size:14px;text-align:center';
+   const apply=(v)=>{const n=Number(v);if(!Number.isFinite(n)||n< -10||n>110)return;el.style[axis]=n+'%';slider.value=String(n);number.value=n.toFixed(1);};
+   slider.addEventListener('input',()=>apply(slider.value));
+   number.addEventListener('input',()=>{if(number.value.trim()!=='')apply(number.value);});
+   number.addEventListener('change',()=>{if(number.value.trim()==='')apply(initial);else apply(number.value);});
+   row.append(caption,slider,number);box.appendChild(row);
   };
-  makeAxis('left','ግራ / ቀኝ',initialLeft);makeAxis('top','ላይ / ታች',initialTop);controls.appendChild(box);
+  makeAxis('left','ግራ / ቀኝ',initialLeft);makeAxis('top','ላይ / ታች',initialTop);
+  const nudges=document.createElement('div');nudges.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:2px';
+  const addNudge=(caption,axis,delta)=>{const b=document.createElement('button');b.type='button';b.textContent=caption;b.setAttribute('aria-label',label+' '+caption);b.style.cssText='min-width:42px;padding:7px 10px;border:1px solid #b99b4c;border-radius:7px;background:#f4ead0;color:#073763;font-size:17px;font-weight:700;line-height:1';b.addEventListener('click',()=>{const current=parseFloat(el.style[axis])||0;const next=Math.max(-10,Math.min(110,Math.round((current+delta)*10)/10));el.style[axis]=next+'%';const inputs=box.querySelectorAll('input');const index=axis==='left'?0:1;inputs[index*2].value=String(next);inputs[index*2+1].value=next.toFixed(1);});nudges.appendChild(b);};
+  addNudge('←','left',-0.5);addNudge('→','left',0.5);addNudge('↑','top',-0.5);addNudge('↓','top',0.5);box.appendChild(nudges);controls.appendChild(box);
  };
  addPositionControl('የስም ቦታ',name,15.5,32.6);
  addPositionControl('የመጀመሪያ ቀን ቦታ',issue,23,67.5);

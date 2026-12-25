@@ -1056,7 +1056,12 @@ async function adminPrintAndIssueCertificate(item,button){
    });
    window.print();
    if(!confirm('ሠርቲፊኬቱን አትመዋል? እሺ ካሉ ብቻ ለተማሪው ይሰጣል።')){printBtn.disabled=false;return;}
-   const {data,error}=await db.rpc('waizema_admin_issue_certificate',{p_request_id:item.id,p_issue_date:finalIssue,p_given_date:finalGiven,p_recipient_name:finalName});
+   const certificateLayout={
+    name:{left:parseFloat(name.style.left)||15.5,top:parseFloat(name.style.top)||32.6,fontSize:parseFloat(name.style.fontSize)||34},
+    issue:{left:parseFloat(issue.style.left)||23,top:parseFloat(issue.style.top)||67.5,fontSize:parseFloat(issue.style.fontSize)||28},
+    given:{left:parseFloat(given.style.left)||67,top:parseFloat(given.style.top)||69.5,fontSize:parseFloat(given.style.fontSize)||35}
+   };
+   const {data,error}=await db.rpc('waizema_admin_issue_certificate',{p_request_id:item.id,p_issue_date:finalIssue,p_given_date:finalGiven,p_recipient_name:finalName,p_layout:certificateLayout});
    if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ሠርቲፊኬቱን መስጠት አልተሳካም።');
    message('certificateRequestsMsg',data.message||'ሠርቲፊኬቱ ተሰጥቷል።','success');await loadCertificateRequests();
   }catch(err){message('certificateRequestsMsg',err.message||'ስህተት ተፈጥሯል።','error');printBtn.disabled=false;}

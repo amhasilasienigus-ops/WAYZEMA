@@ -77,6 +77,7 @@ table th{background:rgba(224,204,164,.94) url('./ethiopian-parchment.svg') cente
  #adminPrintArea .certificate{display:block!important;width:297mm!important;height:210mm!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #adminPrintArea .certificate-paper{display:block!important;position:relative!important;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:2048/1365!important;margin:0!important;padding:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #adminPrintArea img{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}\n #adminPrintArea .certificate-paper [contenteditable="true"]{font-size:calc(var(--editor-font-size, 34px)*var(--certificate-print-scale, 1))!important}\n #adminPrintArea .certificate-editor-controls{display:none!important}
+ #adminPrintArea>button{display:none!important}
 }
 </style>
 </head>
@@ -1013,10 +1014,9 @@ async function adminPrintAndIssueCertificate(item,button){
   if(!finalName||!finalIssue||!finalGiven){message('certificateRequestsMsg','ሙሉ ስምና ሁለቱንም ቀኖች ያስገቡ።','error');return;}
   printBtn.disabled=true;
   try{
-   const editorWidth=paper.getBoundingClientRect().width;
-   const printScale=editorWidth>0?(297*96/25.4)/editorWidth:1;
-   paper.style.setProperty('--certificate-print-scale',String(printScale));
-   paper.querySelectorAll('[contenteditable]').forEach(el=>{el.style.setProperty('--editor-font-size',getComputedStyle(el).fontSize);el.style.outline='none';el.style.cursor='default';});
+   // Keep the live certificate editor visible while printing: the user can
+   // adjust text, size and position on this same A4 landscape preparation page.
+   paper.querySelectorAll('[contenteditable]').forEach(el=>{el.style.outline='none';el.style.cursor='default';});
    window.print();
    if(!confirm('ሠርቲፊኬቱን አትመዋል? እሺ ካሉ ብቻ ለተማሪው ይሰጣል።')){printBtn.disabled=false;return;}
    const {data,error}=await db.rpc('waizema_admin_issue_certificate',{p_request_id:item.id,p_issue_date:finalIssue,p_given_date:finalGiven,p_recipient_name:finalName});

@@ -216,7 +216,7 @@ function renderPortal(data){
    const meter=make('div','score-meter'),fill=make('span','');fill.style.width=Math.max(0,Math.min(100,score))+'%';fill.setAttribute('aria-hidden','true');meter.setAttribute('role','progressbar');meter.setAttribute('aria-label','የውጤት መጠን');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');meter.setAttribute('aria-valuenow',String(Math.max(0,Math.min(100,score))));meter.appendChild(fill);card.appendChild(meter);
    card.appendChild(make('div','score-caption','የተገኘ ውጤት')); 
   }
-  if(isGraduated&&r.total!==null&&r.total!==undefined){
+  if(isGraduated){
    const certificate=certificateRequests.find(q=>q.round_id===r.round_id);
    if(certificate?.status==='issued'){
     const certificateActions=make('div','actions');

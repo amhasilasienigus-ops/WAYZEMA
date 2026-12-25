@@ -1039,6 +1039,12 @@ async function adminPrintAndIssueCertificate(item,button){
    const printPaperWidth=297*96/25.4;
    if(!editorPaperWidth)throw new Error('የሠርቲፊኬቱ የኤዲተር መጠን ሊነበብ አልቻለም። ገጹን እንደገና ክፈቱ።');
    const printScale=printPaperWidth/editorPaperWidth;
+   // Persist the editor's original font sizes; print scaling is temporary and must not inflate the student copy.
+   const savedEditorFontSizes={
+    name:parseFloat(getComputedStyle(name).fontSize),
+    issue:parseFloat(getComputedStyle(issue).fontSize),
+    given:parseFloat(getComputedStyle(given).fontSize)
+   };
    paper.querySelectorAll('[contenteditable]').forEach(el=>{
     const shown=getComputedStyle(el);
     const fontSize=parseFloat(shown.fontSize);
@@ -1057,9 +1063,9 @@ async function adminPrintAndIssueCertificate(item,button){
    window.print();
    if(!confirm('ሠርቲፊኬቱን አትመዋል? እሺ ካሉ ብቻ ለተማሪው ይሰጣል።')){printBtn.disabled=false;return;}
    const certificateLayout={
-    name:{left:parseFloat(name.style.left)||15.5,top:parseFloat(name.style.top)||32.6,fontSize:parseFloat(name.style.fontSize)||34},
-    issue:{left:parseFloat(issue.style.left)||23,top:parseFloat(issue.style.top)||67.5,fontSize:parseFloat(issue.style.fontSize)||28},
-    given:{left:parseFloat(given.style.left)||67,top:parseFloat(given.style.top)||69.5,fontSize:parseFloat(given.style.fontSize)||35}
+    name:{left:parseFloat(name.style.left)||15.5,top:parseFloat(name.style.top)||32.6,fontSize:savedEditorFontSizes.name||34},
+    issue:{left:parseFloat(issue.style.left)||23,top:parseFloat(issue.style.top)||67.5,fontSize:savedEditorFontSizes.issue||28},
+    given:{left:parseFloat(given.style.left)||67,top:parseFloat(given.style.top)||69.5,fontSize:savedEditorFontSizes.given||35}
    };
    const {data,error}=await db.rpc('waizema_admin_issue_certificate',{p_request_id:item.id,p_issue_date:finalIssue,p_given_date:finalGiven,p_recipient_name:finalName,p_layout:certificateLayout});
    if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ሠርቲፊኬቱን መስጠት አልተሳካም።');

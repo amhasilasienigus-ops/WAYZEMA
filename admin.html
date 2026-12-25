@@ -1014,13 +1014,14 @@ async function adminPrintAndIssueCertificate(item,button){
  addPositionControl('የመጀመሪያ ቀን ቦታ',issue,23,67.5);
  addPositionControl('የሁለተኛ ቀን ቦታ',given,67,69.5);
  const help=document.createElement('p');help.textContent='ስሙንና ቀኖቹን በሠርቲፊኬቱ ላይ በቀጥታ ያርትዑ። የፎንት መጠንን በቁጥር፣ ቦታቸውንም በግራ/ቀኝ እና ላይ/ታች መቆጣጠሪያዎች ያስተካክሉ።';help.style.cssText='text-align:center;font-weight:700;color:#073763;padding:6px 4px;margin:0';controls.appendChild(help);area.appendChild(controls);
- const printBtn=document.createElement('button');printBtn.type='button';printBtn.textContent='አትም እና ሠርቲፊኬቱን ስጥ';printBtn.style.cssText='display:block;margin:12px auto;padding:12px 22px;border:0;border-radius:8px;background:#073763;color:white;font-weight:700;font-size:16px';
+ const printBtn=document.createElement('button');printBtn.type='button';printBtn.className='certificate-editor-controls';printBtn.textContent='አትም እና ሠርቲፊኬቱን ስጥ';printBtn.style.cssText='display:block;margin:12px auto;padding:12px 22px;border:0;border-radius:8px;background:#073763;color:white;font-weight:700;font-size:16px';
  printBtn.onclick=async()=>{
   const finalName=name.textContent.trim(),finalIssue=issue.textContent.trim(),finalGiven=given.textContent.trim();
   if(!finalName||!finalIssue||!finalGiven){message('certificateRequestsMsg','ሙሉ ስምና ሁለቱንም ቀኖች ያስገቡ።','error');return;}
   printBtn.disabled=true;
   try{
-   paper.querySelectorAll('[contenteditable]').forEach(el=>{
+   if(photoElement&&!photoElement.complete){await new Promise(resolve=>{photoElement.onload=resolve;photoElement.onerror=resolve;});}
+  paper.querySelectorAll('[contenteditable]').forEach(el=>{
     // Freeze each field's current typography and alignment for print.
     const shown=getComputedStyle(el);
     el.style.setProperty('font-size',shown.fontSize,'important');

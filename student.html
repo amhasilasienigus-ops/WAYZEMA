@@ -59,6 +59,28 @@ table th{background:rgba(224,204,164,.94) url('./ethiopian-parchment.svg') cente
  #printArea .certificate-paper{display:block!important;position:relative!important;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:1470/1024!important;margin:0!important;padding:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #printArea img{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
 }
+
+/* Student certificate must use the exact same geometry and typography as admin. */
+.certificate-preview{margin-top:14px;padding:12px;background:#f8f3e7;border:1px solid #c9a75c;border-radius:12px}
+.certificate-preview .certificate-paper{position:relative;width:100%;max-width:1100px;margin:auto;aspect-ratio:2048/1365;overflow:hidden;line-height:1;background:#f6e8c8}
+.certificate-preview .certificate-base{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.certificate-preview .certificate-student-photo{position:absolute;left:6.3%;top:4.4%;width:11.2%;height:20.2%;object-fit:cover;border:2px solid #c9a75c;background:#fff}
+.certificate-preview .certificate-student-name{position:absolute;left:15.5%;top:32.6%;width:27%;height:4.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:34px;font-weight:700;white-space:nowrap;overflow:visible;text-decoration:none;background:transparent;border:0}
+.certificate-preview .certificate-issue-date{left:23%;top:67.5%;width:19%;height:3.5%;font-size:28px}
+.certificate-preview .certificate-given-date{left:67%;top:69.5%;width:13%;height:3.5%;font-size:35px}
+.certificate-preview .certificate-graduation-date{position:absolute;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-weight:700;white-space:nowrap;overflow:visible;text-decoration:none;background:transparent;border:0}
+@page{size:A4 landscape;margin:0}
+@media print{
+ html,body{width:297mm!important;height:210mm!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+ body *{visibility:hidden!important}
+ #printArea,#printArea *{visibility:visible!important}
+ #printArea{display:block!important;position:fixed!important;inset:0!important;width:297mm!important;height:210mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
+ #printArea .certificate{display:block!important;width:297mm!important;height:210mm!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #printArea .certificate-paper{display:block!important;position:relative!important;width:297mm!important;height:197.9mm!important;max-width:none!important;aspect-ratio:2048/1365!important;margin:6.05mm auto 0!important;padding:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #printArea img{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ #printArea .certificate-student-name,#printArea .certificate-graduation-date{-webkit-text-size-adjust:none!important;text-size-adjust:none!important}
+ .no-print{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -257,14 +279,30 @@ async function showCertificate(s,r,card,certificate){
  const photoUrl=await resolveCertificatePhoto(s);
  const host=make('div','certificate-preview');host.setAttribute('role','dialog');host.setAttribute('aria-label','የምረቃ ሠርቲፊኬት');
  const paper=make('div','certificate-paper');
- const img=make('img','certificate-base');img.src='https://vugnqnfixbyuzzypvzfj.supabase.co/storage/v1/object/public/waizema-certificates/waizema_certificate_cleaned_template%20%281%29.png';img.alt='የዋይዜማ የበገና ምረቃ ሠርቲፊኬት';img.onerror=()=>{host.remove();setMsg('profileChangeMsg','የሠርቲፊኬቱ መሠረታዊ ምስል አልተከፈተም።','error');};paper.appendChild(img);
+ const img=make('img','certificate-base');img.src='https://vugnqnfixbyuzzypvzfj.supabase.co/storage/v1/object/public/waizema-certificates/waizema_certificate_clean_base%20%281%29.png';img.alt='የዋይዜማ ሠርቲፊኬት';paper.appendChild(img);
+ img.onerror=()=>{host.remove();setMsg('profileChangeMsg','የሠርቲፊኬቱ መሠረታዊ ምስል አልተከፈተም።','error');};
  if(photoUrl){const photo=make('img','certificate-student-photo');photo.src=photoUrl;photo.alt='የሠልጣኙ ፎቶ';paper.appendChild(photo);}
- const name=make('div','certificate-student-name',certificate.certificate_recipient_name||s.full_name||'');name.style.textDecoration='none';name.style.background='rgba(246,232,200,.96)';name.style.border='0';paper.appendChild(name);
- const issue=make('div','certificate-graduation-date',certificate.certificate_issue_date||'');issue.style.cssText+=';left:23%;top:67.5%;width:19%;height:3.5%;text-decoration:none;background:transparent;border:0';paper.appendChild(issue);
- const given=make('div','certificate-graduation-date',certificate.certificate_given_date||'');given.style.cssText+=';left:67%;top:69.5%;width:13%;height:3.5%;text-decoration:none;background:transparent;border:0';paper.appendChild(given);
+ const name=make('div','certificate-student-name',certificate.certificate_recipient_name||s.full_name||'');paper.appendChild(name);
+ const issue=make('div','certificate-graduation-date',certificate.certificate_issue_date||'');issue.classList.add('certificate-issue-date');paper.appendChild(issue);
+ const given=make('div','certificate-graduation-date',certificate.certificate_given_date||'');given.classList.add('certificate-given-date');paper.appendChild(given);
  host.appendChild(paper);
- const actions=make('div','actions no-print');const print=make('button','secondary','አትም / PDF አውርድ');print.type='button';print.addEventListener('click',async()=>{const area=document.getElementById('printArea');if(!area)return;area.innerHTML='';area.appendChild(paper.cloneNode(true));const base=area.querySelector('.certificate-base');if(base&&!base.complete)await new Promise(resolve=>{base.onload=resolve;base.onerror=resolve;});window.print();area.innerHTML='';});
- const close=make('button','secondary','ዝጋ');close.type='button';close.addEventListener('click',()=>host.remove());actions.append(print,close);host.appendChild(actions);card.appendChild(host);host.scrollIntoView({behavior:'smooth',block:'center'});
+ const actions=make('div','actions no-print');const print=make('button','secondary','አትም / PDF አውርድ');print.type='button';
+ print.addEventListener('click',async()=>{
+  const area=document.getElementById('printArea');if(!area)return;
+  const wrap=document.createElement('div');wrap.className='certificate';
+  const copy=paper.cloneNode(true);wrap.appendChild(copy);area.replaceChildren(wrap);
+  try{
+   await document.fonts.load('700 34px "Noto Serif Ethiopic"');
+   await document.fonts.load('700 28px "Noto Serif Ethiopic"');
+   await document.fonts.load('700 35px "Noto Serif Ethiopic"');
+   await document.fonts.ready;
+   const images=[...copy.querySelectorAll('img')];
+   await Promise.all(images.map(image=>image.complete?Promise.resolve():new Promise(resolve=>{image.onload=resolve;image.onerror=resolve;})));
+   window.print();
+  }finally{area.replaceChildren();}
+ });
+ const close=make('button','secondary','ዝጋ');close.type='button';close.addEventListener('click',()=>host.remove());
+ actions.append(print,close);host.appendChild(actions);card.appendChild(host);host.scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('downloadResultsBtn').addEventListener('click',printResultsReport);
 $('studentPhotoInput').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;const token=sessionStorage.getItem('waizema_student_token'),studentId=window.waizemaStudentData?.student?.id;if(!token||!studentId){setMsg('profileChangeMsg','እንደገና ይግቡ።','error');return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setMsg('profileChangeMsg','JPG፣ PNG ወይም WEBP ፎቶ ብቻ ይፈቀዳል።','error');e.target.value='';return;}if(file.size>5*1024*1024){setMsg('profileChangeMsg','ፎቶው ከ5MB በላይ ነው።','error');e.target.value='';return;}const input=e.target;const label=document.querySelector('label[for="studentPhotoInput"]');label.style.opacity='.5';label.style.pointerEvents='none';setMsg('profileChangeMsg','ፎቶዎን በመጫን ላይ...');try{const form=new FormData();form.append('token',token);form.append('file',file);const uploadResponse=await fetch('https://vugnqnfixbyuzzypvzfj.supabase.co/functions/v1/student-photo-upload',{method:'POST',body:form});const data=await uploadResponse.json();if(!uploadResponse.ok||!data?.ok)throw new Error(data?.message||'ፎቶው አልተቀመጠም።');setMsg('profileChangeMsg',data.message,'success');await loadWithToken(token);}catch(err){setMsg('profileChangeMsg','ፎቶውን ማስቀመጥ አልተቻለም፦ '+(err.message||''),'error');}finally{label.style.opacity='1';label.style.pointerEvents='auto';input.value='';}});

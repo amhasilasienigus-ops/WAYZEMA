@@ -259,7 +259,7 @@ async function showCertificate(s,r,card,certificate){
  const paper=make('div','certificate-paper');
  const img=make('img','certificate-base');img.src='https://vugnqnfixbyuzzypvzfj.supabase.co/storage/v1/object/public/waizema-certificates/waizema_certificate_cleaned_template%20%281%29.png';img.alt='የዋይዜማ የበገና ምረቃ ሠርቲፊኬት';img.onerror=()=>{host.remove();setMsg('profileChangeMsg','የሠርቲፊኬቱ መሠረታዊ ምስል አልተከፈተም።','error');};paper.appendChild(img);
  if(photoUrl){const photo=make('img','certificate-student-photo');photo.src=photoUrl;photo.alt='የሠልጣኙ ፎቶ';paper.appendChild(photo);}
- const name=make('div','certificate-student-name',s.full_name||'');name.style.textDecoration='none';name.style.background='rgba(246,232,200,.96)';name.style.border='0';paper.appendChild(name);
+ const name=make('div','certificate-student-name',certificate.certificate_recipient_name||s.full_name||'');name.style.textDecoration='none';name.style.background='rgba(246,232,200,.96)';name.style.border='0';paper.appendChild(name);
  const issue=make('div','certificate-graduation-date',certificate.certificate_issue_date||'');issue.style.cssText+=';left:23%;top:67.5%;width:19%;height:3.5%;text-decoration:none;background:transparent;border:0';paper.appendChild(issue);
  const given=make('div','certificate-graduation-date',certificate.certificate_given_date||'');given.style.cssText+=';left:67%;top:69.5%;width:13%;height:3.5%;text-decoration:none;background:transparent;border:0';paper.appendChild(given);
  host.appendChild(paper);

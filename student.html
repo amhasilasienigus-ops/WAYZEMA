@@ -292,7 +292,8 @@ function printResultsReport(){const data=window.waizemaStudentData||{},s=data.st
 async function resolveCertificatePhoto(s){if(!s?.photo_url)return '';if(/^https?:\/\//i.test(s.photo_url))return s.photo_url;const token=sessionStorage.getItem('waizema_student_token');if(!token)return '';try{const form=new FormData();form.append('action','sign');form.append('token',token);const res=await fetch('https://vugnqnfixbyuzzypvzfj.supabase.co/functions/v1/student-photo-upload',{method:'POST',body:form});const out=await res.json();return out?.ok?out.signed_url||'':'';}catch{return '';}}
 async function showCertificate(s,r,card,certificate){
  if(!(r.is_graduated===true||r.enrollment_status==='ተመርቋል')||certificate?.status!=='issued'||!certificate.certificate_code||!certificate.certificate_recipient_name?.trim()||!certificate.certificate_issue_date?.trim()||!certificate.certificate_given_date?.trim())return;
- const layout=certificate.certificate_layout;\n if(!layout||!['name','issue','given'].every(key=>layout[key]&&Number.isFinite(Number(layout[key].left))&&Number.isFinite(Number(layout[key].top))&&Number.isFinite(Number(layout[key].fontSize))))return;
+ const layout=certificate.certificate_layout;
+ if(!layout||!['name','issue','given'].every(key=>layout[key]&&Number.isFinite(Number(layout[key].left))&&Number.isFinite(Number(layout[key].top))&&Number.isFinite(Number(layout[key].fontSize))))return;
  const photoUrl=await resolveCertificatePhoto(s);
  const host=make('div','certificate-preview');host.setAttribute('role','dialog');host.setAttribute('aria-label','የምረቃ ሠርቲፊኬት');
  const paper=make('div','certificate-paper');

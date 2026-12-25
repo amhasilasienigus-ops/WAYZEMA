@@ -68,13 +68,13 @@ table th{background:rgba(224,204,164,.94) url('./ethiopian-parchment.svg') cente
 .gallery-admin-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}.gallery-admin-card{border:1px solid #b99a68;border-radius:12px;padding:12px;background:rgba(250,241,220,.9)}.gallery-admin-card img{width:100%;height:150px;object-fit:cover;border-radius:8px;background:#eee}.gallery-admin-card h3{font-size:1rem;margin:8px 0 2px;color:#082b4c}.gallery-admin-card p{font-size:.84rem;margin:2px 0}.gallery-admin-card .actions{margin-top:8px}.gallery-admin-card button{padding:8px 12px}
 
 /* WAIZEMA certificate: exact single-page landscape print */
-@page{size:14.7in 10.24in;margin:0}
+@page{size:A4 landscape;margin:0}
 @media print{
- html,body{width:14.7in!important;height:10.24in!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+ html,body{width:297mm!important;height:210mm!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
  body *{visibility:hidden!important}
  #adminPrintArea,#adminPrintArea *{visibility:visible!important}
- #adminPrintArea{display:block!important;position:fixed!important;inset:0!important;width:14.7in!important;height:10.24in!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
- #adminPrintArea .certificate{display:block!important;width:14.7in!important;height:10.24in!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #adminPrintArea{display:block!important;position:fixed!important;inset:0!important;width:297mm!important;height:210mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
+ #adminPrintArea .certificate{display:block!important;width:297mm!important;height:210mm!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #adminPrintArea .certificate-paper{display:block!important;position:relative!important;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:1470/1024!important;margin:0!important;padding:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #adminPrintArea img{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
 }
@@ -978,13 +978,13 @@ async function adminPrintAndIssueCertificate(item,button){
  if(photoUrl&&!/^https?:\/\//i.test(photoUrl)){try{const signed=await db.storage.from('waizema-student-photos').createSignedUrl(photoUrl,300);photoUrl=signed.data?.signedUrl||'';}catch{photoUrl='';}}
  if(photoUrl){const photo=document.createElement('img');photo.src=photoUrl;photo.alt='የተማሪ ፎቶ';photo.style.cssText='position:absolute;left:6.3%;top:4.4%;width:11.2%;height:20.2%;object-fit:cover;border:2px solid #c9a75c;background:#fff';paper.appendChild(photo);}
  const name=document.createElement('div');name.textContent=item.student_name||'';
- name.style.cssText='position:absolute;left:15.5%;top:32.6%;width:27%;height:4.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-decoration:none;background:rgba(246,232,200,.96);border:0';
+ name.style.cssText='position:absolute;left:15.5%;top:32.6%;width:27%;height:4.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-decoration:none;background:transparent;border:0';
  paper.appendChild(name);
  const issue=document.createElement('div');issue.textContent=issueDate.trim();
  issue.style.cssText='position:absolute;left:23%;top:67.5%;width:19%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none;background:rgba(246,232,200,.96);border:0';
  paper.appendChild(issue);
  const given=document.createElement('div');given.textContent=givenDate.trim();
- given.style.cssText='position:absolute;left:56%;top:67.5%;width:19%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none;background:rgba(246,232,200,.96);border:0';
+ given.style.cssText='position:absolute;left:67%;top:69.5%;width:13%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none;background:rgba(246,232,200,.96);border:0';
  paper.appendChild(given);
  wrap.appendChild(paper);area.innerHTML='';area.appendChild(wrap);
  button.disabled=true;

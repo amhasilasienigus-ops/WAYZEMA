@@ -1021,20 +1021,27 @@ async function adminPrintAndIssueCertificate(item,button){
   printBtn.disabled=true;
   try{
    if(photoElement&&!photoElement.complete){await new Promise(resolve=>{photoElement.onload=resolve;photoElement.onerror=resolve;});}
-  paper.querySelectorAll('[contenteditable]').forEach(el=>{
-    // Freeze each field's current typography and alignment for print.
+  // Scale editable typography with the certificate canvas: phone preview is narrower than A4 print.
+   await document.fonts.ready;
+   const editorPaperWidth=paper.getBoundingClientRect().width;
+   const printPaperWidth=297*96/25.4;
+   if(!editorPaperWidth)throw new Error('የሠርቲፊኬቱ የኤዲተር መጠን ሊነበብ አልቻለም። ገጹን እንደገና ክፈቱ።');
+   const printScale=printPaperWidth/editorPaperWidth;
+   paper.querySelectorAll('[contenteditable]').forEach(el=>{
     const shown=getComputedStyle(el);
-    el.style.setProperty('font-size',shown.fontSize,'important');
+    const fontSize=parseFloat(shown.fontSize);
+    if(Number.isFinite(fontSize))el.style.setProperty('font-size',(fontSize*printScale)+'px','important');
+    const lineHeight=parseFloat(shown.lineHeight);
+    el.style.setProperty('--editor-line-height',Number.isFinite(lineHeight)?(lineHeight*printScale)+'px':'normal');
+    const letterSpacing=parseFloat(shown.letterSpacing);
+    el.style.setProperty('--editor-letter-spacing',Number.isFinite(letterSpacing)?(letterSpacing*printScale)+'px':'normal');
     el.style.setProperty('--editor-font-family',shown.fontFamily);
     el.style.setProperty('--editor-font-weight',shown.fontWeight);
     el.style.setProperty('--editor-text-align',shown.textAlign);
     el.style.setProperty('--editor-justify-content',shown.justifyContent);
     el.style.setProperty('--editor-align-items',shown.alignItems);
-    el.style.setProperty('--editor-line-height',shown.lineHeight);
-    el.style.setProperty('--editor-letter-spacing',shown.letterSpacing);
     el.style.outline='none';el.style.cursor='default';
    });
-   await document.fonts.ready;
    window.print();
    if(!confirm('ሠርቲፊኬቱን አትመዋል? እሺ ካሉ ብቻ ለተማሪው ይሰጣል።')){printBtn.disabled=false;return;}
    const {data,error}=await db.rpc('waizema_admin_issue_certificate',{p_request_id:item.id,p_issue_date:finalIssue,p_given_date:finalGiven,p_recipient_name:finalName});

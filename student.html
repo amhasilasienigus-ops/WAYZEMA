@@ -346,7 +346,11 @@ async function showCertificate(s,r,card,certificate){
   const x=Number.isFinite(left)&&left>=0&&left<=100?left:fallback.left;
   const y=Number.isFinite(top)&&top>=0&&top<=100?top:fallback.top;
   const size=Number.isFinite(fontSize)&&fontSize>=8&&fontSize<=100?fontSize:fallback.fontSize;
-  el.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;width:'+fallback.width+'%;height:'+fallback.height+'%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:'+size+'px;font-weight:700;white-space:nowrap;overflow:visible;text-decoration:none;background:transparent;border:0';
+  // Match the admin editor's 1100px certificate canvas when displaying on a phone.
+  el.dataset.certificateBaseFontSize=String(size);
+  const previewScale=paper.getBoundingClientRect().width/1100;
+  const previewFontSize=size*(Number.isFinite(previewScale)&&previewScale>0?previewScale:1);
+  el.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;width:'+fallback.width+'%;height:'+fallback.height+'%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:'+previewFontSize+'px;font-weight:700;white-space:nowrap;overflow:visible;text-decoration:none;background:transparent;border:0';
   paper.appendChild(el);return el;
  };
  addIssuedText(certificate.certificate_recipient_name,layout.name,{width:27,height:4.5},'የተማሪ ስም');

@@ -371,7 +371,21 @@ async function showCertificate(s,r,card,certificate){
   }finally{area.replaceChildren();}
  });
  const close=make('button','secondary','ዝጋ');close.type='button';close.addEventListener('click',()=>host.remove());
- actions.append(print,close);host.appendChild(actions);card.appendChild(host);host.scrollIntoView({behavior:'smooth',block:'center'});
+ actions.append(print,close);host.appendChild(actions);card.appendChild(host);
+ // The paper must be attached before measuring its responsive width.
+ const applyIssuedCertificatePreviewScale=()=>{
+  const paperWidth=paper.getBoundingClientRect().width;
+  if(!Number.isFinite(paperWidth)||paperWidth<=0)return;
+  const previewScale=paperWidth/1100;
+  paper.querySelectorAll('div[aria-label]').forEach(el=>{
+   const baseSize=Number(el.dataset.certificateBaseFontSize);
+   if(Number.isFinite(baseSize)&&baseSize>0)el.style.setProperty('font-size',(baseSize*previewScale)+'px','important');
+  });
+ };
+ applyIssuedCertificatePreviewScale();
+ window.addEventListener('resize',applyIssuedCertificatePreviewScale,{passive:true});
+ close.addEventListener('click',()=>window.removeEventListener('resize',applyIssuedCertificatePreviewScale),{once:true});
+ host.scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('downloadResultsBtn').addEventListener('click',printResultsReport);
 $('studentPhotoInput').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;const token=sessionStorage.getItem('waizema_student_token'),studentId=window.waizemaStudentData?.student?.id;if(!token||!studentId){setMsg('profileChangeMsg','እንደገና ይግቡ።','error');return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setMsg('profileChangeMsg','JPG፣ PNG ወይም WEBP ፎቶ ብቻ ይፈቀዳል።','error');e.target.value='';return;}if(file.size>5*1024*1024){setMsg('profileChangeMsg','ፎቶው ከ5MB በላይ ነው።','error');e.target.value='';return;}const input=e.target;const label=document.querySelector('label[for="studentPhotoInput"]');label.style.opacity='.5';label.style.pointerEvents='none';setMsg('profileChangeMsg','ፎቶዎን በመጫን ላይ...');try{const form=new FormData();form.append('token',token);form.append('file',file);const uploadResponse=await fetch('https://vugnqnfixbyuzzypvzfj.supabase.co/functions/v1/student-photo-upload',{method:'POST',body:form});const data=await uploadResponse.json();if(!uploadResponse.ok||!data?.ok)throw new Error(data?.message||'ፎቶው አልተቀመጠም።');setMsg('profileChangeMsg',data.message,'success');await loadWithToken(token);}catch(err){setMsg('profileChangeMsg','ፎቶውን ማስቀመጥ አልተቻለም፦ '+(err.message||''),'error');}finally{label.style.opacity='1';label.style.pointerEvents='auto';input.value='';}});

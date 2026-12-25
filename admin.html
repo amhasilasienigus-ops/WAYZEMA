@@ -973,7 +973,7 @@ async function adminPrintAndIssueCertificate(item,button){
  try{await new Promise((resolve,reject)=>{if(bg.complete&&bg.naturalWidth){resolve();return;}bg.onload=resolve;bg.onerror=()=>reject(new Error('የሠርቲፊኬቱ መሠረታዊ ምስል አልተከፈተም።'));});}
  catch(err){message('certificateRequestsMsg',err.message,'error');return;}
  let photoUrl=item.photo_url||'';
- if(photoUrl&&!/^https?:\\/\\//i.test(photoUrl)){try{const signed=await db.storage.from('waizema-student-photos').createSignedUrl(photoUrl,300);photoUrl=signed.data?.signedUrl||'';}catch{photoUrl='';}}
+ if(photoUrl&&!/^https?:\/\//i.test(photoUrl)){try{const signed=await db.storage.from('waizema-student-photos').createSignedUrl(photoUrl,300);photoUrl=signed.data?.signedUrl||'';}catch{photoUrl='';}}
  if(photoUrl){const photo=document.createElement('img');photo.src=photoUrl;photo.alt='የተማሪ ፎቶ';photo.style.cssText='position:absolute;left:6.3%;top:4.4%;width:11.2%;height:20.2%;object-fit:cover;border:2px solid #c9a75c;background:#fff';paper.appendChild(photo);}
  const addEditable=(value,css,label)=>{const el=document.createElement('div');el.contentEditable='true';el.setAttribute('role','textbox');el.setAttribute('aria-label',label);el.spellcheck=false;el.textContent=value;el.style.cssText=css+';cursor:text;outline:1px dashed rgba(7,55,99,.28);';paper.appendChild(el);return el;};
  const name=addEditable(recipient.trim(),'position:absolute;left:15.5%;top:32.6%;width:27%;height:4.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-decoration:none;background:transparent;border:0','ሙሉ ስም');

@@ -990,33 +990,41 @@ async function adminPrintAndIssueCertificate(item,button){
  photoBox.append(photoInput,photoStatus);controls.appendChild(photoBox);
  const addSizeControl=(label,el,initial)=>{const box=document.createElement('label');box.style.cssText='display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px';box.textContent=label;const input=document.createElement('input');input.type='number';input.min='8';input.max='100';input.step='1';input.value=String(initial);input.setAttribute('aria-label',label+' የፎንት መጠን');input.style.cssText='width:88px;padding:8px;border:1px solid #b99b4c;border-radius:6px;font-size:16px';input.addEventListener('input',()=>{const n=Number(input.value);if(Number.isFinite(n)&&n>=8&&n<=100)el.style.fontSize=n+'px';});box.appendChild(input);controls.appendChild(box);};
  addSizeControl('የስም መጠን (px)',name,34);addSizeControl('የመጀመሪያ ቀን (px)',issue,28);addSizeControl('የሁለተኛ ቀን (px)',given,35);
- // One shared position controller moves all three editable certificate texts together.
+ // One compact position controller follows whichever certificate text the user selects.
  const positionTargets=[
-  {el:name,left:15.5,top:32.6},
-  {el:issue,left:23,top:67.5},
-  {el:given,left:67,top:69.5}
+  {key:'name',label:'የስም ቦታ',el:name,left:15.5,top:32.6},
+  {key:'issue',label:'የመጀመሪያ ቀን ቦታ',el:issue,left:23,top:67.5},
+  {key:'given',label:'የሁለተኛ ቀን ቦታ',el:given,left:67,top:69.5}
  ];
+ let activePositionTarget=positionTargets[0];
  const positionBox=document.createElement('fieldset');
  positionBox.style.cssText='display:grid;grid-template-columns:1fr;gap:9px;min-width:min(280px,100%);max-width:100%;flex:1 1 280px;margin:0;padding:10px 12px;border:1px solid #c9ad68;border-radius:8px;background:#fffaf0';
- const positionLegend=document.createElement('legend');positionLegend.textContent='የሦስቱም ጽሑፎች የጋራ ቦታ መቆጣጠሪያ';positionLegend.style.cssText='font-weight:700;font-size:14px;padding:0 5px;color:#073763';positionBox.appendChild(positionLegend);
- const positionHint=document.createElement('div');positionHint.textContent='አንድ ጊዜ ሲያንቀሳቅሱ ስሙና ሁለቱም ቀኖች አብረው ይንቀሳቀሳሉ።';positionHint.style.cssText='font-size:12px;color:#073763;text-align:center';positionBox.appendChild(positionHint);
- const sharedOffset={left:0,top:0},positionRows={};
+ const positionLegend=document.createElement('legend');positionLegend.textContent='የተመረጠው ጽሑፍ ቦታ መቆጣጠሪያ';positionLegend.style.cssText='font-weight:700;font-size:14px;padding:0 5px;color:#073763';positionBox.appendChild(positionLegend);
+ const selectedPositionLabel=document.createElement('div');selectedPositionLabel.style.cssText='font-size:12px;color:#073763;text-align:center;font-weight:700';positionBox.appendChild(selectedPositionLabel);
+ const positionRows={};
  const makeSharedAxis=(axis,title)=>{
   const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:58px minmax(80px,1fr) 76px;gap:7px;align-items:center;margin:0;font-size:13px;font-weight:700';
   const caption=document.createElement('span');caption.textContent=title;
-  const slider=document.createElement('input');slider.type='range';slider.min='-10';slider.max='10';slider.step='0.1';slider.value='0';slider.style.cssText='width:100%;padding:0;margin:0;accent-color:#073763;touch-action:pan-y';
-  const number=document.createElement('input');number.type='number';number.min='-10';number.max='10';number.step='0.1';number.value='0';number.setAttribute('aria-label',title+' የጋራ ማካካሻ በመቶ');number.style.cssText='width:76px;box-sizing:border-box;padding:7px 4px;border:1px solid #b99b4c;border-radius:6px;font-size:14px;text-align:center';
-  const apply=(v)=>{const n=Number(v);if(!Number.isFinite(n)||n< -10||n>10)return;sharedOffset[axis]=n;positionTargets.forEach(target=>{target.el.style[axis]=(target[axis]+n)+'%';});slider.value=String(n);number.value=n.toFixed(1);};
+  const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.step='0.1';slider.style.cssText='width:100%;padding:0;margin:0;accent-color:#073763;touch-action:pan-y';
+  const number=document.createElement('input');number.type='number';number.min='0';number.max='100';number.step='0.1';number.setAttribute('aria-label',title+' በመቶ');number.style.cssText='width:76px;box-sizing:border-box;padding:7px 4px;border:1px solid #b99b4c;border-radius:6px;font-size:14px;text-align:center';
+  const apply=(v)=>{const n=Number(v);if(!Number.isFinite(n)||n<0||n>100)return;activePositionTarget.el.style[axis]=n+'%';slider.value=String(n);number.value=n.toFixed(1);};
   slider.addEventListener('input',()=>apply(slider.value));
   number.addEventListener('input',()=>{if(number.value.trim()!=='')apply(number.value);});
-  number.addEventListener('change',()=>{if(number.value.trim()===''){slider.value=String(sharedOffset[axis]);number.value=sharedOffset[axis].toFixed(1);}else apply(number.value);});
+  number.addEventListener('change',()=>{if(number.value.trim()===''){syncPositionControls();}else apply(number.value);});
   row.append(caption,slider,number);positionBox.appendChild(row);positionRows[axis]={slider,number};
  };
+ const syncPositionControls=()=>{
+  selectedPositionLabel.textContent='የተመረጠው፦ '+activePositionTarget.label;
+  ['left','top'].forEach(axis=>{const fallback=activePositionTarget[axis];const value=parseFloat(activePositionTarget.el.style[axis]);const n=Number.isFinite(value)?value:fallback;positionRows[axis].slider.value=String(n);positionRows[axis].number.value=n.toFixed(1);});
+  positionTargets.forEach(target=>{target.el.style.outline=target===activePositionTarget?'2px solid #d4af37':'1px dashed rgba(7,55,99,.28)';});
+ };
+ const selectPositionTarget=(target)=>{activePositionTarget=target;syncPositionControls();};
+ positionTargets.forEach(target=>{target.el.style.cursor='pointer';target.el.addEventListener('click',()=>selectPositionTarget(target));target.el.addEventListener('focus',()=>selectPositionTarget(target));});
  makeSharedAxis('left','ግራ / ቀኝ');makeSharedAxis('top','ላይ / ታች');
- const sharedNudges=document.createElement('div');sharedNudges.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:2px';
- const addSharedNudge=(caption,axis,delta)=>{const b=document.createElement('button');b.type='button';b.textContent=caption;b.setAttribute('aria-label',caption+' ሦስቱንም ጽሑፎች ያንቀሳቅስ');b.style.cssText='min-width:42px;padding:7px 10px;border:1px solid #b99b4c;border-radius:7px;background:#f4ead0;color:#073763;font-size:17px;font-weight:700;line-height:1';b.addEventListener('click',()=>{const next=Math.max(-10,Math.min(10,Math.round((sharedOffset[axis]+delta)*10)/10));positionRows[axis].slider.value=String(next);positionRows[axis].number.value=next.toFixed(1);positionTargets.forEach(target=>{target.el.style[axis]=(target[axis]+next)+'%';});sharedOffset[axis]=next;});sharedNudges.appendChild(b);};
- addSharedNudge('←','left',-0.5);addSharedNudge('→','left',0.5);addSharedNudge('↑','top',-0.5);addSharedNudge('↓','top',0.5);positionBox.appendChild(sharedNudges);
- controls.appendChild(positionBox);
+ const addSharedNudge=(caption,axis,delta)=>{const button=document.createElement('button');button.type='button';button.textContent=caption;button.style.cssText='padding:8px 12px;min-width:42px';button.addEventListener('click',()=>{const current=parseFloat(activePositionTarget.el.style[axis]);const base=Number.isFinite(current)?current:activePositionTarget[axis];const next=Math.max(0,Math.min(100,base+delta));activePositionTarget.el.style[axis]=next+'%';syncPositionControls();});return button;};
+ const sharedNudges=document.createElement('div');sharedNudges.style.cssText='display:flex;justify-content:center;gap:8px;flex-wrap:wrap';
+ sharedNudges.append(addSharedNudge('←','left',-0.5),addSharedNudge('→','left',0.5),addSharedNudge('↑','top',-0.5),addSharedNudge('↓','top',0.5));positionBox.appendChild(sharedNudges);
+ controls.appendChild(positionBox);syncPositionControls();
  const help=document.createElement('p');help.textContent='ስሙንና ቀኖቹን በሠርቲፊኬቱ ላይ በቀጥታ ያርትዑ። የፎንት መጠንን በቁጥር፣ ቦታቸውንም በግራ/ቀኝ እና ላይ/ታች መቆጣጠሪያዎች ያስተካክሉ።';help.style.cssText='text-align:center;font-weight:700;color:#073763;padding:6px 4px;margin:0';controls.appendChild(help);area.appendChild(controls);
  const printBtn=document.createElement('button');printBtn.type='button';printBtn.className='certificate-editor-controls';printBtn.textContent='አትም እና ሠርቲፊኬቱን ስጥ';printBtn.style.cssText='display:block;margin:12px auto;padding:12px 22px;border:0;border-radius:8px;background:#073763;color:white;font-weight:700;font-size:16px';
  printBtn.onclick=async()=>{

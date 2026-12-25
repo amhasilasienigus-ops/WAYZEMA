@@ -960,29 +960,30 @@ async function loadCertificateRequests(){
  message('certificateRequestsMsg',rows.length+' ጥያቄዎች');
 }
 async function adminPrintAndIssueCertificate(item,button){
- if(!confirm((item.student_name||'ተማሪ')+' · '+(item.course_name||'')+' · '+(item.round_name||'')+'\\nየሠርቲፊኬት መረጃዎችን ለማስተካከል ይቀጥሉ?'))return;
- const recipient=prompt('የሠልጣኙን ሙሉ ስም ያስገቡ።',item.student_name||'');if(recipient===null)return;
- const issueDate=prompt('የተሰጠበት ቀን ያስገቡ።', '');if(issueDate===null)return;
- const givenDate=prompt('ዘተውህበ ቦቱ ዕለት ያስገቡ።','');if(givenDate===null)return;
- if(!recipient.trim()||!issueDate.trim()||!givenDate.trim()){message('certificateRequestsMsg','ሙሉ ስምና ሁለቱንም ቀኖች ያስገቡ።','error');return;}
+ if(!confirm((item.student_name||'ተማሪ')+' · '+(item.course_name||'')+' · '+(item.round_name||'')+'\\nየሠርቲፊኬቱን አርትዖት ይክፈቱ?'))return;
+ const recipient=item.student_name||'';
+ const issueDate='';
+ const givenDate='';
  const area=$('adminPrintArea');if(!area)return;
  const wrap=document.createElement('div');wrap.className='certificate';
  const paper=document.createElement('div');paper.className='certificate-paper';
- paper.style.cssText='position:relative;width:100%;max-width:1100px;margin:auto;aspect-ratio:1470/1024;overflow:hidden;line-height:1;background:#f6e8c8';
- const bg=document.createElement('img');bg.src='https://vugnqnfixbyuzzypvzfj.supabase.co/storage/v1/object/public/waizema-certificates/waizema_certificate_cleaned_template%20%281%29.png';bg.alt='የዋይዜማ ሠርቲፊኬት';bg.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:fill';paper.appendChild(bg);
+ paper.style.cssText='position:relative;width:100%;max-width:1100px;margin:auto;aspect-ratio:2048/1365;overflow:hidden;line-height:1;background:#f6e8c8';
+ const bg=document.createElement('img');bg.src='https://vugnqnfixbyuzzypvzfj.supabase.co/storage/v1/object/public/waizema-certificates/waizema_certificate_clean_base%20%281%29.png';bg.alt='የዋይዜማ ሠርቲፊኬት';bg.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:fill';paper.appendChild(bg);
  try{await new Promise((resolve,reject)=>{if(bg.complete&&bg.naturalWidth){resolve();return;}bg.onload=resolve;bg.onerror=()=>reject(new Error('የሠርቲፊኬቱ መሠረታዊ ምስል አልተከፈተም።'));});}
  catch(err){message('certificateRequestsMsg',err.message,'error');return;}
  let photoUrl=item.photo_url||'';
  if(photoUrl&&!/^https?:\/\//i.test(photoUrl)){try{const signed=await db.storage.from('waizema-student-photos').createSignedUrl(photoUrl,300);photoUrl=signed.data?.signedUrl||'';}catch{photoUrl='';}}
  if(photoUrl){const photo=document.createElement('img');photo.src=photoUrl;photo.alt='የተማሪ ፎቶ';photo.style.cssText='position:absolute;left:6.3%;top:4.4%;width:11.2%;height:20.2%;object-fit:cover;border:2px solid #c9a75c;background:#fff';paper.appendChild(photo);}
  const addEditable=(value,css,label)=>{const el=document.createElement('div');el.contentEditable='true';el.setAttribute('role','textbox');el.setAttribute('aria-label',label);el.spellcheck=false;el.textContent=value;el.style.cssText=css+';cursor:text;outline:1px dashed rgba(7,55,99,.28);';paper.appendChild(el);return el;};
- // FONT-SIZE RULE: Match each editable value to the printed label on its own line; never shrink or auto-fit text.
- // «ለ...» = student name; «የተሰጠበት ቀን ...» = issue date; «ዘተውህበ ቦቱ ዕለት ...» = given date.
- const name=addEditable(recipient.trim(),'position:absolute;left:15.5%;top:32.6%;width:27%;height:4.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:34px;font-weight:700;white-space:nowrap;overflow:hidden;text-decoration:none;background:transparent;border:0','ሙሉ ስም');
- const issue=addEditable(issueDate.trim(),'position:absolute;left:23%;top:67.5%;width:19%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:28px;font-weight:700;white-space:nowrap;text-decoration:none;background:transparent;border:0','የተሰጠበት ቀን');
- const given=addEditable(givenDate.trim(),'position:absolute;left:67%;top:69.5%;width:13%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:35px;font-weight:700;white-space:nowrap;text-decoration:none;background:transparent;border:0','ዘተውህበ ቦቱ ዕለት');
+ // The three certificate text fields are edited directly on the certificate.
+ const name=addEditable(recipient.trim(),'position:absolute;left:15.5%;top:32.6%;width:27%;height:4.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:34px;font-weight:700;white-space:nowrap;overflow:visible;text-decoration:none;background:transparent;border:0','የተማሪ ስም');
+ const issue=addEditable(issueDate,'position:absolute;left:23%;top:67.5%;width:19%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:28px;font-weight:700;white-space:nowrap;overflow:visible;text-decoration:none;background:transparent;border:0','የተሰጠበት ቀን');
+ const given=addEditable(givenDate,'position:absolute;left:67%;top:69.5%;width:13%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:35px;font-weight:700;white-space:nowrap;overflow:visible;text-decoration:none;background:transparent;border:0','ዘተውህበ ቦቱ ዕለት');
  wrap.appendChild(paper);area.innerHTML='';area.appendChild(wrap);
- const note=document.createElement('p');note.textContent='የሠርቲፊኬት መረጃ መሙያ፦ «ለ...» — የተማሪው ስም። «የተሰጠበት ቀን ...» — ቀኑ። «ዘተውህበ ቦቱ ዕለት ...» — ቀኑ። በሠርቲፊኬቱ ላይ የሚታዩትን ሦስቱን መስኮች በቀጥታ ይንኩና ያስተካክሉ፤ ከዚያ አትም ይጫኑ።';note.style.cssText='text-align:center;font-weight:700;color:#073763;padding:10px';area.prepend(note);
+ const controls=document.createElement('div');controls.className='certificate-editor-controls';controls.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:center;margin:12px auto;padding:12px;background:#f4ead0;border:1px solid #d6bd7a;border-radius:10px;color:#073763';
+ const addSizeControl=(label,el,initial)=>{const box=document.createElement('label');box.style.cssText='display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px';box.textContent=label;const input=document.createElement('input');input.type='number';input.min='8';input.max='100';input.step='1';input.value=String(initial);input.setAttribute('aria-label',label+' የፎንት መጠን');input.style.cssText='width:88px;padding:8px;border:1px solid #b99b4c;border-radius:6px;font-size:16px';input.addEventListener('input',()=>{const n=Number(input.value);if(Number.isFinite(n)&&n>=8&&n<=100)el.style.fontSize=n+'px';});box.appendChild(input);controls.appendChild(box);};
+ addSizeControl('የስም መጠን (px)',name,34);addSizeControl('የመጀመሪያ ቀን (px)',issue,28);addSizeControl('የሁለተኛ ቀን (px)',given,35);
+ const help=document.createElement('p');help.textContent='በሠርቲፊኬቱ ላይ ጽሑፉን በቀጥታ ይንኩና ያስተካክሉ፤ ከላይ ያለውን ቁጥር በመቀየር የፎንት መጠኑን ያስተካክሉ።';help.style.cssText='text-align:center;font-weight:700;color:#073763;padding:6px 4px;margin:0';controls.appendChild(help);area.appendChild(controls);
  const printBtn=document.createElement('button');printBtn.type='button';printBtn.textContent='አትም እና ሠርቲፊኬቱን ስጥ';printBtn.style.cssText='display:block;margin:12px auto;padding:12px 22px;border:0;border-radius:8px;background:#073763;color:white;font-weight:700;font-size:16px';
  printBtn.onclick=async()=>{
   const finalName=name.textContent.trim(),finalIssue=issue.textContent.trim(),finalGiven=given.textContent.trim();

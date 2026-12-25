@@ -978,13 +978,13 @@ async function adminPrintAndIssueCertificate(item,button){
  if(photoUrl&&!/^https?:\/\//i.test(photoUrl)){try{const signed=await db.storage.from('waizema-student-photos').createSignedUrl(photoUrl,300);photoUrl=signed.data?.signedUrl||'';}catch{photoUrl='';}}
  if(photoUrl){const photo=document.createElement('img');photo.src=photoUrl;photo.alt='የተማሪ ፎቶ';photo.style.cssText='position:absolute;left:6.3%;top:4.4%;width:11.2%;height:20.2%;object-fit:cover;border:2px solid #c9a75c;background:#fff';paper.appendChild(photo);}
  const name=document.createElement('div');name.textContent=item.student_name||'';
- name.style.cssText='position:absolute;left:15.5%;top:32.6%;width:27%;height:4.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-decoration:none;background:transparent;border:0';
+ name.style.cssText='position:absolute;left:15.5%;top:32.6%;width:27%;height:4.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-decoration:none;background:rgba(246,232,200,.96);border:0';
  paper.appendChild(name);
  const issue=document.createElement('div');issue.textContent=issueDate.trim();
- issue.style.cssText='position:absolute;left:23%;top:67.5%;width:19%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none;background:transparent;border:0';
+ issue.style.cssText='position:absolute;left:23%;top:67.5%;width:19%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none;background:rgba(246,232,200,.96);border:0';
  paper.appendChild(issue);
  const given=document.createElement('div');given.textContent=givenDate.trim();
- given.style.cssText='position:absolute;left:56%;top:67.5%;width:19%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none;background:transparent;border:0';
+ given.style.cssText='position:absolute;left:56%;top:67.5%;width:19%;height:3.5%;display:flex;align-items:center;justify-content:center;color:#073763;font-family:"Noto Serif Ethiopic",serif;font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none;background:rgba(246,232,200,.96);border:0';
  paper.appendChild(given);
  wrap.appendChild(paper);area.innerHTML='';area.appendChild(wrap);
  button.disabled=true;

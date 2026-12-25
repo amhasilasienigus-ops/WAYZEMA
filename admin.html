@@ -77,7 +77,7 @@ table th{background:rgba(224,204,164,.94) url('./ethiopian-parchment.svg') cente
  #adminPrintArea .certificate{display:block!important;width:297mm!important;height:210mm!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #adminPrintArea .certificate-paper{display:block!important;position:relative!important;width:297mm!important;height:197.9mm!important;max-width:none!important;aspect-ratio:2048/1365!important;margin:6.05mm auto 0!important;padding:0!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important}
  #adminPrintArea img{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
- #adminPrintArea .certificate-paper [contenteditable="true"]{font-size:var(--editor-font-size, 34px)!important}
+ #adminPrintArea .certificate-paper [contenteditable="true"]{font-size:var(--editor-font-size, 34px)!important;font-family:var(--editor-font-family,"Noto Serif Ethiopic",serif)!important;font-weight:var(--editor-font-weight,700)!important;text-align:var(--editor-text-align,center)!important;justify-content:var(--editor-justify-content,center)!important;align-items:var(--editor-align-items,center)!important;line-height:var(--editor-line-height,normal)!important;letter-spacing:var(--editor-letter-spacing,normal)!important}
  #adminPrintArea .certificate-editor-controls{display:none!important}
 }
 </style>
@@ -1016,10 +1016,19 @@ async function adminPrintAndIssueCertificate(item,button){
   printBtn.disabled=true;
   try{
    paper.querySelectorAll('[contenteditable]').forEach(el=>{
-    // Print the exact font size currently shown in the certificate editor.
-    el.style.setProperty('--editor-font-size',getComputedStyle(el).fontSize);
+    // Freeze each field's current typography and alignment for print.
+    const shown=getComputedStyle(el);
+    el.style.setProperty('--editor-font-size',shown.fontSize);
+    el.style.setProperty('--editor-font-family',shown.fontFamily);
+    el.style.setProperty('--editor-font-weight',shown.fontWeight);
+    el.style.setProperty('--editor-text-align',shown.textAlign);
+    el.style.setProperty('--editor-justify-content',shown.justifyContent);
+    el.style.setProperty('--editor-align-items',shown.alignItems);
+    el.style.setProperty('--editor-line-height',shown.lineHeight);
+    el.style.setProperty('--editor-letter-spacing',shown.letterSpacing);
     el.style.outline='none';el.style.cursor='default';
    });
+   await document.fonts.ready;
    window.print();
    if(!confirm('ሠርቲፊኬቱን አትመዋል? እሺ ካሉ ብቻ ለተማሪው ይሰጣል።')){printBtn.disabled=false;return;}
    const {data,error}=await db.rpc('waizema_admin_issue_certificate',{p_request_id:item.id,p_issue_date:finalIssue,p_given_date:finalGiven,p_recipient_name:finalName});

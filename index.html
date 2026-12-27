@@ -113,6 +113,23 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .founder-gallery-slide img{height:auto!important;aspect-ratio:16/9;object-fit:contain!important;object-position:center!important}
 @media(max-width:700px){.gallery-item img{height:auto;aspect-ratio:16/9;object-fit:contain}}
 
+
+/* Waizema archive main menu and four linked spiritual pages */
+.archive-nav{position:relative;display:block}
+.archive-nav>summary{list-style:none;cursor:pointer;color:var(--navy);font-size:.87rem;font-weight:800;white-space:nowrap}
+.archive-nav>summary::-webkit-details-marker{display:none}
+.archive-nav>summary i{font-size:.72rem;color:#9b762d;margin-left:4px;transition:transform .2s}
+.archive-nav[open]>summary i{transform:rotate(180deg)}
+.archive-submenu{position:absolute;top:calc(100% + 12px);left:0;min-width:255px;display:grid;gap:0;padding:7px;background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);z-index:60}
+.archive-submenu a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--navy);font-size:.84rem;font-weight:700;line-height:1.55}
+.archive-submenu a:hover{background:#f3e8cf;color:#765416}
+@media(max-width:900px){
+ .archive-nav{width:100%}
+ .archive-nav>summary{padding:9px 0}
+ .archive-submenu{position:static;min-width:0;margin:5px 0 7px 12px;padding:5px;border-radius:10px;box-shadow:none;background:rgba(243,232,207,.65)}
+ .archive-submenu a{padding:9px 12px;white-space:normal}
+}
+
 </style>
 </head>
 <body>
@@ -120,7 +137,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <header class="site-header"><div class="nav-wrap">
 <a class="brand" href="#home"><span class="brand-mark"><img src="logo-waizema.jpg" alt="የዋይዜማ አርማ"></span><span>ዋይዜማ<small>የበገናና መንፈሳዊ ጥበባት ማዕከል</small></span></a>
 <button class="menu-toggle" id="menuToggle" aria-label="ማውጫ ክፈት" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
-<nav class="nav-links" id="navLinks" aria-label="ዋና ማውጫ"><a href="#home">መነሻ</a><a href="#about">ስለ እኛ</a><a href="#programs">ሥልጠናዎች</a><a href="#admission">መመዝገቢያ</a><a href="#gallery">ማዕከለ-ምስል</a><a href="/media.html">የዝማሬ ቤተ መዛግብት</a><a href="#contact">ያግኙን</a><a class="portal-link" href="/student.html">የተማሪ መግቢያ</a></nav>
+<nav class="nav-links" id="navLinks" aria-label="ዋና ማውጫ"><a href="#home">መነሻ</a><a href="#about">ስለ እኛ</a><a href="#programs">ሥልጠናዎች</a><a href="#admission">መመዝገቢያ</a><a href="#gallery">ማዕከለ-ምስል</a><details class="archive-nav"><summary>የዋይዜማ ቤተ መዛግብት <i class="fa-solid fa-chevron-down"></i></summary><div class="archive-submenu"><a href="/media.html">የዜማ ቤተ መዛግብት</a><a href="/begena-lab.html">የበገና ማስተካከያና ትምህርት</a><a href="/orthodox-calendar.html">የኢትዮጵያ ኦርቶዶክስ ቀን መቁጠሪያ</a><a href="/prayer-psalms-family.html">ጸሎት፣ መዝሙረ ዳዊትና ቤተሰብ</a></div></details><a href="#contact">ያግኙን</a><a class="portal-link" href="/student.html">የተማሪ መግቢያ</a></nav>
 <a class="btn" href="#admission"><i class="fa-solid fa-user-plus"></i> አሁን ይመዝገቡ</a>
 </div></header>
 <main>
@@ -166,7 +183,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <section class="cta-band"><h2>የጥበብ ጉዞዎን ዛሬ ይጀምሩ</h2><p>የበገናንና የጥንታዊ ጥበብን ትምህርት በዋይዜማ ይቀላቀሉ።</p><a class="btn" href="#admission">አሁን ይመዝገቡ</a></section>
 <section class="section" id="contact"><div class="section-head"><div class="eyebrow">CONTACT</div><h2>ያግኙን</h2><p>ለምዝገባ፣ ለሥልጠና ዝርዝርና ለተጨማሪ መረጃ ያግኙን።</p></div><div class="contact-grid"><div class="contact-card"><i class="fa-solid fa-phone"></i><h3>ስልክ</h3><a href="tel:+251918486017">+251 918 486 017</a></div><div class="contact-card"><i class="fa-solid fa-envelope"></i><h3>ኢሜይል</h3><a href="mailto:amhasilasienigus@gmail.com">amhasilasienigus@gmail.com</a></div><div class="contact-card"><i class="fa-solid fa-location-dot"></i><h3>አድራሻ</h3><p>ትክክለኛው የቢሮ አድራሻና የካርታ መገኛ ከማዕከሉ ሲረጋገጥ ይጨመራል።</p></div></div><div style="text-align:center;margin-top:28px"><h3 style="color:var(--navy)">በማኅበራዊ ሚዲያ ይከተሉን</h3><div class="socials" style="justify-content:center"><a href="https://t.me/maidetibeb29" target="_blank" rel="noopener" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a><a href="https://youtube.com/@wayzemaspritualwisdom" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a><a href="https://www.facebook.com/profile.php?id=100064679410445" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a><a href="https://tiktok.com/@wayzemabegenamaseltegna" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a></div></div></section>
 </main>
-<footer><div>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</div><div>፲፱/፬/፳፲፪ ዓ.ም ተመሠረተ</div><div class="footer-links"><a href="#home">መነሻ</a><a href="#about">ስለ እኛ</a><a href="#programs">ሥልጠናዎች</a><a href="#admission">ምዝገባ</a><a href="#contact">ያግኙን</a><a href="/media.html">የዝማሬ ቤተ መዛግብት</a><a href="/student.html">የተማሪ መግቢያ</a><a href="/admin.html">የአስተዳዳሪ መግቢያ</a></div><small>© ዋይዜማ — መብቱ የተጠበቀ ነው።</small></footer>
+<footer><div>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</div><div>፲፱/፬/፳፲፪ ዓ.ም ተመሠረተ</div><div class="footer-links"><a href="#home">መነሻ</a><a href="#about">ስለ እኛ</a><a href="#programs">ሥልጠናዎች</a><a href="#admission">ምዝገባ</a><a href="#contact">ያግኙን</a><a href="/media.html">የዋይዜማ ቤተ መዛግብት</a><a href="/student.html">የተማሪ መግቢያ</a><a href="/admin.html">የአስተዳዳሪ መግቢያ</a></div><small>© ዋይዜማ — መብቱ የተጠበቀ ነው።</small></footer>
 <div class="floating-contact"><a href="https://t.me/maidetibeb29" target="_blank" rel="noopener" aria-label="በTelegram ያግኙን"><i class="fa-brands fa-telegram"></i></a><a class="phone" href="tel:+251918486017" aria-label="በስልክ ያግኙን"><i class="fa-solid fa-phone"></i></a></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>

@@ -2,6 +2,10 @@ const CACHE_NAME = "waizema-pwa-v3";
 const APP_SHELL = [
   "/",
   "/index.html",
+  "/media.html",
+  "/begena-lab.html",
+  "/orthodox-calendar.html",
+  "/prayer-psalms-family.html",
   "/offline.html",
   "/waizema-app-icon.svg",
   "/waizema-icon-192.jpg",
@@ -73,12 +77,18 @@ self.addEventListener("fetch", (event) => {
       return;
     }
 
-    event.respondWith(
-      fetch(request).catch(async () =>
-        (await caches.match("/offline.html")) ||
-        new Response("ከኢንተርኔት ግንኙነት ውጭ ነው።", { status: 503 })
-      )
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const fresh = await fetch(request);
+        if (fresh.ok) await cache.put(url.pathname, fresh.clone());
+        return fresh;
+      } catch (error) {
+        return (await cache.match(url.pathname)) ||
+          (await cache.match("/offline.html")) ||
+          new Response("ከኢንተርኔት ግንኙነት ውጭ ነው።", { status: 503 });
+      }
+    })());
     return;
   }
 

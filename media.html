@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082b4c">
+<title>የዝማሬ ቤተ መዛግብት | ዋይዜማ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#082b4c;--gold:#c9a34a;--paper:#fffdf8;--cream:#fbf5e9;--ink:#26313b;--muted:#687580;--line:#e9dfcd}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'Noto Serif Ethiopic',serif;line-height:1.8}
+header{background:var(--navy);color:#fff;padding:22px 18px;border-bottom:5px solid var(--gold);text-align:center}
+header a{color:#f5df9e;text-decoration:none}header h1{margin:8px 0;font-size:clamp(1.35rem,4vw,2rem)}
+main{max-width:1100px;margin:28px auto;padding:0 16px}.intro{text-align:center;margin:0 auto 22px;max-width:780px}.intro p{color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:22px 0}
+.filters button{border:1px solid var(--gold);border-radius:30px;background:transparent;color:var(--navy);padding:9px 16px;font:inherit;cursor:pointer}
+.filters button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #082b4c0c}
+.card img{width:100%;height:190px;object-fit:cover;background:#eee}.body{padding:18px}.tag{color:#8b6926;font-size:.82rem;font-weight:700}
+h2{font-size:1.1rem;color:var(--navy);margin:5px 0}.desc{color:var(--muted);font-size:.92rem;white-space:pre-wrap}
+audio{width:100%;margin-top:12px}.video{aspect-ratio:16/9;background:#071e32}.video iframe,.video video{width:100%;height:100%;border:0}
+.empty,.status{background:var(--paper);border:1px dashed #c9ad72;border-radius:14px;padding:24px;text-align:center;color:var(--muted)}
+footer{text-align:center;background:#061e34;color:#dce5ec;padding:22px;margin-top:45px}footer a{color:#e6c979}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="/">ዋይዜማ · ዋና ገጽ</a><h1>የዝማሬ ቤተ መዛግብት</h1><div>የበገና ዝማሬ · ማሕሌት · የመንፈሳዊ ጥበባት ትምህርት</div></header>
+<main>
+<section class="intro"><h2>ጥንታዊውን የዝማሬ ጥበብ ለትውልድ ማስተላለፍ</h2><p>የማዕከሉን የድምፅና የቪዲዮ ትምህርቶች እና ዝማሬዎች እዚህ ይመልከቱ።</p></section>
+<div class="filters" role="group" aria-label="የሚዲያ ማጣሪያ">
+<button class="active" data-filter="all">ሁሉም</button><button data-filter="begena">የበገና ዝማሬ</button><button data-filter="mahle">ማሕሌት</button><button data-filter="lesson">ትምህርት</button><button data-filter="other">ሌሎች</button>
+</div>
+<p id="status" class="status" role="status">የቤተ መዛግብቱን ይዘት በማምጣት ላይ...</p>
+<section id="mediaGrid" class="grid" aria-live="polite"></section>
+</main>
+<footer><div>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</div><a href="/">ወደ ዋናው ገጽ ይመለሱ</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient('https://vugnqnfixbyuzzypvzfj.supabase.co','sb_publishable_9ZtW_bsBOGvOw2izzB7mCA_ajVy_GXb');
+const grid=document.getElementById('mediaGrid'),statusEl=document.getElementById('status');
+let rows=[];
+const labels={begena:'የበገና ዝማሬ',mahle:'ማሕሌት',lesson:'የትምህርት መዝገብ',other:'ሌሎች'};
+function safeHttps(raw){try{const u=new URL(raw);return u.protocol==='https:'?u:null;}catch{return null;}}
+function youtubeEmbed(raw){const u=safeHttps(raw);if(!u)return '';let id='';if(u.hostname==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';else if(['youtube.com','www.youtube.com','m.youtube.com'].includes(u.hostname)){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(embed|shorts)\//.test(u.pathname))id=u.pathname.split('/')[2]||'';}return /^[A-Za-z0-9_-]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id:'';}
+function render(){grid.innerHTML='';const visible=rows.filter(r=>!activeFilter||activeFilter==='all'||r.category===activeFilter);if(!visible.length){statusEl.hidden=false;statusEl.textContent='በዚህ ዘርፍ ገና ይዘት አልተጨመረም።';return;}statusEl.hidden=true;
+visible.forEach(r=>{const card=document.createElement('article');card.className='card';card.dataset.category=r.category;let media=null;
+if(r.thumbnail_url){const img=document.createElement('img');img.src=r.thumbnail_url;img.alt=r.title;img.loading='lazy';card.appendChild(img);}
+const body=document.createElement('div');body.className='body';const tag=document.createElement('div');tag.className='tag';tag.textContent=labels[r.category]||labels.other;body.appendChild(tag);
+const title=document.createElement('h2');title.textContent=r.title;body.appendChild(title);
+if(r.description){const desc=document.createElement('p');desc.className='desc';desc.textContent=r.description;body.appendChild(desc);}
+if(r.media_type==='audio'){const url=safeHttps(r.media_url);if(url){media=document.createElement('audio');media.controls=true;media.preload='none';media.src=url.href;body.appendChild(media);}}
+else {const embed=youtubeEmbed(r.media_url);if(embed){const frame=document.createElement('div');frame.className='video';const iframe=document.createElement('iframe');iframe.src=embed;iframe.title=r.title;iframe.loading='lazy';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;frame.appendChild(iframe);body.appendChild(frame);}else{const url=safeHttps(r.media_url);if(url&&/\.mp4($|\?)/i.test(url.href)){const frame=document.createElement('div');frame.className='video';const video=document.createElement('video');video.controls=true;video.preload='none';video.src=url.href;frame.appendChild(video);body.appendChild(frame);}}}
+card.appendChild(body);grid.appendChild(card);});
+}
+let activeFilter='all';
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b===btn));activeFilter=btn.dataset.filter;render();}));
+async function load(){try{const {data,error}=await db.from('waizema_media_library').select('title,description,category,media_type,media_url,thumbnail_url,sort_order').eq('active',true).order('sort_order',{ascending:true}).order('created_at',{ascending:true});if(error)throw error;rows=Array.isArray(data)?data:[];render();if(!rows.length)statusEl.textContent='ቤተ መዛግብቱ በዝማሬና ትምህርቶች ሲዘጋጅ ላይ ነው።';}catch(e){statusEl.hidden=false;statusEl.textContent='ይዘቱን ለማምጣት አልተቻለም። የዳታቤዝ ዝግጅቱ እንዲጠናቀቅ ይጠብቁ።';}}
+load();
+</script>
+</body></html>

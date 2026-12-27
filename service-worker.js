@@ -1,9 +1,10 @@
-const CACHE_NAME = "waizema-pwa-v2";
+const CACHE_NAME = "waizema-pwa-v3";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/offline.html",
   "/waizema-app-icon.svg",
+  "/waizema-icon-192.jpg",
   "/waizema-parchment.svg",
   "/logo-waizema.jpg",
   "/HeaderBg.jpg"
@@ -83,6 +84,7 @@ self.addEventListener("fetch", (event) => {
 
   if ([
     "/waizema-app-icon.svg",
+    "/waizema-icon-192.jpg",
     "/waizema-parchment.svg",
     "/logo-waizema.jpg",
     "/HeaderBg.jpg"

@@ -53,7 +53,7 @@ footer{text-align:center;padding:18px;background:#061e34;color:#dce5ec;font-size
  <div class="mini"><h3>አጽዋማት</h3><p>ዐቢይ ጾም፣ ጾመ ነነዌ፣ ጾመ ነቢያት፣ ጾመ ሐዋርያት፣ ጾመ ፍልሰታ፣ ጾመ ድኅነትና ገሃድ በዚህ ይመዘገባሉ።</p></div>
  </div><p class="note">ማስታወሻ፦ ቀኖቹ በባሕረ ሐሳብ ስሌትና በተገኙ የቤተክርስቲያን የ2019 ዓ.ም. ማጣቀሻዎች ላይ ተመስርተዋል። የአካባቢ ሀገረ ስብከት ልማድ ሊለይ ስለሚችል ለአምልኮ ውሳኔ ከአጥቢያ ቤተክርስቲያን ያረጋግጡ።</p>
 </section>
-<section class="panel"><h2>የተጠቀምንባቸው ማጣቀሻዎች</h2><p class="note"><a href="https://www.ethiopianorthodox.org/english/calendar.html" target="_blank" rel="noopener">የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያን — የበዓላት መርሐ ግብር</a> · <a href="https://dskmariamdc.org/የበዓላት-መቁጠሪያ/" target="_blank" rel="noopener">ደብረ ሰላም ቅድስት ማርያም — የ2019 በዓላትና አጽዋማት</a> · <a href="https://kenat.et/doc/fasting" target="_blank" rel="noopener">የአጽዋማት ስሌት ማብራሪያ</a> · <a href="https://www.ethiopianscalendar.com/learn-about-ethiopian-calendar/orthodox-monthly-days" target="_blank" rel="noopener">የወሩ መታሰቢያዎች</a></p></section>
+<section class="panel"><h2>የተጠቀምንባቸው ማጣቀሻዎች</h2><p class="note"><a href="https://www.ethiopianorthodox.org/english/calendar.html" target="_blank" rel="noopener">የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያን — የበዓላት መርሐ ግብር</a> · <a href="https://dskmariamdc.org/የበዓላት-መቁጠሪያ/" target="_blank" rel="noopener">ደብረ ሰላም ቅድስት ማርያም — የ2019 በዓላትና አጽዋማት</a> · <a href="https://kenat.et/doc/fasting" target="_blank" rel="noopener">የአጽዋማት ስሌት ማብራሪያ</a> · <a href="https://eotcyouthgroup.co.uk/ethiopian-calendar/" target="_blank" rel="noopener">የኢትዮጵያ ኦርቶዶክስ ወጣቶች የዓመት መቁጠሪያ</a> · <a href="https://www.ethiopianscalendar.com/learn-about-ethiopian-calendar/orthodox-monthly-days" target="_blank" rel="noopener">የወሩ መታሰቢያዎች</a></p></section>
 </main><footer>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</footer>
 <script>
 const months=['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜን'];
@@ -71,22 +71,66 @@ function ecLabel(d){const e=toEth(d);return months[e.m-1]+' '+e.day+'፣ '+e.y;}
 function eq(a,b){return a.getTime()===b.getTime();}
 function getYearData(y){
  const E=easter(y+8), nextJan7=utc(y+8,0,7), nextJan19=utc(y+8,0,19);
+ const prevSunday=(()=>{const back=(nextJan7.getUTCDay()+7)%7||7;return plus(nextJan7,-back);})();
  const feasts=[
  {date:toGreg(y,1,1),name:'ዕንቁጣጣሽ / ርእሰ ዓውደ ዓመት',type:'feast'},
+ {date:toGreg(y,1,16),name:'ደመራ',type:'feast'},
  {date:toGreg(y,1,17),name:'መስቀል',type:'feast'},
- {date:toGreg(y,3,21),name:'ኅዳር ጽዮን',type:'feast'},
+ {date:toGreg(y,1,21),name:'ግሸን ማርያም',type:'feast'},
+ {date:toGreg(y,2,5),name:'አቡነ ገብረ መንፈስ ቅዱስ',type:'feast'},
+ {date:toGreg(y,2,14),name:'አቡነ አረጋዊ',type:'feast'},
+ {date:toGreg(y,2,17),name:'ቅዱስ እስጢፋኖስ',type:'feast'},
+ {date:toGreg(y,2,27),name:'መድኃኔዓለም',type:'feast'},
+ {date:toGreg(y,3,6),name:'ቁስቋም ማርያም',type:'feast'},
+ {date:toGreg(y,3,8),name:'አርባዕቱ እንስሳ',type:'feast'},
+ {date:toGreg(y,3,12),name:'ቅዱስ ሚካኤል',type:'feast'},
+ {date:toGreg(y,3,21),name:'ኅዳር ጽዮን ማርያም',type:'feast'},
+ {date:toGreg(y,3,25),name:'ቅዱስ መርቆሬዎስ',type:'feast'},
+ {date:toGreg(y,4,3),name:'በዓታ ለማርያም',type:'feast'},
+ {date:toGreg(y,4,6),name:'ቅድስት አርሴማ',type:'feast'},
+ {date:plus(prevSunday,-14),name:'ስብከት',type:'feast'},
+ {date:plus(prevSunday,-7),name:'ብርሃን',type:'feast'},
+ {date:prevSunday,name:'ኖላዊ',type:'feast'},
  {date:nextJan7,name:'ልደት / ገና',type:'feast'},
+ {date:toGreg(y,4,29),name:'ግዝረት',type:'feast'},
  {date:nextJan19,name:'ጥምቀት',type:'feast'},
- {date:toGreg(y,6,16),name:'ኪዳነ ምሕረት',type:'feast'},\n {date:toGreg(y,7,7),name:'ብሥራት',type:'feast'},
+ {date:toGreg(y,5,12),name:'ቃና ዘገሊላ',type:'feast'},
+ {date:toGreg(y,6,8),name:'ልደተ ስምዖን',type:'feast'},
+ {date:toGreg(y,6,16),name:'ኪዳነ ምሕረት',type:'feast'},
+ {date:toGreg(y,7,5),name:'አቡነ ገብረ መንፈስ ቅዱስ',type:'feast'},
+ {date:toGreg(y,7,10),name:'መስቀል ዘመጋቢት',type:'feast'},
+ {date:toGreg(y,7,29),name:'ትስብእት / ብሥራት',type:'feast'},
+ {date:plus(E,-56),name:'ዘወረደ',type:'feast'},
+ {date:plus(E,-49),name:'ቅድስት',type:'feast'},
+ {date:plus(E,-42),name:'ምኩራብ',type:'feast'},
+ {date:plus(E,-35),name:'መፃጉዕ',type:'feast'},
  {date:plus(E,-28),name:'ደብረ ዘይት',type:'feast'},
- {date:plus(E,-7),name:'ሆሣዕና',type:'feast'},
+ {date:plus(E,-21),name:'ገብር ኄር',type:'feast'},
+ {date:plus(E,-14),name:'ኒቆዲሞስ',type:'feast'},
+ {date:plus(E,-7),name:'ሆሣዕና / መድኃኔዓለም',type:'feast'},
+ {date:plus(E,-3),name:'ጸሎተ ሐሙስ',type:'feast'},
  {date:plus(E,-2),name:'ስቅለት',type:'feast'},
+ {date:plus(E,-1),name:'ቀዳም ሥዑር',type:'feast'},
  {date:E,name:'ትንሣኤ / ፋሲካ',type:'feast'},
+ {date:plus(E,7),name:'ዳግማይ ትንሣኤ',type:'feast'},
+ {date:toGreg(y,9,1),name:'ልደታ ለማርያም',type:'feast'},
+ {date:toGreg(y,9,11),name:'ቅዱስ ያሬድ',type:'feast'},
+ {date:toGreg(y,9,12),name:'አቡነ ተክለ ሃይማኖት — ዕረፍተ ሥጋ',type:'feast'},
  {date:plus(E,24),name:'ርክበ ካህናት',type:'feast'},
+ {date:toGreg(y,9,21),name:'ደብረ ምጥማቅ ማርያም',type:'feast'},
  {date:plus(E,39),name:'ዕርገት',type:'feast'},
  {date:plus(E,49),name:'ጰራቅሊጦስ',type:'feast'},
- {date:toGreg(y,12,13),name:'ቡሄ / ደብረ ታቦር',type:'feast'},\n {date:toGreg(y,11,5),name:'ጴጥሮስ ወጳውሎስ',type:'feast'},
- {date:toGreg(y,12,16),name:'ፍልሰታ ለማርያም',type:'feast'}
+ {date:plus(E,50),name:'ጾመ ሐዋርያት ይጀምራል',type:'feast'},
+ {date:toGreg(y,10,12),name:'ቅዱስ ሚካኤል',type:'feast'},
+ {date:toGreg(y,10,21),name:'ሰኔ ማርያም',type:'feast'},
+ {date:toGreg(y,10,30),name:'ልደተ ዮሐንስ መጥምቅ',type:'feast'},
+ {date:toGreg(y,11,5),name:'ጴጥሮስ ወጳውሎስ',type:'feast'},
+ {date:toGreg(y,11,19),name:'ቅዱስ ገብርኤል',type:'feast'},
+ {date:toGreg(y,12,7),name:'ጽንሰታ ለማርያም',type:'feast'},
+ {date:toGreg(y,12,13),name:'ቡሄ / ደብረ ታቦር',type:'feast'},
+ {date:toGreg(y,12,16),name:'ፍልሰታ ለማርያም',type:'feast'},
+ {date:toGreg(y,12,24),name:'አቡነ ተክለ ሃይማኖት',type:'feast'},
+ {date:toGreg(y,13,3),name:'ቅዱስ ሩፋኤል',type:'feast'}
  ];
  const fasts=[
  {start:toGreg(y,3,15),end:plus(nextJan7,-1),name:'ጾመ ነቢያት',type:'fast',desc:'ከኅዳር 15 እስከ ገና ዋዜማ'},

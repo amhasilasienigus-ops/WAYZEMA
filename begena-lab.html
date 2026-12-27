@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082b4c">
+<title>የበገና መቃኛና መማሪያ | ዋይዜማ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#082b4c;--gold:#c9a34a;--cream:#fbf5e9;--paper:#fffdf8;--ink:#26313b;--muted:#687580;--line:#e9dfcd}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'Noto Serif Ethiopic',serif;line-height:1.8}
+header{background:var(--navy);color:#fff;padding:22px 16px;text-align:center;border-bottom:5px solid var(--gold)}header a{color:#f5df9e;text-decoration:none}
+main{max-width:980px;margin:26px auto;padding:0 16px}.intro{text-align:center;margin-bottom:22px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 7px 22px #082b4c0c}
+h1,h2{color:var(--navy);line-height:1.5}.intro h1{color:#fff;margin:8px 0}.intro p{color:#e8edf2}
+button,input,select{font:inherit}button{border:0;border-radius:10px;padding:11px 18px;background:var(--navy);color:#fff;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{display:grid;gap:5px;flex:1;min-width:170px}.field input,.field select{width:100%;padding:10px;border:1px solid #cbb783;border-radius:9px;background:#fff}
+.reading{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.metric{background:#f6efdf;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}.metric strong{display:block;color:var(--navy);font-size:clamp(1.7rem,6vw,2.7rem);line-height:1.4}.metric span{color:var(--muted);font-size:.88rem}
+.meter{height:16px;border-radius:99px;background:linear-gradient(90deg,#d9a441 0 48%,#26845c 49% 51%,#d9a441 52%);position:relative;margin:22px 4px 8px}.needle{position:absolute;top:-8px;left:50%;width:4px;height:32px;background:var(--navy);border-radius:4px;transform:translateX(-50%);transition:left .12s}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem}.status{padding:10px 12px;border-radius:9px;background:#f6efdf;color:var(--navy);margin-top:12px}
+.lesson{border-top:1px solid var(--line);padding:14px 0}.lesson:first-of-type{border-top:0}.lesson h3{margin:0;color:var(--navy);font-size:1rem}.lesson p{margin:6px 0;color:var(--muted)}
+.note{font-size:.86rem;color:var(--muted)}footer{text-align:center;background:#061e34;color:#dce5ec;padding:22px;margin-top:40px}footer a{color:#e6c979}
+@media(max-width:560px){.reading{grid-template-columns:1fr 1fr}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header><a href="/">ዋይዜማ · ዋና ገጽ</a><h1>የበገና መቃኛና መማሪያ</h1><div>የበገናን ድምፅ ይለዩ፣ ይማሩ፣ ይለማመዱ</div></header>
+<main>
+<section class="intro"><h2>የድምፅ መቃኛ</h2><p>ይህ መቃኛ ከስልክዎ ማይክሮፎን የሚገባውን ድምፅ ይለካል። የበገናዎን ክር ብቻውን በመንካት ይሞክሩ።</p></section>
+<section class="panel" aria-labelledby="tuner-title">
+<h2 id="tuner-title">የድምፅ መለኪያ</h2>
+<div class="controls">
+<div class="field"><label for="reference">የA4 መሠረታዊ ድግግሞሽ (Hz)</label><input id="reference" type="number" min="430" max="450" step="1" value="440"></div>
+<div class="field"><label for="target">ለማነጻጸር የሚፈልጉት የድምፅ ማስታወሻ</label><select id="target"></select></div>
+<button id="start">ማይክሮፎን ክፈት</button><button id="stop" disabled>አቁም</button>
+</div>
+<div class="reading">
+<div class="metric"><strong id="note">—</strong><span>የተለየ የድምፅ ማስታወሻ</span></div>
+<div class="metric"><strong id="frequency">—</strong><span>ድግግሞሽ (Hz)</span></div>
+</div>
+<div class="meter" aria-label="የድምፅ ልዩነት መለኪያ"><div class="needle" id="needle"></div></div>
+<div class="scale"><span>ዝቅ ያለ −50¢</span><span>ትክክል 0¢</span><span>ከፍ ያለ +50¢</span></div>
+<div class="status" id="status" role="status">ለመጀመር “ማይክሮፎን ክፈት” ይጫኑ።</div>
+<p class="note">ማስታወሻ፦ ይህ መሣሪያ የድምፅ ከፍታን በHz ይለካል፤ ለበገና ክሮች የተወሰነ መደበኛ ቅኝት አይገምትም። የሚፈልጉትን የክር ድምፅ ከመምህርዎ ወይም ከታመነ ማጣቀሻ ያረጋግጡ።</p>
+</section>
+<section class="panel">
+<h2>የበገና መማሪያ</h2>
+<div class="lesson"><h3>1. መሣሪያውን ማወቅ</h3><p>የበገናውን አካል፣ የድምፅ ሳጥን፣ ክሮችና የክር መያዣዎችን በተግባር ይለዩ።</p></div>
+<div class="lesson"><h3>2. ክሮችን በተናጠል መስማት</h3><p>እያንዳንዱን ክር በቀስታ ይንኩ። የሚወጣውን ድምፅ በጥንቃቄ ያዳምጡ፤ ክሮችን በአንድ ጊዜ አትንኩ።</p></div>
+<div class="lesson"><h3>3. ትክክለኛ የእጅ አቀማመጥ</h3><p>እጅዎን ዘና ብለው ያቆዩ። ክሩን በጣም አትጎትቱ፤ የመሣሪያውን አካል እንዳይጎዳ በቀስታ ይለማመዱ።</p></div>
+<div class="lesson"><h3>4. በመምህር መመሪያ መቃኘት</h3><p>የእያንዳንዱን ክር የሚፈለገውን ድምፅ ከመምህርዎ ያረጋግጡ። ከዚያ በመቃኛው የHz መለኪያ ይከታተሉ።</p></div>
+</section>
+</main>
+<footer><div>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</div><a href="/">ወደ ዋናው ገጽ ይመለሱ</a></footer>
+<script>
+const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const target=document.getElementById('target'),reference=document.getElementById('reference');
+for(let m=24;m<=96;m++){const n=names[m%12]+' '+(Math.floor(m/12)-1);const o=document.createElement('option');o.value=m;o.textContent=n;if(m===69)o.selected=true;target.appendChild(o);}
+let audioContext=null,stream=null,source=null,analyser=null,buffer=null,raf=0;
+const $=id=>document.getElementById(id);
+function autoCorrelate(buf,sampleRate){let size=buf.length,rms=0;for(let i=0;i<size;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/size);if(rms<0.012)return -1;
+let bestOffset=-1,bestCorrelation=0,found=false;const correlations=new Float32Array(size);
+for(let offset=lagMin();offset<Math.min(size/2,Math.floor(sampleRate/65));offset++){let correlation=0;for(let i=0;i<size-offset;i++)correlation+=buf[i]*buf[i+offset];correlation/=size-offset;correlations[offset]=correlation;if(correlation>0.01&&correlation>bestCorrelation){bestCorrelation=correlation;bestOffset=offset;found=true;}else if(found&&correlation<bestCorrelation*.88)break;}
+if(bestOffset<0)return -1;let shift=0;if(bestOffset>1&&bestOffset<size-1){const a=correlations[bestOffset-1],b=correlations[bestOffset],c=correlations[bestOffset+1];const d=a-2*b+c;if(d)shift=.5*(a-c)/d;}return sampleRate/(bestOffset+shift);}
+function lagMin(){return 1;}
+function update(){if(!analyser||!buffer)return;analyser.getFloatTimeDomainData(buffer);const hz=autoCorrelate(buffer,audioContext.sampleRate);if(hz>0&&hz<1500){const midi=Math.round(69+12*Math.log2(hz/(Number(reference.value)||440)));const expected=(Number(reference.value)||440)*Math.pow(2,(midi-69)/12);const cents=1200*Math.log2(hz/expected);$('note').textContent=names[((midi%12)+12)%12]+' '+(Math.floor(midi/12)-1);$('frequency').textContent=hz.toFixed(1);$('needle').style.left=(50+Math.max(-50,Math.min(50,cents))*.9)+'%';const targetMidi=Number(target.value);const targetHz=(Number(reference.value)||440)*Math.pow(2,(targetMidi-69)/12);const targetCents=1200*Math.log2(hz/targetHz);$('status').textContent='ከተመረጠው '+names[targetMidi%12]+' '+(Math.floor(targetMidi/12)-1)+' ጋር፦ '+(targetCents>0?'+':'')+targetCents.toFixed(1)+' cents';}else{$('status').textContent='ድምፅ በግልጽ አልተለየም። ክሩን ብቻውን በቀስታ ይንኩ።';}raf=requestAnimationFrame(update);}
+async function start(){try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('ይህ አሳሽ የማይክሮፎን ፈቃድን አይደግፍም። HTTPS ያረጋግጡ።');stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});audioContext=new (window.AudioContext||window.webkitAudioContext)();await audioContext.resume();source=audioContext.createMediaStreamSource(stream);analyser=audioContext.createAnalyser();analyser.fftSize=8192;buffer=new Float32Array(analyser.fftSize);source.connect(analyser);$('start').disabled=true;$('stop').disabled=false;$('status').textContent='ማይክሮፎኑ ንቁ ነው። አንድ ክር ብቻ ይንኩ።';update();}catch(e){$('status').textContent=e.message||'ማይክሮፎኑን መክፈት አልተቻለም። የአሳሽ ፈቃድን ያረጋግጡ።';}}
+async function stop(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(audioContext)await audioContext.close();stream=null;audioContext=null;source=null;analyser=null;buffer=null;$('start').disabled=false;$('stop').disabled=true;$('note').textContent='—';$('frequency').textContent='—';$('needle').style.left='50%';$('status').textContent='መቃኛው ቆሟል።';}
+$('start').addEventListener('click',start);$('stop').addEventListener('click',stop);
+window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());if(audioContext)audioContext.close();});
+</script>
+</body></html>

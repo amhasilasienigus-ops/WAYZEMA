@@ -23,10 +23,13 @@ h2{font-size:1.08rem;color:var(--navy);margin:0 0 10px}h3{font-size:.96rem;color
 .note{font-size:.72rem;color:var(--muted);margin:8px 0 0}.hidden{display:none!important}.saint-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.saint{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px;font-size:.76rem}.saint b{color:var(--navy);margin-right:5px}
 footer{text-align:center;padding:18px;background:#061e34;color:#dce5ec;font-size:.8rem;margin-top:24px}footer a{color:#e6ce8b}
 @media(max-width:620px){main{padding:0 8px;margin:10px auto}.panel{padding:10px}.today{grid-template-columns:1fr 1fr;padding:12px;gap:7px}.today .status{font-size:.76rem;padding-left:8px}.stats{gap:5px}.stat{padding:7px 3px}.day{min-height:68px;padding:3px}.day .ethnum{font-size:.78rem}.day .greg{font-size:.52rem}.mark{font-size:.51rem}.weekday{font-size:.65rem}.item{grid-template-columns:74px 1fr auto;padding:7px;gap:5px}.item strong{font-size:.78rem}.item .date{font-size:.68rem}.pill{font-size:.6rem;padding:2px 5px}.saint-grid{grid-template-columns:1fr}}
+
+.waizema-page-photo{display:block;width:min(100%,260px);max-height:230px;object-fit:contain;margin:0 auto 14px;border:2px solid #c9a34a;border-radius:12px;background:#fffdf8;padding:5px;box-shadow:0 6px 20px #0002}.waizema-page-photo[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><div class="brand">ዋይዜማ · የመንፈሳዊ ጥበባት ማዕከል</div><h1>የበዓላትና የአጽዋማት መቁጠሪያ</h1><p>የዕለቱ መታሰቢያ · የቤተክርስቲያን ዓመት · በዓላትና አጽዋማት</p></header>
+<header>
+<img class="waizema-page-photo" src="https://vugnqnfixbyuzzypvzfj.supabase.co/storage/v1/object/public/waizema-page-photos/orthodox-calendar/cover.jpg" alt="የዋይዜማ ትውፊታዊ ሥዕል" onerror="this.hidden=true"><div class="brand">ዋይዜማ · የመንፈሳዊ ጥበባት ማዕከል</div><h1>የበዓላትና የአጽዋማት መቁጠሪያ</h1><p>የዕለቱ መታሰቢያ · የቤተክርስቲያን ዓመት · በዓላትና አጽዋማት</p></header>
 <main>
 <section class="today">
  <div><h2>የዛሬው ዕለት</h2><div class="date" id="todayEth">—</div><div class="meta" id="todayGreg">—</div><div class="meta" id="todayWeek">—</div></div>

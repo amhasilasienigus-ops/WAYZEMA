@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082b4c">
+<title>የኦርቶዶክስ ቀን መቁጠሪያ | ዋይዜማ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#082b4c;--gold:#c9a34a;--cream:#fbf5e9;--paper:#fffdf8;--ink:#26313b;--muted:#687580;--line:#e9dfcd;--red:#a33c36;--green:#347456}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'Noto Serif Ethiopic',serif;line-height:1.75}
+header{background:var(--navy);color:#fff;padding:22px 16px;text-align:center;border-bottom:5px solid var(--gold)}header h1{margin:8px 0;color:#fff;font-size:clamp(1.25rem,4vw,2rem)}header p{margin:0;color:#e8edf2}main{max-width:1050px;margin:24px auto;padding:0 14px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 7px 22px #082b4c0c}
+h2,h3{color:var(--navy);line-height:1.5}.today{text-align:center;background:linear-gradient(135deg,#082b4c,#17466b);color:white;border-radius:16px;padding:20px}.today h2{color:#f4d98d;margin:0 0 6px}.today .big{font-size:clamp(1.8rem,6vw,2.7rem);font-weight:700}.today .small{color:#e4edf4}
+.controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{display:grid;gap:5px;flex:1;min-width:145px}.field select,.field input{font:inherit;width:100%;padding:10px;border:1px solid #cbb783;border-radius:9px;background:#fff;color:var(--ink)}button{font:inherit;border:0;border-radius:10px;padding:11px 16px;background:var(--navy);color:#fff;cursor:pointer}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0}.calendar-head h2{margin:0;text-align:center;flex:1}.calendar-head button{padding:8px 12px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekday{text-align:center;font-weight:700;color:var(--navy);padding:7px 1px;font-size:.86rem}.day{min-height:94px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;min-width:0}.day.empty{background:transparent;border:0}.day.today-cell{border:2px solid var(--gold);background:#fff8e7}.day .num{font-weight:700;color:var(--navy)}.day .greg{font-size:.68rem;color:var(--muted);display:block}.tag{display:block;font-size:.66rem;line-height:1.35;margin-top:4px;padding:2px 4px;border-radius:5px;background:#f4e8c8;color:#654b12;overflow-wrap:anywhere}.tag.fast{background:#f8e2df;color:#8b2f2a}.tag.feast{background:#e2eee6;color:#285d40}.day.fastday{background:#fffafa}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin:10px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--gold)}.dot.f{background:var(--green)}.dot.s{background:var(--red)}
+.events{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.event{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff}.event strong{display:block;color:var(--navy)}.event small{color:var(--muted)}.event.fast-event{border-left:4px solid var(--red)}.event.feast-event{border-left:4px solid var(--green)}
+.note{font-size:.85rem;color:var(--muted)}.sources a{color:var(--navy);overflow-wrap:anywhere}footer{text-align:center;background:#061e34;color:#dce5ec;padding:22px;margin-top:36px}
+@media(max-width:600px){main{padding:0 9px}.panel{padding:13px}.day{min-height:76px;padding:4px 3px}.weekday{font-size:.72rem}.tag{font-size:.58rem;padding:2px}.day .greg{font-size:.58rem}.calendar-head button{font-size:.8rem;padding:7px}.calendar-head h2{font-size:1.05rem}}
+</style>
+</head>
+<body>
+<header><div>ዋይዜማ · የመንፈሳዊ ጥበባት ማዕከል</div><h1>የኢትዮጵያ ኦርቶዶክስ ቀን መቁጠሪያ</h1><p>የዕለቱ ቀን · አጽዋማት · በዓላት</p></header>
+<main>
+<section class="today" aria-live="polite"><h2>የዛሬው ዕለት</h2><div class="big" id="todayEth">—</div><div class="small" id="todayDay">—</div><div class="small" id="todayGreg">—</div><div id="todayNote"></div></section>
+<section class="panel">
+<h2>የወር ቀን መቁጠሪያ</h2>
+<div class="controls">
+<div class="field"><label for="year">ዓመተ ምሕረት</label><input id="year" type="number" min="1900" max="2200" step="1"></div>
+<div class="field"><label for="month">ወር</label><select id="month"></select></div>
+<button id="go">አሳይ</button>
+</div>
+<div class="calendar-head"><button id="prev" aria-label="ያለፈው ወር">‹</button><h2 id="monthTitle">—</h2><button id="next" aria-label="ቀጣዩ ወር">›</button></div>
+<div class="grid" id="calendar" role="grid"></div>
+<div class="legend"><span><i class="dot f"></i>በዓል</span><span><i class="dot s"></i>ጾም</span><span><i class="dot"></i>የወሩ የተለዩ መታሰቢያዎች</span></div>
+<p class="note">የሳምንቱ ረቡዕና ዓርብ የጾም ቀናት ናቸው። ከፋሲካ በኋላ ያሉት 50 ቀናት የፍስሐ ጊዜ ስለሆኑ የሳምንቱ ጾም አይተገበርም።</p>
+</section>
+<section class="panel"><h2>በዚህ ወር ያሉ በዓላትና አጽዋማት</h2><div id="events" class="events"></div></section>
+<section class="panel"><h2>የቀን መቁጠሪያው መመሪያ</h2>
+<div><strong>የወሩ መደበኛ መታሰቢያዎች</strong><p>1 — ጾመ ድኅነት / መዝገበ ቅዱሳን መታሰቢያዎች፤ 7 — ሥላሴ፤ 12 — ቅዱስ ሚካኤል፤ 16 — ኪዳነ ምሕረት፤ 21 — ቅድስት ማርያም፤ 27 — መስቀል፤ 29 — በዓለ ልደት። የቀን መቁጠሪያው የሰንክሳር ሙሉ ዝርዝር አይደለም።</p></div>
+<div><strong>የዓመቱ ቋሚ በዓላት</strong><p>መስከረም 1 — ዓዲስ ዓመት፤ መስከረም 17 — መስቀል፤ ታኅሣሥ 29 — ገና፤ ጥር 11 — ጥምቀት፤ የካቲት 16 — ኪዳነ ምሕረት። የግሪጎሪያን ቀን በዓመቱ የመዝለያ ሁኔታ መሠረት ሊለያይ ይችላል።</p></div>
+<p class="note">ማስታወሻ፦ የተንቀሳቃሽ በዓላትና አጽዋማት ቀኖች በባሕረ ሐሳብ ስሌት መሠረት ይታያሉ። የአካባቢ ሀገረ ስብከት ወይም ገዳም የሚከተለው ልማድ ሊለይ ስለሚችል ለአምልኮ ውሳኔ ከአጥቢያ ቤተክርስቲያን ያረጋግጡ።</p>
+</section>
+<section class="panel sources"><h3>ማጣቀሻዎች</h3><ul>
+<li><a href="https://www.ethiopianorthodox.org/english/calendar.html" target="_blank" rel="noopener">የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያን — የቀን መቁጠሪያና የበዓላት መረጃ</a></li>
+<li><a href="https://eotc.io/blog/f8cfa6d5e45689ea5491de03?lang=en" target="_blank" rel="noopener">ባሕረ ሐሳብና ተንቀሳቃሽ በዓላት — የስሌት ማብራሪያ</a></li>
+<li><a href="https://medhanialemeotckc.org/calendar" target="_blank" rel="noopener">የኦርቶዶክስ የበዓላትና የአጽዋማት ማነጻጸሪያ</a></li>
+</ul></section>
+</main>
+<footer>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</footer>
+<script>
+const months=['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜን'];
+const weekdays=['እሑድ','ሰኞ','ማክሰኞ','ረቡዕ','ሐሙስ','ዓርብ','ቅዳሜ'];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+function addDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function ethStart(y){const gy=y+7;return new Date(gy,8,((gy+1)%4===0)?12:11);}
+function toEth(d){let y=d.getFullYear()-7;let start=ethStart(y);if(d<start){y--;start=ethStart(y);}const diff=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-start)/86400000);return {y,m:Math.floor(diff/30)+1,day:diff%30+1};}
+function toGreg(y,m,day){return addDays(ethStart(y),(m-1)*30+day-1);}
+function orthodoxEaster(gYear){const a=gYear%4,b=gYear%7,c=gYear%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7;const month=Math.floor((d+e+114)/31),day=((d+e+114)%31)+1;return addDays(new Date(gYear,month-1,day),13);}
+function monthEvents(y,m){const easter=orthodoxEaster(y+8);const movable=[[-69,'ጾመ ነነዌ','fast'],[-55,'ዐቢይ ጾም ይጀምራል','fast'],[-28,'ደብረ ዘይት','feast'],[-7,'ሆሣዕና','feast'],[-2,'ስቅለት','fast'],[0,'ትንሣኤ / ፋሲካ','feast'],[39,'ዕርገት','feast'],[49,'ጰራቅሊጦስ','feast'],[50,'ጾመ ሐዋርያት ይጀምራል','fast']].map(([off,name,type])=>({date:addDays(easter,off),name,type}));
+const fixed=[{m:1,d:1,name:'ዓዲስ ዓመት',type:'feast'},{m:1,d:17,name:'መስቀል',type:'feast'},{m:4,d:29,name:'ገና',type:'feast'},{m:5,d:11,name:'ጥምቀት',type:'feast'},{m:6,d:16,name:'ኪዳነ ምሕረት',type:'feast'}].map(e=>({...e,date:toGreg(y,e.m,e.d)}));
+return [...fixed,...movable].map(e=>({...e,eth:toEth(e.date)})).filter(e=>e.eth.y===y&&e.eth.m===m);}
+function render(){const y=Number($('year').value),m=Number($('month').value);if(!Number.isInteger(y)||y<1900||y>2200||m<1||m>13)return;
+$('monthTitle').textContent=months[m-1]+' '+y;
+const first=toGreg(y,m,1),len=m===13?(toGreg(y+1,1,1)-first)/86400000:30;
+const todayStr=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const [tyg,tmg,tdg]=todayStr.split('-').map(Number);const today=toEth(new Date(tyg,tmg-1,tdg));
+const events=monthEvents(y,m);const recurring={7:'ሥላሴ',12:'ቅዱስ ሚካኤል',16:'ኪዳነ ምሕረት',21:'ቅድስት ማርያም',27:'መስቀል',29:'በዓለ ልደት'};
+const cal=$('calendar');cal.innerHTML='';weekdays.forEach(w=>{const el=document.createElement('div');el.className='weekday';el.textContent=w;cal.appendChild(el);});
+for(let i=0;i<first.getDay();i++){const el=document.createElement('div');el.className='day empty';cal.appendChild(el);}
+const all=[];for(let day=1;day<=len;day++){const gd=toGreg(y,m,day),dow=gd.getDay(),isToday=today.y===y&&today.m===m&&today.day===day;const el=document.createElement('div');el.className='day'+(isToday?' today-cell':'')+((dow===3||dow===5)?' fastday':'');const num=document.createElement('span');num.className='num';num.textContent=day;el.appendChild(num);const greg=document.createElement('span');greg.className='greg';greg.textContent=gd.getDate()+'/'+(gd.getMonth()+1);el.appendChild(greg);
+if(recurring[day]){const tag=document.createElement('span');tag.className='tag';tag.textContent=recurring[day];el.appendChild(tag);}
+if((dow===3||dow===5)&&!isInFiftyDays(gd,y)){const tag=document.createElement('span');tag.className='tag fast';tag.textContent=dow===3?'የረቡዕ ጾም':'የዓርብ ጾም';el.appendChild(tag);}
+events.filter(e=>e.eth.day===day).forEach(e=>{const tag=document.createElement('span');tag.className='tag '+(e.type==='fast'?'fast':'feast');tag.textContent=e.name;el.appendChild(tag);});
+if(isToday){const tag=document.createElement('span');tag.className='tag feast';tag.textContent='ዛሬ';el.appendChild(tag);}cal.appendChild(el);}
+const list=$('events');list.innerHTML='';const rows=events.sort((a,b)=>a.eth.day-b.eth.day).map(e=>({day:e.eth.day,name:e.name,type:e.type,date:e.date}));if(!rows.length){list.textContent='በዚህ ወር የተመዘገበ ዋና በዓል ወይም ተንቀሳቃሽ ጾም የለም። መደበኛ የረቡዕና ዓርብ ጾሞች ግን ይቀጥላሉ።';}else rows.forEach(e=>{const card=document.createElement('div');card.className='event '+(e.type==='fast'?'fast-event':'feast-event');const strong=document.createElement('strong');strong.textContent=months[m-1]+' '+e.day+' — '+e.name;const small=document.createElement('small');small.textContent=new Intl.DateTimeFormat('am-ET',{dateStyle:'long'}).format(e.date);card.append(strong,small);list.appendChild(card);});
+}
+function isInFiftyDays(d,y){const easter=orthodoxEaster(y+8);const delta=Math.round((d-easter)/86400000);return delta>=0&&delta<50;}
+function showToday(){const nowParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);const d=new Date(nowParts[0],nowParts[1]-1,nowParts[2]);const e=toEth(d);$('todayEth').textContent=months[e.m-1]+' '+e.day+' ፣ '+e.y;$('todayDay').textContent=weekdays[d.getDay()];$('todayGreg').textContent=new Intl.DateTimeFormat('am-ET',{dateStyle:'full',timeZone:'Africa/Addis_Ababa'}).format(new Date());}
+const month=$('month');months.forEach((name,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=name;month.appendChild(o);});
+showToday();const currentParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);const currentEth=toEth(new Date(currentParts[0],currentParts[1]-1,currentParts[2]));$('year').value=currentEth.y;month.value=currentEth.m;render();
+$('go').addEventListener('click',render);$('year').addEventListener('change',render);month.addEventListener('change',render);
+$('prev').addEventListener('click',()=>{let m=Number(month.value)-1,y=Number($('year').value);if(m<1){m=13;y--;}month.value=m;$('year').value=y;render();});
+$('next').addEventListener('click',()=>{let m=Number(month.value)+1,y=Number($('year').value);if(m>13){m=1;y++;}month.value=m;$('year').value=y;render();});
+</script>
+</body></html>

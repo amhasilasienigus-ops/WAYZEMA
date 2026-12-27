@@ -32,7 +32,7 @@ footer{text-align:center;padding:18px;background:#061e34;color:#dce5ec;font-size
  <div><h2>የዛሬው ዕለት</h2><div class="date" id="todayEth">—</div><div class="meta" id="todayGreg">—</div><div class="meta" id="todayWeek">—</div></div>
  <div class="status"><div><b id="todayState">—</b></div><div id="todaySaint">—</div><div class="count" id="nextEvent">—</div></div>
 </section>
-<div class="stats"><div class="stat"><b id="feastCount">—</b><span>የዓመቱ ዋና በዓላት</span></div><div class="stat"><b id="fastCount">—</b><span>የዓመቱ አጽዋማት</span></div><div class="stat"><b>13</b><span>የኢትዮጵያ ወራት</span></div></div>
+<div class="stats"><div class="stat"><b id="feastCount">—</b><span>የዓመቱ ዋና በዓላት</span></div><div class="stat"><b id="fastCount">—</b><span>ዋና የጾም ዓይነቶች</span></div><div class="stat"><b>13</b><span>የኢትዮጵያ ወራት</span></div></div>
 <section class="panel">
  <div class="tabs" role="tablist" aria-label="የቀን መቁጠሪያ ክፍሎች">
   <button data-tab="month" aria-selected="true">የወር እይታ</button><button data-tab="feasts" aria-selected="false">በዓላት</button><button data-tab="fasts" aria-selected="false">አጽዋማት</button><button data-tab="saints" aria-selected="false">የዕለት መታሰቢያ</button>
@@ -153,7 +153,7 @@ function getYearData(y){
 function dayFast(d,data){const dow=d.getUTCDay(),delta=Math.round((d-data.E)/86400000);if(data.fasts.some(f=>f.type!=='subfast'&&d>=f.start&&d<=f.end))return data.fasts.find(f=>f.type!=='subfast'&&d>=f.start&&d<=f.end);if((dow===3||dow===5)&&!(delta>=0&&delta<50)&&!data.feasts.some(f=>eq(f.date,d)))return {name:dow===3?'የረቡዕ ጾም':'የዓርብ ጾም',type:'weekly'};return null;}
 function eventsOn(d,data){return data.feasts.filter(f=>eq(f.date,d));}
 function allDays(y){const start=ethStart(y),end=ethStart(y+1),arr=[];for(let d=new Date(start);d<end;d=plus(d,1))arr.push(new Date(d));return arr;}
-function renderYearLists(y,data){$('feastCount').textContent=data.feasts.length;$('fastCount').textContent=data.fasts.filter(f=>f.type!=='subfast').length;
+function renderYearLists(y,data){$('feastCount').textContent=data.feasts.length;$('fastCount').textContent='7';
  const fl=$('feastList');fl.innerHTML='';data.feasts.slice().sort((a,b)=>a.date-b.date).forEach(f=>fl.appendChild(makeItem(f.date,f.name,'በዓል','')));
  const fastl=$('fastList');fastl.innerHTML='';const weekly=document.createElement('div');weekly.className='item';weekly.innerHTML='<span class="date">ዓመቱን ሙሉ</span><span><strong>ጾመ ድኅነት</strong><small>ረቡዕና ዓርብ፤ ከፋሲካ እስከ ጰራቅሊጦስ እና በዋና በዓላት ላይ አይተገበርም</small></span><span class="pill fast">ሳምንታዊ</span>';fastl.appendChild(weekly);data.fasts.filter(f=>f.type!=='subfast').slice().sort((a,b)=>a.start-b.start).forEach(f=>fastl.appendChild(makeItem(f.start,f.name,f.type==='optional'?'ተጨማሪ ጾም':'ጾም',f.type==='optional'?'optional':'fast',f.end)));
 }

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#082b4c">
+<title>የኦርቶዶክስ በዓላትና አጽዋማት | ዋይዜማ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#082b4c;--blue:#17466b;--gold:#c9a34a;--cream:#f8f4eb;--paper:#fffefa;--ink:#24313b;--muted:#6d7880;--line:#e6dece;--red:#a43e37;--green:#367451;--palegold:#f8efd9}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:'Noto Serif Ethiopic',serif;line-height:1.65}button,select,input{font:inherit}
+header{background:linear-gradient(135deg,#061e34,#123f63);color:white;text-align:center;padding:17px 14px 19px;border-bottom:4px solid var(--gold)}header .brand{font-size:.85rem;color:#e8d59e}header h1{font-size:clamp(1.25rem,4vw,1.8rem);margin:5px 0;color:#fff}header p{font-size:.82rem;margin:0;color:#dbe5ed}
+main{max-width:1080px;margin:18px auto;padding:0 12px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 4px 16px #082b4c09}
+h2{font-size:1.08rem;color:var(--navy);margin:0 0 10px}h3{font-size:.96rem;color:var(--navy);margin:0 0 7px}
+.today{background:linear-gradient(120deg,#082b4c,#1b5279);color:white;border-radius:14px;padding:15px;display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:center}.today h2{color:#f4d98d;margin:0}.today .date{font-size:clamp(1.45rem,5vw,2.1rem);font-weight:700;line-height:1.4}.today .meta{font-size:.8rem;color:#e0eaf0}.today .status{border-left:1px solid #ffffff44;padding-left:13px;font-size:.88rem}.today .status b{color:#f5dc9b}.today .count{font-size:.8rem;color:#f5e6bf;margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center}.stat b{display:block;color:var(--navy);font-size:1.12rem}.stat span{font-size:.72rem;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}.tabs button,.monthnav button,.action{border:1px solid #d8c99e;border-radius:9px;background:#fff;color:var(--navy);padding:8px 11px;white-space:nowrap;cursor:pointer;font-size:.82rem}.tabs button[aria-selected=true],.action.primary{background:var(--navy);border-color:var(--navy);color:white}
+.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.field{display:grid;gap:3px;flex:1;min-width:120px}.field label{font-size:.76rem;color:var(--muted)}.field select,.field input{width:100%;padding:8px;border:1px solid #d8c99e;border-radius:8px;background:#fff;color:var(--ink)}
+.monthnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 7px}.monthnav strong{font-size:1rem;color:var(--navy)}.monthnav button{padding:5px 12px;font-size:1.05rem}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.weekday{text-align:center;color:var(--navy);font-size:.72rem;font-weight:700;padding:4px 0}.day{position:relative;min-width:0;min-height:77px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px;cursor:pointer;text-align:left;color:var(--ink)}.day:focus,.day.selected{outline:2px solid var(--gold);outline-offset:0}.day.todaycell{background:#fff7e4;border:1.5px solid var(--gold)}.day.empty{visibility:hidden}.day .ethnum{font-size:.88rem;font-weight:700;color:var(--navy);display:block}.day .greg{display:block;font-size:.58rem;color:var(--muted)}.mark{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.58rem;line-height:1.45;margin-top:2px;padding:1px 3px;border-radius:4px;background:var(--palegold);color:#745615}.mark.fast{background:#f8e6e3;color:#8e302b}.mark.feast{background:#e5f0e8;color:#285d40}.mark.optional{background:#e8edf2;color:#43576b}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.7rem;color:var(--muted);margin:8px 0}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:var(--gold)}.legend .f{background:var(--green)}.legend .s{background:var(--red)}
+.detail{background:#f7f2e7;border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:10px;font-size:.83rem}.detail strong{color:var(--navy)}.detail .line{padding:3px 0;border-bottom:1px solid #e8dfcd}.detail .line:last-child{border:0}
+.list{display:grid;gap:7px}.item{display:grid;grid-template-columns:92px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 10px}.item .date{font-size:.76rem;color:var(--muted)}.item strong{display:block;color:var(--navy);font-size:.86rem}.item small{font-size:.7rem;color:var(--muted)}.pill{font-size:.68rem;border-radius:20px;padding:3px 7px;background:#e5f0e8;color:#285d40;white-space:nowrap}.pill.fast{background:#f8e6e3;color:#8e302b}.pill.optional{background:#e8edf2;color:#43576b}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px}.mini p{font-size:.78rem;color:var(--muted);margin:4px 0}
+.note{font-size:.72rem;color:var(--muted);margin:8px 0 0}.hidden{display:none!important}.saint-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.saint{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px;font-size:.76rem}.saint b{color:var(--navy);margin-right:5px}
+footer{text-align:center;padding:18px;background:#061e34;color:#dce5ec;font-size:.8rem;margin-top:24px}footer a{color:#e6ce8b}
+@media(max-width:620px){main{padding:0 8px;margin:10px auto}.panel{padding:10px}.today{grid-template-columns:1fr 1fr;padding:12px;gap:7px}.today .status{font-size:.76rem;padding-left:8px}.stats{gap:5px}.stat{padding:7px 3px}.day{min-height:68px;padding:3px}.day .ethnum{font-size:.78rem}.day .greg{font-size:.52rem}.mark{font-size:.51rem}.weekday{font-size:.65rem}.item{grid-template-columns:74px 1fr auto;padding:7px;gap:5px}.item strong{font-size:.78rem}.item .date{font-size:.68rem}.pill{font-size:.6rem;padding:2px 5px}.saint-grid{grid-template-columns:1fr}}
+
+.waizema-page-photo{display:block;width:min(100%,260px);max-height:230px;object-fit:contain;margin:0 auto 14px;border:2px solid #c9a34a;border-radius:12px;background:#fffdf8;padding:5px;box-shadow:0 6px 20px #0002}.waizema-page-photo[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<img class="waizema-page-photo" src="https://vugnqnfixbyuzzypvzfj.supabase.co/storage/v1/object/public/waizema-page-photos/orthodox-calendar/cover.jpg" alt="የዋይዜማ ትውፊታዊ ሥዕል" onerror="this.hidden=true"><div class="brand">ዋይዜማ · የመንፈሳዊ ጥበባት ማዕከል</div><h1>የበዓላትና የአጽዋማት መቁጠሪያ</h1><p>የዕለቱ መታሰቢያ · የቤተክርስቲያን ዓመት · በዓላትና አጽዋማት</p></header>
+<main>
+<section class="today">
+ <div><h2>የዛሬው ዕለት</h2><div class="date" id="todayEth">—</div><div class="meta" id="todayGreg">—</div><div class="meta" id="todayWeek">—</div></div>
+ <div class="status"><div><b id="todayState">—</b></div><div id="todaySaint">—</div><div class="count" id="nextEvent">—</div></div>
+</section>
+<div class="stats"><div class="stat"><b id="feastCount">—</b><span>የዓመቱ ዋና በዓላት</span></div><div class="stat"><b id="fastCount">—</b><span>ዋና የጾም ዓይነቶች</span></div><div class="stat"><b>13</b><span>የኢትዮጵያ ወራት</span></div></div>
+<section class="panel">
+ <div class="tabs" role="tablist" aria-label="የቀን መቁጠሪያ ክፍሎች">
+  <button data-tab="month" aria-selected="true">የወር እይታ</button><button data-tab="feasts" aria-selected="false">በዓላት</button><button data-tab="fasts" aria-selected="false">አጽዋማት</button><button data-tab="saints" aria-selected="false">የዕለት መታሰቢያ</button>
+ </div>
+ <div id="tab-month">
+  <div class="toolbar"><div class="field"><label for="year">ዓመተ ምሕረት</label><input id="year" type="number" min="1900" max="2200"></div><div class="field"><label for="month">ወር</label><select id="month"></select></div><button class="action primary" id="showMonth">አሳይ</button></div>
+  <div class="monthnav"><button id="prev" aria-label="ያለፈው ወር">‹</button><strong id="monthTitle">—</strong><button id="next" aria-label="ቀጣዩ ወር">›</button></div>
+  <div class="calendar" id="calendar"></div>
+  <div class="legend"><span><i class="f"></i>በዓል</span><span><i class="s"></i>ጾም</span><span><i></i>መታሰቢያ</span></div>
+  <div class="detail" id="dayDetail" aria-live="polite">ቀን በመጫን የዕለቱን በዓል፣ ጾምና መታሰቢያ ይመልከቱ።</div>
+ </div>
+ <div id="tab-feasts" class="hidden"><h2>የዓመቱ በዓላት</h2><div class="list" id="feastList"></div></div>
+ <div id="tab-fasts" class="hidden"><h2>የዓመቱ አጽዋማት</h2><div class="list" id="fastList"></div><p class="note">ጾመ ጽጌ በአንዳንድ መካነ ገዳማትና በግል ልምምድ የሚጠበቅ ተጨማሪ ጾም ነው። የጾም ልማድና የምግብ መመሪያ በአጥቢያ ካህን ይረጋገጥ።</p></div>
+ <div id="tab-saints" class="hidden"><h2>የወሩ ዕለታዊ መታሰቢያዎች</h2><div class="saint-grid" id="saintList"></div><p class="note">ይህ የተለመዱ የወሩ መታሰቢያዎች ማጠቃለያ ነው፤ ሙሉ የዕለት ሰንክሳርን አይተካም።</p></div>
+</section>
+<section class="panel"><h2>የቀን መቁጠሪያ መመሪያ</h2><div class="two">
+ <div class="mini"><h3>በዓላት</h3><p>ቋሚ በዓላት በየዓመቱ በተመሳሳይ የኢትዮጵያ ወርና ቀን ይመጣሉ። ተንቀሳቃሽ በዓላት ግን በፋሲካ ቀን መሠረት ይቆጠራሉ።</p></div>
+ <div class="mini"><h3>አጽዋማት</h3><p>ዐቢይ ጾም፣ ጾመ ነነዌ፣ ጾመ ነቢያት፣ ጾመ ሐዋርያት፣ ጾመ ፍልሰታ፣ ጾመ ድኅነትና ገሃድ በዚህ ይመዘገባሉ።</p></div>
+ </div><p class="note">ማስታወሻ፦ ቀኖቹ በባሕረ ሐሳብ ስሌትና በተገኙ የቤተክርስቲያን የ2019 ዓ.ም. ማጣቀሻዎች ላይ ተመስርተዋል። የአካባቢ ሀገረ ስብከት ልማድ ሊለይ ስለሚችል ለአምልኮ ውሳኔ ከአጥቢያ ቤተክርስቲያን ያረጋግጡ።</p>
+</section>
+<section class="panel"><h2>የተጠቀምንባቸው ማጣቀሻዎች</h2><p class="note"><a href="https://www.ethiopianorthodox.org/english/calendar.html" target="_blank" rel="noopener">የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተክርስቲያን — የበዓላት መርሐ ግብር</a> · <a href="https://dskmariamdc.org/የበዓላት-መቁጠሪያ/" target="_blank" rel="noopener">ደብረ ሰላም ቅድስት ማርያም — የ2019 በዓላትና አጽዋማት</a> · <a href="https://kenat.et/doc/fasting" target="_blank" rel="noopener">የአጽዋማት ስሌት ማብራሪያ</a> · <a href="https://eotcyouthgroup.co.uk/ethiopian-calendar/" target="_blank" rel="noopener">የኢትዮጵያ ኦርቶዶክስ ወጣቶች የዓመት መቁጠሪያ</a> · <a href="https://www.ethiopianscalendar.com/learn-about-ethiopian-calendar/orthodox-monthly-days" target="_blank" rel="noopener">የወሩ መታሰቢያዎች</a></p></section>
+</main><footer>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</footer>
+<script>
+const months=['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜን'];
+const weekdays=['እሑድ','ሰኞ','ማክሰኞ','ረቡዕ','ሐሙስ','ዓርብ','ቅዳሜ'];
+const saints={
+1:'ልደታ ለማርያም፣ ሩፋኤል፣ ኤልያስ',2:'ጴጥሮስ፣ ታዴዎስ፣ ኢዮብ፣ በርተሎሜዎስ',3:'ቤተ ማርያም፣ ዜና ማርቆስ፣ ንዋተ ለአብ፣ ፋኑኤል',4:'ዮሐንስ ወልደ ነጎድጓድ፣ መቃርዮስ፣ አብርሃ',5:'ጴጥሮስ ወጳውሎስ፣ ገብረ መንፈስ ቅዱስ',6:'ኢየሱስ፣ ቁስቋም፣ አርሴማ',7:'ሥላሴ፣ ፊልሞና',8:'ማቴዎስ፣ ቂርቆስ',9:'ቶማስ፣ እንድርያስ፣ አርባ ሰማዕታት',10:'የመስቀል መታሰቢያ',11:'ሐናና ኢያቄም፣ ሐራ፣ ፋሲለደስ',12:'ቅዱስ ሚካኤል፣ ክርስቶስ ሰምራ፣ ሳሙኤል፣ ናትናኤል',13:'እግዚአብሔር አብ፣ ሩፋኤል',14:'አቡነ አረጋዊ፣ ገብረ ክርስቶስ',15:'ቂርቆስና ኢየሉጣ፣ ስልፋኮስ',16:'ኪዳነ ምሕረት፣ ሚካኤል',17:'እስጢፋኖስ፣ ሉቃስ ዘዓምድ',18:'ፊልጶስ፣ ኤዎስጣቴዎስ',19:'ቅዱስ ገብርኤል፣ አርካድዮስ',20:'ጽንሰታ፣ ኤልሳ፣ ሐጌ',21:'ቅድስት ድንግል ማርያም',22:'ቅዱስ ዑራኤል፣ ያዕቆብ፣ ዴቅሲዮስ',23:'ቅዱስ ጊዮርጊስ',24:'አቡነ ተክለ ሃይማኖት',25:'ቅዱስ መርቆሬዎስ፣ አንፍኖስ',26:'ሆሴዕ ነቢይ',27:'መድኃኔዓለም፣ ሕዝቅያስ፣ አባ ዮሐንስ',28:'አማኑኤል፣ ቈስጠንጢኖስ፣ አብርሃም',29:'በዓለ ወልድ፣ ሳሙኤል ዘወገግ',30:'ማርቆስ ወንጌላዊ፣ ዮሐንስ መጥምቅ'};
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0'), utc=(y,m,d)=>new Date(Date.UTC(y,m,d));
+function plus(d,n){const x=new Date(d);x.setUTCDate(x.getUTCDate()+n);return x;}
+function ethStart(y){const gy=y+7;return utc(gy,8,((gy+1)%4===0)?12:11);}
+function toEth(d){const x=utc(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());let y=x.getUTCFullYear()-7,s=ethStart(y);if(x<s){y--;s=ethStart(y);}const n=Math.round((x-s)/86400000);return {y,m:Math.floor(n/30)+1,day:n%30+1};}
+function toGreg(y,m,d){return plus(ethStart(y),(m-1)*30+d-1);}
+function easter(gYear){const a=gYear%4,b=gYear%7,c=gYear%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,mo=Math.floor((d+e+114)/31),day=(d+e+114)%31+1;return plus(utc(gYear,mo-1,day),13);}
+function fmt(d){return new Intl.DateTimeFormat('am-ET',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(d);}
+function ecLabel(d){const e=toEth(d);return months[e.m-1]+' '+e.day+'፣ '+e.y;}
+function eq(a,b){return a.getTime()===b.getTime();}
+function getYearData(y){
+ const E=easter(y+8), nextJan7=utc(y+8,0,7), nextJan19=utc(y+8,0,19);
+ const prevSunday=(()=>{const back=(nextJan7.getUTCDay()+7)%7||7;return plus(nextJan7,-back);})();
+ const feasts=[
+ {date:toGreg(y,1,1),name:'ዕንቁጣጣሽ / ርእሰ ዓውደ ዓመት',type:'feast'},
+ {date:toGreg(y,1,16),name:'ደመራ',type:'feast'},
+ {date:toGreg(y,1,17),name:'መስቀል',type:'feast'},
+ {date:toGreg(y,1,21),name:'ግሸን ማርያም',type:'feast'},
+ {date:toGreg(y,2,5),name:'አቡነ ገብረ መንፈስ ቅዱስ',type:'feast'},
+ {date:toGreg(y,2,14),name:'አቡነ አረጋዊ',type:'feast'},
+ {date:toGreg(y,2,17),name:'ቅዱስ እስጢፋኖስ',type:'feast'},
+ {date:toGreg(y,2,27),name:'መድኃኔዓለም',type:'feast'},
+ {date:toGreg(y,3,6),name:'ቁስቋም ማርያም',type:'feast'},
+ {date:toGreg(y,3,8),name:'አርባዕቱ እንስሳ',type:'feast'},
+ {date:toGreg(y,3,12),name:'ቅዱስ ሚካኤል',type:'feast'},
+ {date:toGreg(y,3,21),name:'ኅዳር ጽዮን ማርያም',type:'feast'},
+ {date:toGreg(y,3,25),name:'ቅዱስ መርቆሬዎስ',type:'feast'},
+ {date:toGreg(y,4,3),name:'በዓታ ለማርያም',type:'feast'},
+ {date:toGreg(y,4,6),name:'ቅድስት አርሴማ',type:'feast'},
+ {date:toGreg(y,4,24),name:'አቡነ ተክለ ሃይማኖት — ልደት',type:'feast'},
+ {date:plus(prevSunday,-14),name:'ስብከት',type:'feast'},
+ {date:plus(prevSunday,-7),name:'ብርሃን',type:'feast'},
+ {date:prevSunday,name:'ኖላዊ',type:'feast'},
+ {date:nextJan7,name:'ልደት / ገና',type:'feast'},
+ {date:toGreg(y,5,6),name:'ግዝረት',type:'feast'},
+ {date:toGreg(y,5,10),name:'ከተራ',type:'feast'},
+ {date:nextJan19,name:'ጥምቀት',type:'feast'},
+ {date:toGreg(y,5,12),name:'ቃና ዘገሊላ',type:'feast'},
+ {date:toGreg(y,5,18),name:'ቅዱስ ጊዮርጊስ',type:'feast'},
+ {date:toGreg(y,6,8),name:'ልደተ ስምዖን',type:'feast'},
+ {date:toGreg(y,6,16),name:'ኪዳነ ምሕረት',type:'feast'},
+ {date:toGreg(y,7,5),name:'አቡነ ገብረ መንፈስ ቅዱስ',type:'feast'},
+ {date:toGreg(y,7,10),name:'መስቀል ዘመጋቢት',type:'feast'},
+ {date:toGreg(y,7,29),name:'ትስብእት / ብሥራት',type:'feast'},
+ {date:plus(E,-56),name:'ዘወረደ',type:'feast'},
+ {date:plus(E,-49),name:'ቅድስት',type:'feast'},
+ {date:plus(E,-42),name:'ምኩራብ',type:'feast'},
+ {date:plus(E,-35),name:'መፃጉዕ',type:'feast'},
+ {date:plus(E,-28),name:'ደብረ ዘይት',type:'feast'},
+ {date:plus(E,-21),name:'ገብር ኄር',type:'feast'},
+ {date:plus(E,-14),name:'ኒቆዲሞስ',type:'feast'},
+ {date:plus(E,-7),name:'ሆሣዕና / መድኃኔዓለም',type:'feast'},
+ {date:plus(E,-3),name:'ጸሎተ ሐሙስ',type:'feast'},
+ {date:plus(E,-2),name:'ስቅለት',type:'feast'},
+ {date:plus(E,-1),name:'ቀዳም ሥዑር',type:'feast'},
+ {date:E,name:'ትንሣኤ / ፋሲካ',type:'feast'},
+ {date:plus(E,7),name:'ዳግማይ ትንሣኤ',type:'feast'},
+ {date:toGreg(y,9,1),name:'ልደታ ለማርያም',type:'feast'},
+ {date:toGreg(y,9,11),name:'ቅዱስ ያሬድ',type:'feast'},
+ {date:toGreg(y,9,12),name:'አቡነ ተክለ ሃይማኖት — ዕረፍተ ሥጋ',type:'feast'},
+ {date:plus(E,24),name:'ርክበ ካህናት',type:'feast'},
+ {date:toGreg(y,9,21),name:'ደብረ ምጥማቅ ማርያም',type:'feast'},
+ {date:plus(E,39),name:'ዕርገት',type:'feast'},
+ {date:plus(E,49),name:'ጰራቅሊጦስ',type:'feast'},
+ {date:plus(E,50),name:'ጾመ ሐዋርያት ይጀምራል',type:'feast'},
+ {date:toGreg(y,10,12),name:'ቅዱስ ሚካኤል',type:'feast'},
+ {date:toGreg(y,10,21),name:'ሰኔ ማርያም',type:'feast'},
+ {date:toGreg(y,10,30),name:'ልደተ ዮሐንስ መጥምቅ',type:'feast'},
+ {date:toGreg(y,11,5),name:'ጴጥሮስ ወጳውሎስ',type:'feast'},
+ {date:toGreg(y,11,19),name:'ቅዱስ ገብርኤል',type:'feast'},
+ {date:toGreg(y,12,7),name:'ጽንሰታ ለማርያም',type:'feast'},
+ {date:toGreg(y,12,13),name:'ቡሄ / ደብረ ታቦር',type:'feast'},
+ {date:toGreg(y,12,16),name:'ፍልሰታ ለማርያም',type:'feast'},
+ {date:toGreg(y,12,24),name:'አቡነ ተክለ ሃይማኖት',type:'feast'},
+ {date:toGreg(y,13,3),name:'ቅዱስ ሩፋኤል',type:'feast'}
+ ];
+ const fasts=[
+ {start:toGreg(y,3,15),end:plus(nextJan7,-1),name:'ጾመ ነቢያት',type:'fast',desc:'ከኅዳር 15 እስከ ገና ዋዜማ'},
+ {start:plus(nextJan7,-1),end:plus(nextJan7,-1),name:'ጾመ ገሃድ — የገና ዋዜማ',type:'fast'},
+ {start:plus(nextJan19,-1),end:plus(nextJan19,-1),name:'ጾመ ገሃድ — የጥምቀት ዋዜማ',type:'fast'},
+ {start:plus(E,-69),end:plus(E,-67),name:'ጾመ ነነዌ',type:'fast'},
+ {start:plus(E,-55),end:plus(E,-1),name:'ዐቢይ ጾም / ሁዳዴ',type:'fast',desc:'55 ቀናት፤ ጾመ ሕርቃል፣ ጾመ አርባና ሕማማት'},
+ {start:plus(E,-55),end:plus(E,-48),name:'ጾመ ሕርቃል',type:'subfast'},
+ {start:plus(E,-47),end:plus(E,-8),name:'ጾመ አርባ',type:'subfast'},
+ {start:plus(E,-7),end:plus(E,-1),name:'ሕማማት',type:'subfast'},
+ {start:plus(E,50),end:toGreg(y,11,4),name:'ጾመ ሐዋርያት',type:'fast'},
+ {start:toGreg(y,12,1),end:toGreg(y,12,15),name:'ጾመ ፍልሰታ',type:'fast'},
+ {start:toGreg(y,1,26),end:toGreg(y,3,6),name:'ጾመ ጽጌ (ተጨማሪ)',type:'optional',desc:'ከመስከረም 26 እስከ ኅዳር 6'}
+ ];
+ return {E,feasts,fasts};
+}
+function dayFast(d,data){const dow=d.getUTCDay();if(data.fasts.some(f=>f.type!=='subfast'&&d>=f.start&&d<=f.end))return data.fasts.find(f=>f.type!=='subfast'&&d>=f.start&&d<=f.end);const weeklyExempt=data.feasts.some(f=>eq(f.date,d)&&['ጰራቅሊጦስ','ጥምቀት','ልደት / ገና'].includes(f.name));if((dow===3||dow===5)&&!weeklyExempt)return {name:dow===3?'የረቡዕ ጾም':'የዓርብ ጾም',type:'weekly'};return null;}
+function eventsOn(d,data){return data.feasts.filter(f=>eq(f.date,d));}
+function allDays(y){const start=ethStart(y),end=ethStart(y+1),arr=[];for(let d=new Date(start);d<end;d=plus(d,1))arr.push(new Date(d));return arr;}
+function renderYearLists(y,data){$('feastCount').textContent=data.feasts.length;$('fastCount').textContent='7';
+ const fl=$('feastList');fl.innerHTML='';data.feasts.slice().sort((a,b)=>a.date-b.date).forEach(f=>fl.appendChild(makeItem(f.date,f.name,'በዓል','')));
+ const fastl=$('fastList');fastl.innerHTML='';const weekly=document.createElement('div');weekly.className='item';weekly.innerHTML='<span class="date">ዓመቱን ሙሉ</span><span><strong>ጾመ ድኅነት</strong><small>ረቡዕና ዓርብ( ከበዓለ ሃምሳ፣ ጥምቀትና ልደት ጋር ሲውሉ ብቻ አይጾምም)</small></span><span class="pill fast">ሳምንታዊ</span>';fastl.appendChild(weekly);data.fasts.filter(f=>f.type!=='subfast').slice().sort((a,b)=>a.start-b.start).forEach(f=>fastl.appendChild(makeItem(f.start,f.name,f.type==='optional'?'ተጨማሪ ጾም':'ጾም',f.type==='optional'?'optional':'fast',f.end)));
+}
+function makeItem(date,name,label,kind,end){const el=document.createElement('div');el.className='item';const a=document.createElement('span');a.className='date';a.textContent=ecLabel(date);const b=document.createElement('span');const strong=document.createElement('strong');strong.textContent=name;const small=document.createElement('small');small.textContent=end&& !eq(date,end)?fmt(date)+' – '+fmt(end):fmt(date);b.append(strong,small);const c=document.createElement('span');c.className='pill '+(kind||'');c.textContent=label;el.append(a,b,c);return el;}
+function selectedDay(d,data){const e=toEth(d),lines=[];const fe=eventsOn(d,data),fa=dayFast(d,data);if(fe.length)fe.forEach(x=>lines.push('በዓል፦ '+x.name));if(fa)lines.push('ጾም፦ '+fa.name);if(saints[e.day])lines.push('የዕለቱ መታሰቢያ፦ '+saints[e.day]);if(!lines.length)lines.push('የዕለቱ ልዩ በዓል ወይም ጾም አልተመዘገበም።');$('dayDetail').innerHTML='<strong>'+ecLabel(d)+' · '+weekdays[d.getUTCDay()]+'</strong>'+lines.map(x=>'<div class="line">'+x+'</div>').join('');}
+function renderMonth(){const y=Number($('year').value),m=Number($('month').value);if(!Number.isInteger(y)||y<1900||y>2200||m<1||m>13)return;const data=getYearData(y),start=toGreg(y,m,1),next=m===13?toGreg(y+1,1,1):toGreg(y,m+1,1),len=Math.round((next-start)/86400000);$('monthTitle').textContent=months[m-1]+' '+y;const cal=$('calendar');cal.innerHTML='';weekdays.forEach(w=>{const el=document.createElement('div');el.className='weekday';el.textContent=w;cal.appendChild(el);});for(let i=0;i<start.getUTCDay();i++){const el=document.createElement('div');el.className='day empty';cal.appendChild(el);}
+ const today=getToday(),todayE=toEth(today);for(let n=1;n<=len;n++){const d=toGreg(y,m,n),e=toEth(d),fe=eventsOn(d,data),fa=dayFast(d,data);const el=document.createElement('button');el.type='button';el.className='day'+(todayE.y===y&&todayE.m===m&&todayE.day===n?' todaycell':'');el.setAttribute('aria-label',ecLabel(d)+' '+(fe.map(x=>x.name).join('، '))+' '+(fa?fa.name:''));const num=document.createElement('span');num.className='ethnum';num.textContent=n;const greg=document.createElement('span');greg.className='greg';greg.textContent=pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1);el.append(num,greg);if(fe.length){const tag=document.createElement('span');tag.className='mark feast';tag.textContent=fe[0].name;el.appendChild(tag);}if(fa){const tag=document.createElement('span');tag.className='mark '+(fa.type==='optional'?'optional':'fast');tag.textContent=fa.name;el.appendChild(tag);}else if(saints[n]&&[7,12,16,21,27,29].includes(n)){const tag=document.createElement('span');tag.className='mark';tag.textContent=({7:'ሥላሴ',12:'ሚካኤል',16:'ኪዳነ ምሕረት',21:'ማርያም',27:'መድኃኔዓለም',29:'በዓለ ወልድ'})[n];el.appendChild(tag);}el.addEventListener('click',()=>{document.querySelectorAll('.day.selected').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');selectedDay(d,data);});cal.appendChild(el);}
+ const day=todayE.y===y&&todayE.m===m?toGreg(y,m,todayE.day):start;selectedDay(day,data);renderYearLists(y,data);}
+function getToday(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-').map(Number);return utc(p[0],p[1]-1,p[2]);}
+function renderToday(){const d=getToday(),e=toEth(d),data=getYearData(e.y),f=dayFast(d,data),fe=eventsOn(d,data);$('todayEth').textContent=months[e.m-1]+' '+e.day+'፣ '+e.y;$('todayGreg').textContent=fmt(d);$('todayWeek').textContent=weekdays[d.getUTCDay()];$('todayState').textContent=fe.length?fe[0].name:(f?f.name:'መደበኛ ዕለት');$('todaySaint').textContent=saints[e.day]||'የዕለቱ መታሰቢያ';const upcoming=data.feasts.filter(x=>x.date>=d).sort((a,b)=>a.date-b.date)[0];if(upcoming){const days=Math.round((upcoming.date-d)/86400000);$('nextEvent').textContent='ቀጣይ፦ '+upcoming.name+' · '+(days===0?'ዛሬ':days+' ቀን ቀርቷል');}else $('nextEvent').textContent='የዓመቱ ዋና በዓላት ተጠናቀዋል።';}
+function renderSaints(){const box=$('saintList');box.innerHTML='';for(let i=1;i<=30;i++){const el=document.createElement('div');el.className='saint';el.innerHTML='<b>'+i+'</b>'+saints[i];box.appendChild(el);}}
+const month=$('month');months.forEach((v,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=v;month.appendChild(o);});
+const now=toEth(getToday());$('year').value=now.y;month.value=now.m;renderToday();renderSaints();renderMonth();
+$('showMonth').addEventListener('click',renderMonth);$('year').addEventListener('change',renderMonth);month.addEventListener('change',renderMonth);
+$('prev').addEventListener('click',()=>{let m=Number(month.value)-1,y=Number($('year').value);if(m<1){m=13;y--;}month.value=m;$('year').value=y;renderMonth();});
+$('next').addEventListener('click',()=>{let m=Number(month.value)+1,y=Number($('year').value);if(m>13){m=1;y++;}month.value=m;$('year').value=y;renderMonth();});
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));['month','feasts','fasts','saints'].forEach(id=>$('tab-'+id).classList.toggle('hidden',id!==btn.dataset.tab));}));
+</script>
+</body></html>

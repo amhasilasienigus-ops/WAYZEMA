@@ -130,6 +130,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .archive-submenu a{padding:9px 12px;white-space:normal}
 }
 
+
+/* Daily Ethiopian Orthodox commemoration preview on homepage */
+.daily-memory-wrap{padding-top:0;padding-bottom:8px}
+.daily-memory{display:grid;grid-template-columns:1fr 1.5fr auto;align-items:center;gap:18px;padding:17px 20px;background:linear-gradient(115deg,#082b4c,#17466b);border:1px solid #c9a34a;border-radius:16px;box-shadow:0 8px 24px rgba(8,43,76,.12)}
+.daily-memory-heading .eyebrow{font-size:.72rem;color:#e8d59e}
+.daily-memory-heading h2{margin:3px 0 0;color:#fff;font-size:1.08rem}
+.daily-memory-date{font-size:.75rem;color:#f0d99c;font-weight:700}
+.daily-memory-content p{margin:3px 0 0;color:#fff;font-size:.95rem;font-weight:600;line-height:1.7}
+.daily-memory-more{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:1px solid #e0c47e;border-radius:999px;color:#fff;text-decoration:none;font-size:.82rem;font-weight:700;white-space:nowrap}
+.daily-memory-more:hover{background:#c9a34a;color:#082b4c}
+@media(max-width:700px){.daily-memory{grid-template-columns:1fr auto;gap:8px 12px;padding:14px}.daily-memory-heading{grid-column:1/-1}.daily-memory-content p{font-size:.86rem}.daily-memory-more{padding:8px 11px}}
+
 </style>
 </head>
 <body>
@@ -142,6 +154,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 </div></header>
 <main>
 <section class="hero" id="home"><div class="hero-inner"><div class="eyebrow">ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል</div><h1>ጥንታዊውን ጥበብ<br>ለዘመኑ ትውልድ</h1><p>«የጥበብ መጀመሪያ እግዚአብሔርን መፍራት ነው»</p><div class="hero-actions"><a class="btn" href="#admission">አሁን ይመዝገቡ</a><a class="btn btn-outline" href="#programs">ሥልጠናዎችን ይመልከቱ</a></div></div></section>
+<section class="section daily-memory-wrap" aria-label="የዕለቱ መታሰቢያ">
+ <div class="daily-memory">
+  <div class="daily-memory-heading"><span class="eyebrow">የዋይዜማ ቤተ መዛግብት</span><h2>የዕለቱ መታሰቢያ</h2></div>
+  <div class="daily-memory-content"><span id="dailyMemoryDate" class="daily-memory-date">የዕለቱ ቀን</span><p id="dailyMemorySaint">የዕለቱን መታሰቢያ በማምጣት ላይ...</p></div>
+  <a class="daily-memory-more" href="/orthodox-calendar.html">ተጨማሪ <i class="fa-solid fa-arrow-right"></i></a>
+ </div>
+</section>
 <section class="section" aria-label="የማዕከሉ መግቢያ"><div class="intro-grid"><div class="intro-panel"><div class="eyebrow">እንኳን ወደ ዋይዜማ በደኅና መጡ</div><p>ዋይዜማ የበገናና መንፈሳዊ ጥበባት ማሠልጠኛ ማዕከል ከ፲፱/፬/፳፲፪ ዓ.ም ጀምሮ የኢትዮጵያን ጥንታዊ መንፈሳዊና ባህላዊ ጥበቦች ለቀጣዩ ትውልድ ለማስተላለፍ የተቋቋመ ማዕከል ነው።</p></div></div></section>
 <section class="section" id="about"><div class="section-head"><div class="eyebrow">ABOUT WAIZEMA</div><h2>ስለ ማዕከሉ</h2><p>ታሪካችን፣ ራዕያችንና ተልእኳችን</p></div><details class="about-dropdown" id="aboutDropdown"><summary><span><i class="fa-solid fa-book-open"></i> የማዕከሉ ታሪክ፣ ራዕይና ተልእኮ ይመልከቱ</span><i class="fa-solid fa-chevron-down dropdown-chevron"></i></summary><div class="two-col"><div><h3 style="color:var(--navy)">የማዕከሉ ታሪክ</h3><p>ዋይዜማ በ፲፱/፬/፳፲፪ ዓ.ም ተመሥርቶ፣ ጥንታዊ የኢትዮጵያ መንፈሳዊና ባህላዊ እሴቶች ሳይበረዙ እንዲተላለፉ በሥልጠና ላይ ያተኮረ ጉዞ ጀምሯል።</p><div class="timeline"><div class="timeline-item"><strong>፲፱/፬/፳፲፪ ዓ.ም</strong><br>የዋይዜማ ማዕከል መመሥረት።</div><div class="timeline-item"><strong>ቀጣይ የሥልጠና ጉዞ</strong><br>በተለያዩ የጥበብ ዘርፎች ሥልጠናዎችን ማካሄድ።</div></div></div><div class="feature-grid" style="grid-template-columns:1fr"><article class="info-card"><div class="icon"><i class="fa-solid fa-eye"></i></div><h3>ራዕይ</h3><p>ጥንታዊ መንፈሳዊና ባህላዊ ጥበቦች ለዘመኑ ትውልድ በጥራት የሚተላለፉበት ማዕከል መሆን።</p></article><article class="info-card"><div class="icon"><i class="fa-solid fa-hands-praying"></i></div><h3>ተልእኮ</h3><p>በሥልጠናና በተግባራዊ ልምምድ የኢትዮጵያን መንፈሳዊ ጥበባት ማስተማርና ማስተላለፍ።</p></article></div></div></details>
 </section>
@@ -209,6 +228,25 @@ async function loadAdmissionOptions(){courseSelect.disabled=true;roundSelect.dis
 courseSelect.addEventListener('change',fillAdmissionRounds);
 form.addEventListener('submit',async e=>{e.preventDefault();const status=document.getElementById('formStatus'),button=document.getElementById('submitButton');if(!roundSelect.value){status.textContent='እባክዎ የሚመዘገቡበትን ዙር ይምረጡ።';return;}const original=button.innerHTML;button.disabled=true;button.textContent='በመላክ ላይ...';status.textContent='';const value=id=>document.getElementById(id)?.value?.trim()||null;try{const {data,error}=await admissionDb.rpc('waizema_public_submit_admission',{p_full_name:value('full_name'),p_christian_name:value('christian_name'),p_gender:value('gender'),p_phone:value('phone'),p_email:value('email'),p_address:value('address'),p_course_id:courseSelect.value,p_round_id:roundSelect.value,p_schedule:value('schedule'),p_learning_mode:value('learning_mode'),p_age_group:value('age_group'),p_message:value('message'),p_website:value('website')});if(error)throw error;if(!data?.ok)throw new Error(data?.message||'ማመልከቻውን መላክ አልተቻለም።');status.innerHTML='የምዝገባ ማመልከቻዎ ተቀብሏል። ከአስተዳዳሪ ማረጋገጫ በኋላ የተማሪ መዝገብዎ ይፈጠራል።<br><strong>ለበለጠ መረጃ ያግኙን፦</strong> <a href="https://t.me/Autezrama21" target="_blank" rel="noopener" style="color:#0876b9;font-weight:700;text-decoration:underline">Telegram @Autezrama21</a> ወይም <a href="tel:+251918486017" style="color:#0876b9;font-weight:700;text-decoration:underline">0918486017</a>።';status.style.cssText='margin-top:14px;padding:14px 16px;border:1px solid #b99a68;border-radius:12px;background:rgba(239,224,192,.95);line-height:2;color:#382b1d';form.reset();fillAdmissionRounds();}catch(err){status.textContent=err.message||'የኔትወርክ ችግር አለ። እባክዎ ደግመው ይሞክሩ።';}finally{button.disabled=false;button.innerHTML=original;}});
 loadAdmissionOptions();
+
+/* Daily commemoration uses the same Ethiopia-time date and Ethiopic conversion as orthodox-calendar.html */
+(function(){
+ const monthNames=['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜን'];
+ const memorials={
+ 1:'ልደታ ለማርያም፣ ሩፋኤል፣ ኤልያስ',2:'ጴጥሮስ፣ ታዴዎስ፣ ኢዮብ፣ በርተሎሜዎስ',3:'ቤተ ማርያም፣ ዜና ማርቆስ፣ ንዋተ ለአብ፣ ፋኑኤል',4:'ዮሐንስ ወልደ ነጎድጓድ፣ መቃርዮስ፣ አብርሃ',5:'ጴጥሮስ ወጳውሎስ፣ ገብረ መንፈስ ቅዱስ',6:'ኢየሱስ፣ ቁስቋም፣ አርሴማ',7:'ሥላሴ፣ ፊልሞና',8:'ማቴዎስ፣ ቂርቆስ',9:'ቶማስ፣ እንድርያስ፣ አርባ ሰማዕታት',10:'የመስቀል መታሰቢያ',11:'ሐናና ኢያቄም፣ ሐራ፣ ፋሲለደስ',12:'ቅዱስ ሚካኤል፣ ክርስቶስ ሰምራ፣ ሳሙኤል፣ ናትናኤል',13:'እግዚአብሔር አብ፣ ሩፋኤል',14:'አቡነ አረጋዊ፣ ገብረ ክርስቶስ',15:'ቂርቆስና ኢየሉጣ፣ ስልፋኮስ',16:'ኪዳነ ምሕረት፣ ሚካኤል',17:'እስጢፋኖስ፣ ሉቃስ ዘዓምድ',18:'ፊልጶስ፣ ኤዎስጣቴዎስ',19:'ቅዱስ ገብርኤል፣ አርካድዮስ',20:'ጽንሰታ፣ ኤልሳ፣ ሐጌ',21:'ቅድስት ድንግል ማርያም',22:'ቅዱስ ዑራኤል፣ ያዕቆብ፣ ዴቅሲዮስ',23:'ቅዱስ ጊዮርጊስ',24:'አቡነ ተክለ ሃይማኖት',25:'ቅዱስ መርቆሬዎስ፣ አንፍኖስ',26:'ሆሴዕ ነቢይ',27:'መድኃኔዓለም፣ ሕዝቅያስ፣ አባ ዮሐንስ',28:'አማኑኤል፣ ቈስጠንጢኖስ፣ አብርሃም',29:'በዓለ ወልድ፣ ሳሙኤል ዘወገግ',30:'ማርቆስ ወንጌላዊ፣ ዮሐንስ መጥምቅ'
+ };
+ const utc=(y,m,d)=>new Date(Date.UTC(y,m,d));
+ const startOfEthYear=y=>{const gy=y+7;return utc(gy,8,((gy+1)%4===0)?12:11);};
+ const todayParts=new Intl.DateTimeFormat('en',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+ const p=Object.fromEntries(todayParts.filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
+ const today=utc(p.year,p.month-1,p.day);
+ let year=p.year-7,start=startOfEthYear(year);if(today<start){year--;start=startOfEthYear(year);}
+ const offset=Math.round((today-start)/86400000),month=Math.floor(offset/30)+1,day=offset%30+1;
+ const date=document.getElementById('dailyMemoryDate'),saint=document.getElementById('dailyMemorySaint');
+ if(date)date.textContent=monthNames[month-1]+' '+day+'፣ '+year+' ዓ.ም';
+ if(saint)saint.textContent=memorials[day]||'የዕለቱ መታሰቢያ በቀን መቁጠሪያው ይመልከቱ።';
+})();
+
 </script>
 </body>
 </html>

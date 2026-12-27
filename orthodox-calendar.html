@@ -77,7 +77,7 @@ function getYearData(y){
  {date:toGreg(y,3,21),name:'ኅዳር ጽዮን',type:'feast'},
  {date:nextJan7,name:'ልደት / ገና',type:'feast'},
  {date:nextJan19,name:'ጥምቀት',type:'feast'},
- {date:toGreg(y,6,16),name:'ኪዳነ ምሕረት',type:'feast'},
+ {date:toGreg(y,6,16),name:'ኪዳነ ምሕረት',type:'feast'},\n {date:toGreg(y,7,7),name:'ብሥራት',type:'feast'},
  {date:plus(E,-28),name:'ደብረ ዘይት',type:'feast'},
  {date:plus(E,-7),name:'ሆሣዕና',type:'feast'},
  {date:plus(E,-2),name:'ስቅለት',type:'feast'},
@@ -85,7 +85,7 @@ function getYearData(y){
  {date:plus(E,24),name:'ርክበ ካህናት',type:'feast'},
  {date:plus(E,39),name:'ዕርገት',type:'feast'},
  {date:plus(E,49),name:'ጰራቅሊጦስ',type:'feast'},
- {date:toGreg(y,11,13),name:'ቡሄ / ደብረ ታቦር',type:'feast'},
+ {date:toGreg(y,12,13),name:'ቡሄ / ደብረ ታቦር',type:'feast'},\n {date:toGreg(y,11,5),name:'ጴጥሮስ ወጳውሎስ',type:'feast'},
  {date:toGreg(y,12,16),name:'ፍልሰታ ለማርያም',type:'feast'}
  ];
  const fasts=[
@@ -108,7 +108,7 @@ function eventsOn(d,data){return data.feasts.filter(f=>eq(f.date,d));}
 function allDays(y){const start=ethStart(y),end=ethStart(y+1),arr=[];for(let d=new Date(start);d<end;d=plus(d,1))arr.push(new Date(d));return arr;}
 function renderYearLists(y,data){$('feastCount').textContent=data.feasts.length;$('fastCount').textContent=data.fasts.filter(f=>f.type!=='subfast').length;
  const fl=$('feastList');fl.innerHTML='';data.feasts.slice().sort((a,b)=>a.date-b.date).forEach(f=>fl.appendChild(makeItem(f.date,f.name,'በዓል','')));
- const fastl=$('fastList');fastl.innerHTML='';data.fasts.filter(f=>f.type!=='subfast').slice().sort((a,b)=>a.start-b.start).forEach(f=>fastl.appendChild(makeItem(f.start,f.name,f.type==='optional'?'ተጨማሪ ጾም':'ጾም',f.type==='optional'?'optional':'fast',f.end)));
+ const fastl=$('fastList');fastl.innerHTML='';const weekly=document.createElement('div');weekly.className='item';weekly.innerHTML='<span class="date">ዓመቱን ሙሉ</span><span><strong>ጾመ ድኅነት</strong><small>ረቡዕና ዓርብ፤ ከፋሲካ እስከ ጰራቅሊጦስ እና በዋና በዓላት ላይ አይተገበርም</small></span><span class="pill fast">ሳምንታዊ</span>';fastl.appendChild(weekly);data.fasts.filter(f=>f.type!=='subfast').slice().sort((a,b)=>a.start-b.start).forEach(f=>fastl.appendChild(makeItem(f.start,f.name,f.type==='optional'?'ተጨማሪ ጾም':'ጾም',f.type==='optional'?'optional':'fast',f.end)));
 }
 function makeItem(date,name,label,kind,end){const el=document.createElement('div');el.className='item';const a=document.createElement('span');a.className='date';a.textContent=ecLabel(date);const b=document.createElement('span');const strong=document.createElement('strong');strong.textContent=name;const small=document.createElement('small');small.textContent=end&& !eq(date,end)?fmt(date)+' – '+fmt(end):fmt(date);b.append(strong,small);const c=document.createElement('span');c.className='pill '+(kind||'');c.textContent=label;el.append(a,b,c);return el;}
 function selectedDay(d,data){const e=toEth(d),lines=[];const fe=eventsOn(d,data),fa=dayFast(d,data);if(fe.length)fe.forEach(x=>lines.push('በዓል፦ '+x.name));if(fa)lines.push('ጾም፦ '+fa.name);if(saints[e.day])lines.push('የዕለቱ መታሰቢያ፦ '+saints[e.day]);if(!lines.length)lines.push('የዕለቱ ልዩ በዓል ወይም ጾም አልተመዘገበም።');$('dayDetail').innerHTML='<strong>'+ecLabel(d)+' · '+weekdays[d.getUTCDay()]+'</strong>'+lines.map(x=>'<div class="line">'+x+'</div>').join('');}

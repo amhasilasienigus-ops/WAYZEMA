@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#073763">
+<title>ዋይዜማ | ዲጅታል ላይብረሪ ማረጋገጫ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Noto+Serif+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#073763;--gold:#d4af37;--ink:#382b1d;--paper:#ead9b5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px 14px;background:var(--paper) url('./waizema-parchment.svg') center/cover fixed;color:var(--ink);font-family:'Noto Sans Ethiopic',sans-serif}
+header,main{max-width:720px;margin:0 auto}header{text-align:center;background:var(--blue);color:white;border-bottom:5px solid var(--gold);border-radius:16px 16px 0 0;padding:22px 14px}
+header h1{font:600 1.35rem/1.7 'Noto Serif Ethiopic',serif;margin:0}header p{color:#f4df9a;margin:5px 0 0}
+main{background:rgba(246,235,211,.94);padding:24px;border:1px solid #b99a68;border-radius:0 0 16px 16px;box-shadow:0 8px 28px #4c341f22}
+h2{font:600 1.15rem 'Noto Serif Ethiopic',serif;color:var(--blue);margin:0 0 12px}
+.note{line-height:1.9;color:#55432c}.field{margin:14px 0}.field label{display:block;font-weight:700;margin-bottom:6px}.field input{width:100%;padding:13px;border:1px solid #b99a68;border-radius:9px;font:inherit;background:#fffaf0}
+button{border:0;border-radius:9px;background:var(--gold);color:var(--blue);font:700 1rem 'Noto Sans Ethiopic',sans-serif;padding:13px 18px;width:100%;cursor:pointer}button:disabled{opacity:.6}
+.msg{margin-top:14px;line-height:1.9}.error{color:#a12622}.success{color:#17663b}.hidden{display:none!important}
+a{color:var(--blue);font-weight:700}footer{text-align:center;margin:18px auto;color:#5b4a32;font-size:.85rem}
+</style>
+</head>
+<body>
+<header><h1>ዋይዜማ ዲጅታል ላይብረሪ</h1><p>የበገናና መንፈሳዊ ጥበባት የመማሪያ ማቴሪያሎች</p></header>
+<main>
+<section id="verify">
+<h2>የሠልጣኝነትና የምረቃ ሁኔታ ማረጋገጫ</h2>
+<p class="note">ወደ ዲጅታል ላይብረሪው ለመግባት በዋይዜማ የተመዘገቡበትን ስልክ ቁጥርና የ6 አሃዝ PIN ያስገቡ።</p>
+<form id="verifyForm">
+<div class="field"><label for="phone">ስልክ ቁጥር</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09........" required></div>
+<div class="field"><label for="pin">PIN (6 አሃዝ)</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required></div>
+<button id="verifyBtn" type="submit">ሁኔታዬን አረጋግጥ</button>
+</form>
+<p id="message" class="msg" role="status" aria-live="polite"></p>
+</section>
+<section id="notGraduated" class="hidden">
+<h2>የሠልጣኝነት ማረጋገጫ</h2>
+<p class="note">ሠልጣኝነትዎን አረጋግጠው ከአድሚን ሊንክ ይቀበሉ። የምረቃ ሁኔታዎ እስኪረጋገጥ ድረስ ወደ ላይብረሪው በቀጥታ መግባት አይቻልም።</p>
+<p><a href="/student.html">ወደ ተማሪ መግቢያ ይመለሱ</a></p>
+</section>
+</main>
+<footer>ዋይዜማ · ጥንታዊውን ጥበብ ለዘመኑ ትውልድ</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
+<script>
+const db=window.supabase.createClient('https://vugnqnfixbyuzzypvzfj.supabase.co','sb_publishable_9ZtW_bsBOGvOw2izzB7mCA_ajVy_GXb',{auth:{persistSession:false,autoRefreshToken:false}});
+const invite='https://t.me/+Yk09bKNfASk4OTg0';
+const form=document.getElementById('verifyForm'),btn=document.getElementById('verifyBtn'),msg=document.getElementById('message');
+form.addEventListener('submit',async e=>{
+ e.preventDefault();btn.disabled=true;msg.className='msg';msg.textContent='ሁኔታዎን በማረጋገጥ ላይ...';
+ let token=null;
+ try{
+  const {data:login,error:loginError}=await db.rpc('waizema_student_login',{p_phone:document.getElementById('phone').value.trim(),p_pin:document.getElementById('pin').value});
+  if(loginError)throw loginError;
+  if(!login?.ok)throw new Error(login?.message||'የመግቢያ መረጃው ትክክል አይደለም።');
+  token=login.token;
+  const {data:profile,error:profileError}=await db.rpc('waizema_student_portal_data',{p_token:token});
+  if(profileError)throw profileError;
+  if(!profile?.ok)throw new Error(profile?.message||'የሠልጣኝነት ሁኔታዎን ማረጋገጥ አልተቻለም።');
+  const records=Array.isArray(profile.records)?profile.records:[];
+  const graduated=records.some(r=>r.is_graduated===true||r.enrollment_status==='ተመርቋል');
+  try{await db.rpc('waizema_student_logout',{p_token:token});}catch(_){}
+  token=null;
+  if(graduated){
+   msg.className='msg success';msg.textContent='የምረቃ ሁኔታዎ ተረጋግጧል። ወደ ዲጅታል ላይብረሪው በመግባት ላይ...';
+   document.getElementById('verify').classList.add('hidden');
+   window.location.replace(invite);
+  }else{
+   document.getElementById('verify').classList.add('hidden');
+   document.getElementById('notGraduated').classList.remove('hidden');
+  }
+ }catch(err){if(token){try{await db.rpc('waizema_student_logout',{p_token:token});}catch(_){}}msg.className='msg error';msg.textContent=err.message||'ማረጋገጥ አልተሳካም።';}
+ finally{btn.disabled=false;}
+});
+</script>
+</body></html>

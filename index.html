@@ -154,6 +154,89 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .daily-memory-more:hover{background:#c9a34a;color:#082b4c}
 @media(max-width:700px){.daily-memory{grid-template-columns:1fr auto;gap:8px 12px;padding:14px}.daily-memory-heading{grid-column:1/-1}.daily-memory-content p{font-size:.86rem}.daily-memory-more{padding:8px 11px}}
 
+
+/* Mobile navigation: compact two-column parchment menu with Ethiopian cross bullets */
+@media(max-width:900px){
+ .nav-links.open{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:8px 10px;
+  padding:14px 16px 18px;
+  max-height:calc(100vh - 110px);
+  overflow-y:auto;
+ }
+ .nav-links>a,
+ .nav-links>.archive-nav>summary{
+  display:flex;
+  align-items:center;
+  min-height:42px;
+  gap:8px;
+  padding:8px 10px;
+  border:1px solid rgba(185,154,104,.62);
+  border-radius:10px;
+  background:rgba(255,250,239,.78);
+  box-shadow:0 2px 7px rgba(76,52,23,.07);
+  color:#082b4c;
+  font-size:.82rem;
+  line-height:1.55;
+  white-space:normal;
+  text-decoration:none;
+ }
+ .nav-links>a::before,
+ .nav-links>.archive-nav>summary::before,
+ .nav-links .archive-submenu>a::before{
+  content:"☩";
+  flex:0 0 auto;
+  color:#a87919;
+  font-size:.9rem;
+  font-weight:800;
+ }
+ .nav-links>.archive-nav{
+  grid-column:1/-1;
+  width:100%;
+ }
+ .nav-links>.archive-nav>summary{
+  justify-content:flex-start;
+  cursor:pointer;
+ }
+ .nav-links>.archive-nav>summary .fa-chevron-down{
+  margin-left:auto;
+ }
+ .nav-links .archive-submenu{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  padding:8px 0 2px;
+ }
+ .nav-links .archive-submenu>a{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  padding:8px 9px;
+  border:1px solid rgba(185,154,104,.48);
+  border-radius:9px;
+  background:rgba(255,250,239,.68);
+  color:#082b4c;
+  font-size:.78rem;
+  line-height:1.5;
+  white-space:normal;
+  text-decoration:none;
+ }
+ .nav-links>a:hover,
+ .nav-links .archive-submenu>a:hover,
+ .nav-links>.archive-nav>summary:hover{
+  background:rgba(213,173,84,.22);
+  border-color:#a87919;
+ }
+}
+@media(max-width:380px){
+ .nav-links.open{gap:7px;padding:12px}
+ .nav-links>a,.nav-links>.archive-nav>summary{font-size:.76rem;padding:7px 8px}
+ .nav-links .archive-submenu>a{font-size:.72rem;padding:7px}
+}
+
 </style>
 </head>
 <body>

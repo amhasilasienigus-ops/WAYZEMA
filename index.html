@@ -170,6 +170,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .nav-links>.archive-nav>summary{
   display:flex;
   align-items:center;
+  align-self:start;
+  width:fit-content;
+  max-width:100%;
   min-height:34px;
   gap:6px;
   padding:5px 8px;
@@ -205,12 +208,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  }
  .nav-links .archive-submenu{
   display:grid;
+  align-items:start;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:4px 6px;
   padding:5px 0 1px;
  }
  .nav-links .archive-submenu>a{
   display:flex;
+  align-self:start;
+  width:fit-content;
+  max-width:100%;
   align-items:center;
   gap:5px;
   min-width:0;

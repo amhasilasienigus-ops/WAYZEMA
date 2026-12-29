@@ -160,7 +160,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .nav-links.open{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  align-items:stretch;
+  align-items:start;
   gap:4px 8px;
   padding:10px 14px 12px;
   max-height:calc(100vh - 110px);
@@ -171,6 +171,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   display:flex;
   align-items:center;
   align-self:start;
+  justify-self:start;
   width:fit-content;
   max-width:100%;
   min-height:34px;
@@ -196,15 +197,24 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   font-weight:800;
  }
  .nav-links>.archive-nav{
-  grid-column:1/-1;
-  width:100%;
+  grid-column:auto;
+  align-self:start;
+  justify-self:start;
+  width:fit-content;
+  max-width:100%;
  }
  .nav-links>.archive-nav>summary{
+  width:fit-content;
+  max-width:100%;
   justify-content:flex-start;
   cursor:pointer;
  }
  .nav-links>.archive-nav>summary .fa-chevron-down{
   margin-left:auto;
+ }
+ .nav-links>.archive-nav[open]{
+  grid-column:1/-1;
+  width:100%;
  }
  .nav-links .archive-submenu{
   display:grid;
